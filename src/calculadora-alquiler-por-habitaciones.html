@@ -1,0 +1,82 @@
+<!--meta {
+"slug": "calculadora-alquiler-por-habitaciones",
+"title": "¿Alquilar por habitaciones o el piso entero? Calculadora",
+"h1": "¿Alquilar por habitaciones o el piso entero?",
+"desc": "Compara gratis la rentabilidad neta de alquilar un piso completo o por habitaciones, con ocupación, suministros incluidos, muebles y más trabajo de gestión.",
+"lead": "Por habitaciones se suele cobrar más en total, pero tienes más rotación, pagas los suministros y amueblas todo. Compara lo que te queda de verdad con cada opción.",
+"faq": [
+["¿Qué ley regula el alquiler por habitaciones?", "El alquiler de una habitación no es un alquiler de vivienda habitual a efectos de la Ley de Arrendamientos Urbanos: se rige sobre todo por lo que pactéis en el contrato y por el Código Civil. Eso cambia la duración, las prórrogas y la fianza. Revisa también si tu comunidad autónoma o tu ayuntamiento tienen normas propias y si los estatutos de la comunidad de vecinos lo permiten."],
+["¿Qué ocupación debo poner?", "Por habitaciones hay más rotación: cada habitación puede quedarse vacía unas semanas al año. Un 85–90 % es una estimación prudente; en ciudades universitarias el verano puede bajar la ocupación."],
+["¿Tributa igual en la renta?", "La renta tributa como rendimiento del capital inmobiliario, pero la reducción por alquiler de vivienda habitual del inquilino no suele aplicarse igual en el alquiler por habitaciones. Consúltalo con un asesor."]
+]
+} -->
+<div class="top">
+<form id="f" autocomplete="off">
+<div class="presets" aria-label="Ejemplos">
+<button type="button" data-p="0">Piso de 3 habitaciones</button>
+<button type="button" data-p="1">Ciudad universitaria, 4 hab.</button>
+<button type="button" data-p="2">Mucha rotación</button>
+</div>
+<fieldset><legend>El piso</legend>
+<label>Inversión total del piso<div class="in"><input id="inv" inputmode="decimal"><span>€</span></div></label>
+<label>Comunidad, IBI y seguro<div class="in"><input id="fijos" inputmode="decimal"><span>€/año</span></div></label>
+</fieldset>
+<fieldset><legend>Piso entero</legend>
+<label>Renta del piso entero<div class="in"><input id="re" inputmode="decimal"><span>€/mes</span></div></label>
+<label>Meses vacío al año<div class="in"><input id="ve" inputmode="decimal"><span>meses</span></div></label>
+</fieldset>
+<fieldset><legend>Por habitaciones</legend>
+<label>Número de habitaciones<div class="in"><input id="nh" inputmode="numeric"><span>hab.</span></div></label>
+<label>Renta por habitación<div class="in"><input id="rh" inputmode="decimal"><span>€/mes</span></div></label>
+<label>Ocupación media<div class="in"><input id="oc" inputmode="decimal"><span>%</span></div></label>
+<label>Suministros e internet que pagas tú<div class="in"><input id="sum" inputmode="decimal"><span>€/mes</span></div></label>
+<label>Limpieza y reposición<div class="in"><input id="lim" inputmode="decimal"><span>€/mes</span></div></label>
+<label>Muebles extra para habitaciones<div class="in"><input id="mue" inputmode="decimal"><span>€</span></div></label>
+</fieldset>
+<p class="err" id="err" role="alert"></p>
+</form>
+<div class="side" aria-live="polite">
+<div class="res">
+<div class="k" id="kq">–</div>
+<div class="big" id="dif">–</div>
+<p class="sub" id="sub"></p>
+<div class="kpis">
+<div>Neta piso entero<strong id="ne">–</strong></div>
+<div>Neta por habitaciones<strong id="nh2">–</strong></div>
+<div>Beneficio anual entero<strong id="be">–</strong></div>
+<div>Beneficio anual habitaciones<strong id="bh">–</strong></div>
+</div>
+</div>
+<div class="card">
+<h3>Las dos opciones, línea a línea</h3>
+<div class="scroll"><table class="t" id="tab"></table></div>
+</div>
+</div>
+</div>
+<!--script-->
+const {$, eur, pct, leer, iniciar} = CP;
+const ids = ['inv','fijos','re','ve','nh','rh','oc','sum','lim','mue'];
+const P = [
+{inv:175000,fijos:1300,re:900,ve:0.5,nh:3,rh:400,oc:88,sum:140,lim:40,mue:2500},
+{inv:160000,fijos:1200,re:850,ve:0.5,nh:4,rh:330,oc:80,sum:170,lim:50,mue:3500},
+{inv:175000,fijos:1300,re:900,ve:0.5,nh:3,rh:380,oc:75,sum:150,lim:60,mue:2500}];
+function calc(){
+  const v = leer(ids, 'err', v => !(v.inv > 0) ? 'Pon la inversión total del piso.' : v.oc > 100 ? 'La ocupación no puede pasar del 100 %.' : !(v.nh >= 1) ? 'Pon al menos una habitación.' : '');
+  if (!v) return;
+  const ingE = v.re * (12 - Math.min(v.ve, 12)), gasE = v.fijos + ingE * 0.05;
+  const benE = ingE - gasE, netaE = benE / v.inv * 100;
+  const ingH = Math.round(v.nh) * v.rh * 12 * v.oc / 100, gasH = v.fijos + (v.sum + v.lim) * 12 + ingH * 0.05;
+  const invH = v.inv + v.mue, benH = ingH - gasH, netaH = benH / invH * 100;
+  const gana = benH > benE ? 'por habitaciones' : 'el piso entero';
+  $('kq').textContent = `Rinde más alquilar ${gana}: ganas al año`;
+  $('dif').textContent = eur(Math.abs(benH - benE));
+  $('sub').textContent = benH > benE ? 'A cambio de más gestión: más contratos, más visitas y más convivencia que resolver.' : 'Con estos datos, la ocupación y los suministros se comen la renta extra de las habitaciones.';
+  $('ne').textContent = pct(netaE); $('nh2').textContent = pct(netaH);
+  $('be').textContent = eur(benE); $('bh').textContent = eur(benH);
+  $('mini').innerHTML = `<span>Entero ${pct(netaE)}</span><span>Habitaciones ${pct(netaH)}</span>`;
+  $('tab').innerHTML = `<tr><th></th><th class="n">Entero</th><th class="n">Habitaciones</th></tr>` +
+    [['Renta cobrada al año', ingE, ingH], ['Comunidad, IBI y seguro', -v.fijos, -v.fijos], ['Suministros, internet y limpieza', 0, -(v.sum + v.lim) * 12], ['Reserva para reparaciones (5 %)', -ingE * 0.05, -ingH * 0.05], ['Beneficio anual', benE, benH], ['Inversión (con muebles extra)', v.inv, invH]]
+    .map((r, i) => `<tr${i === 4 ? ' style="font-weight:700"' : ''}><td>${r[0]}</td><td class="n">${eur(r[1])}</td><td class="n">${eur(r[2])}</td></tr>`).join('') +
+    `<tr style="font-weight:700"><td>Rentabilidad neta</td><td class="n">${pct(netaE)}</td><td class="n">${pct(netaH)}</td></tr>`;
+}
+iniciar(ids, calc, P);

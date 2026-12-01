@@ -1,0 +1,76 @@
+<!--meta {
+"slug": "calculadora-reforma-alquiler",
+"title": "¿Compensa reformar un piso antes de alquilarlo? Calculadora",
+"h1": "¿Compensa reformar el piso antes de alquilarlo?",
+"desc": "Calcula gratis en cuánto tiempo recuperas una reforma con la subida del alquiler, qué rentabilidad te da el dinero que inviertes en ella y cuánto ganas en varios años.",
+"lead": "Una reforma cuesta dinero y meses sin cobrar, pero puede subir la renta y reducir el tiempo vacío. Compara las dos situaciones y mira en cuánto la recuperas.",
+"faq": [
+["¿Qué reforma suele compensar más?", "Las que más cambian la renta por euro invertido: pintura, iluminación, cocina y baño sencillos, suelos y amueblar bien. Las obras grandes de estructura o instalaciones a veces son necesarias, pero se recuperan más despacio."],
+["¿La reforma desgrava en la renta?", "Depende. Las reparaciones y la conservación (arreglar lo que ya había) son gasto deducible del año. Las mejoras que aumentan el valor (una cocina nueva donde no la había, una ampliación) no se restan de golpe: se amortizan cada año junto con la vivienda. Lo explicamos en la guía de gastos deducibles."],
+["¿Cuenta que el piso valga más?", "Sí, si algún día lo vendes. Puedes poner cuánto calculas que sube el valor del piso por la reforma y lo verás aparte, pero no se tiene en cuenta en el plazo de recuperación, porque solo lo cobras al vender."]
+]
+} -->
+<div class="top">
+<form id="f" autocomplete="off">
+<div class="presets" aria-label="Ejemplos">
+<button type="button" data-p="0">Lavado de cara</button>
+<button type="button" data-p="1">Cocina y baño</button>
+<button type="button" data-p="2">Reforma integral</button>
+</div>
+<fieldset><legend>Sin reformar</legend>
+<label>Renta que cobrarías<div class="in"><input id="r0" inputmode="decimal"><span>€/mes</span></div></label>
+<label>Meses vacío al año<div class="in"><input id="v0" inputmode="decimal"><span>meses</span></div></label>
+<label>Reparaciones al año<div class="in"><input id="m0" inputmode="decimal"><span>€/año</span></div></label>
+</fieldset>
+<fieldset><legend>Con la reforma</legend>
+<label>Coste de la reforma<div class="in"><input id="cr" inputmode="decimal"><span>€</span></div></label>
+<label>Meses de obra sin alquilar<div class="in"><input id="mo" inputmode="decimal"><span>meses</span></div></label>
+<label>Renta que cobrarías<div class="in"><input id="r1" inputmode="decimal"><span>€/mes</span></div></label>
+<label>Meses vacío al año<div class="in"><input id="v1" inputmode="decimal"><span>meses</span></div></label>
+<label>Reparaciones al año<div class="in"><input id="m1" inputmode="decimal"><span>€/año</span></div></label>
+<label>Sube el valor del piso<div class="in"><input id="rev" inputmode="decimal"><span>€</span></div></label>
+</fieldset>
+<p class="err" id="err" role="alert"></p>
+</form>
+<div class="side" aria-live="polite">
+<div class="res">
+<div class="k">Recuperas la reforma en</div>
+<div class="big" id="pay">–</div>
+<p class="sub" id="sub"></p>
+<div class="kpis">
+<div>Ganas más al año<strong id="inc">–</strong></div>
+<div>Rentabilidad de la reforma<strong id="rr">–</strong></div>
+<div>Coste real (obra + meses sin cobrar)<strong id="cost">–</strong></div>
+<div>Balance a 10 años<strong id="b10">–</strong></div>
+</div>
+</div>
+<div class="card">
+<h3>Balance acumulado de la reforma</h3>
+<p>Lo que ganas de más cada año menos lo que te costó, sin contar la subida de valor del piso.</p>
+<div class="scroll"><table class="t" id="tab"></table></div>
+</div>
+</div>
+</div>
+<!--script-->
+const {$, eur, pct, leer, iniciar} = CP;
+const ids = ['r0','v0','m0','cr','mo','r1','v1','m1','rev'];
+const P = [
+{r0:750,v0:1.5,m0:500,cr:6000,mo:1,r1:850,v1:0.5,m1:300,rev:8000},
+{r0:750,v0:1,m0:700,cr:18000,mo:2,r1:950,v1:0.5,m1:300,rev:20000},
+{r0:650,v0:2,m0:1200,cr:45000,mo:4,r1:1000,v1:0.5,m1:250,rev:50000}];
+function calc(){
+  const v = leer(ids, 'err', v => !(v.r0 > 0 && v.r1 > 0) ? 'Pon la renta con y sin reforma.' : !(v.cr > 0) ? 'Pon el coste de la reforma.' : '');
+  if (!v) return;
+  const ben0 = v.r0 * (12 - Math.min(v.v0, 12)) - v.m0, ben1 = v.r1 * (12 - Math.min(v.v1, 12)) - v.m1;
+  const inc = ben1 - ben0, perdida = v.r0 * v.mo, coste = v.cr + perdida;
+  const anos = inc > 0 ? coste / inc : Infinity;
+  $('pay').textContent = isFinite(anos) ? (anos < 1 ? Math.ceil(anos * 12) + ' meses' : anos.toLocaleString('es-ES', {maximumFractionDigits: 1}) + ' años') : 'Nunca';
+  $('sub').textContent = isFinite(anos) ? `Y además el piso vale unos ${eur(v.rev)} más si lo vendes.` : 'Con estos datos la reforma no sube lo que ganas: no se recupera con el alquiler.';
+  $('inc').textContent = eur(inc);
+  $('rr').textContent = pct(inc / coste * 100);
+  $('cost').textContent = eur(coste);
+  $('b10').textContent = eur(inc * 10 - coste);
+  $('mini').innerHTML = `<span>Se recupera en ${$('pay').textContent}</span><span>+${eur(inc)}/año</span>`;
+  $('tab').innerHTML = `<tr><th>Año</th><th class="n">Balance acumulado</th></tr>` + [1, 2, 3, 5, 7, 10, 15].map(a => { const b = inc * a - coste; return `<tr><td>Año ${a}</td><td class="n ${b >= 0 ? 'pos' : 'neg'}">${eur(b)}</td></tr>`; }).join('');
+}
+iniciar(ids, calc, P);

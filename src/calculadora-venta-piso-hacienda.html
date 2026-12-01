@@ -1,0 +1,78 @@
+<!--meta {
+"slug": "calculadora-venta-piso-hacienda",
+"title": "Vender un piso: cuánto pagas a Hacienda (ganancia patrimonial)",
+"h1": "¿Cuánto pago a Hacienda si vendo mi piso?",
+"desc": "Calcula gratis la ganancia patrimonial al vender una vivienda y el IRPF que pagarás según la escala del ahorro, con gastos, mejoras y amortizaciones si estuvo alquilada.",
+"lead": "Al vender un piso no tributas por el precio, sino por la diferencia entre lo que te costó y lo que sacas. Pon tus números y calcula la ganancia y el IRPF.",
+"faq": [
+["¿Qué gastos se suman al precio de compra?", "Los impuestos de la compra (ITP o IVA y AJD), la notaría, el registro, la gestoría y las mejoras que hayas hecho con factura (una reforma, por ejemplo; no las reparaciones normales). Si heredaste o te donaron el piso, el valor de adquisición es el que se declaró en el impuesto de sucesiones o donaciones más esos gastos."],
+["¿Qué gastos de la venta se restan?", "La comisión de la inmobiliaria, la plusvalía municipal que pagas como vendedor, los gastos de notaría que te correspondan y el certificado energético, entre otros."],
+["¿Por qué restan las amortizaciones si estuvo alquilado?", "Porque cada año que lo alquilaste te desgravaste el 3 % de la construcción. Al vender, Hacienda resta esas amortizaciones del valor de adquisición, así que la ganancia sale mayor."],
+["¿Hay casos en que no se paga?", "Sí. Está exenta la ganancia al vender tu vivienda habitual si reinviertes el dinero en otra vivienda habitual en los plazos legales, y la de los mayores de 65 años al vender su vivienda habitual, entre otros supuestos. Compruébalo con la Agencia Tributaria o un asesor."]
+]
+} -->
+<div class="top">
+<form id="f" autocomplete="off">
+<div class="presets" aria-label="Ejemplos">
+<button type="button" data-p="0">Piso comprado hace 15 años</button>
+<button type="button" data-p="1">Piso que estuvo alquilado</button>
+<button type="button" data-p="2">Venta con pérdidas</button>
+</div>
+<fieldset><legend>Compra</legend>
+<label>Precio de compra<div class="in"><input id="pc" inputmode="decimal"><span>€</span></div></label>
+<label>Impuestos y gastos de la compra<div class="in"><input id="gc" inputmode="decimal"><span>€</span></div></label>
+<label>Mejoras con factura<div class="in"><input id="mej" inputmode="decimal"><span>€</span></div></label>
+<label>Amortizaciones deducidas (si lo alquilaste)<div class="in"><input id="amo" inputmode="decimal"><span>€</span></div></label>
+</fieldset>
+<fieldset><legend>Venta</legend>
+<label>Precio de venta<div class="in"><input id="pv" inputmode="decimal"><span>€</span></div></label>
+<label>Inmobiliaria, plusvalía municipal y otros<div class="in"><input id="gv" inputmode="decimal"><span>€</span></div></label>
+<label>Hipoteca pendiente que cancelas<div class="in"><input id="hip" inputmode="decimal"><span>€</span></div></label>
+</fieldset>
+<p class="note">La plusvalía municipal (la del ayuntamiento) es otro impuesto distinto: calcúlala en la <a href="/calculadora-plusvalia-municipal">calculadora de plusvalía</a> y súmala aquí como gasto de la venta.</p>
+<p class="err" id="err" role="alert"></p>
+</form>
+<div class="side" aria-live="polite">
+<div class="res">
+<div class="k">IRPF por la venta</div>
+<div class="big" id="imp">–</div>
+<p class="sub" id="sub"></p>
+<div class="kpis">
+<div>Ganancia patrimonial<strong id="gan">–</strong></div>
+<div>Tipo medio<strong id="tm">–</strong></div>
+<div>Valor de adquisición<strong id="va">–</strong></div>
+<div>Te queda en mano<strong id="neto">–</strong></div>
+</div>
+</div>
+<div class="card">
+<h3>Cómo se calcula</h3>
+<div class="scroll"><table class="t" id="tab"></table></div>
+<p class="note" style="margin-top:10px">Escala del ahorro del IRPF: 19 % hasta 6.000 €, 21 % hasta 50.000 €, 23 % hasta 200.000 €, 27 % hasta 300.000 € y 30 % por encima. Se calcula como si la venta fuera tu única ganancia del año en la base del ahorro.</p>
+</div>
+</div>
+</div>
+<!--script-->
+const {$, eur, pct, leer, iniciar} = CP;
+const ids = ['pc','gc','mej','amo','pv','gv','hip'];
+const P = [
+{pc:120000,gc:9000,mej:15000,amo:0,pv:240000,gv:9500,hip:20000},
+{pc:150000,gc:12000,mej:0,amo:18000,pv:210000,gv:8000,hip:60000},
+{pc:200000,gc:16000,mej:0,amo:0,pv:190000,gv:7000,hip:90000}];
+const TR = [[6000,19],[50000,21],[200000,23],[300000,27],[Infinity,30]];
+const cuota = b => { let c = 0, prev = 0; for (const [h, t] of TR) { if (b > prev) c += (Math.min(b, h) - prev) * t / 100; prev = h; } return c; };
+function calc(){
+  const v = leer(ids, 'err', v => !(v.pc > 0 && v.pv > 0) ? 'Pon el precio de compra y el de venta.' : '');
+  if (!v) return;
+  const va = v.pc + v.gc + v.mej - v.amo, vt = v.pv - v.gv, gan = vt - va;
+  const imp = gan > 0 ? cuota(gan) : 0, neto = v.pv - v.gv - v.hip - imp;
+  $('imp').textContent = eur(imp);
+  $('sub').textContent = gan > 0 ? `Por una ganancia de ${eur(gan)}. Se paga en la declaración de la renta del año siguiente a la venta.` : `Hay una pérdida de ${eur(-gan)}: no pagas IRPF y puedes compensarla con otras ganancias en los cuatro años siguientes.`;
+  $('gan').textContent = eur(gan);
+  $('tm').textContent = gan > 0 ? pct(imp / gan * 100) : '–';
+  $('va').textContent = eur(va);
+  $('neto').textContent = eur(neto);
+  $('mini').innerHTML = `<span>IRPF ${eur(imp)}</span><span>En mano ${eur(neto)}</span>`;
+  $('tab').innerHTML = [['Precio de compra', v.pc], ['+ Impuestos y gastos de compra', v.gc], ['+ Mejoras', v.mej], ['− Amortizaciones deducidas', -v.amo], ['= Valor de adquisición', va], ['Precio de venta', v.pv], ['− Gastos de la venta', -v.gv], ['= Valor de transmisión', vt], ['Ganancia (transmisión − adquisición)', gan], ['IRPF (escala del ahorro)', imp], ['Hipoteca que cancelas', -v.hip], ['Te queda en mano', neto]]
+    .map(r => `<tr${r[0].startsWith('=') || r[0].startsWith('Ganancia') || r[0].startsWith('Te queda') ? ' style="font-weight:700"' : ''}><td>${r[0]}</td><td class="n">${eur(r[1])}</td></tr>`).join('');
+}
+iniciar(ids, calc, P);

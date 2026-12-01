@@ -30,6 +30,9 @@ CALCULADORAS = [
     ("calculadora-plusvalia-municipal", "Plusvalía municipal", "Lo que cobra el ayuntamiento al vender."),
     ("calculadora-subida-alquiler", "Subida del alquiler", "Nueva renta tras la actualización anual del contrato."),
     ("calculadora-irpf-alquiler", "IRPF del alquiler", "Lo que pagarás a Hacienda por la renta de tu piso."),
+    ("calculadora-venta-piso-hacienda", "Vender un piso: Hacienda", "Ganancia patrimonial e IRPF al vender una vivienda."),
+    ("calculadora-alquiler-por-habitaciones", "Por habitaciones o entero", "Qué rinde más: alquilar el piso completo o por habitaciones."),
+    ("calculadora-reforma-alquiler", "¿Compensa reformar?", "En cuánto tiempo recuperas una reforma con la subida de la renta."),
 ]
 PAGINAS = [(s, n) for s, n, _ in CALCULADORAS]
 DESC_CORTA = {s: d for s, _, d in CALCULADORAS}
