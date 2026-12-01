@@ -1,0 +1,90 @@
+<!--meta {
+"slug": "calculadora-amortizacion-anticipada",
+"title": "Amortización anticipada de hipoteca: ¿reducir cuota o plazo?",
+"h1": "Calculadora de amortización anticipada",
+"desc": "Calcula gratis cuánto ahorras en intereses al adelantar dinero a tu hipoteca y compara si te conviene más reducir la cuota o reducir el plazo.",
+"lead": "Pon lo que te queda por pagar y el dinero que quieres adelantar. Ves cuánto ahorras en intereses si bajas la cuota o si acortas el plazo, ya descontada la comisión.",
+"faq": [
+["¿Qué ahorra más, reducir cuota o plazo?", "Reducir el plazo casi siempre ahorra más intereses, porque dejas de pagar cuotas antes. Reducir la cuota ahorra menos, pero te deja más dinero libre cada mes y más margen si tus ingresos bajan."],
+["¿Cuánto cobra el banco por amortizar?", "Lo dice tu escritura. La Ley 5/2019 de crédito inmobiliario pone límites: en hipotecas a tipo fijo, como máximo el 2 % de lo amortizado durante los diez primeros años y el 1,5 % después; en las variables, como máximo el 0,25 % los tres primeros años o el 0,15 % los cinco primeros, según lo pactado, y nada a partir de entonces. Además, la comisión no puede superar la pérdida financiera real del banco."],
+["¿Cuándo conviene amortizar?", "Cuanto antes, más ahorras, porque al principio la mayor parte de la cuota son intereses. Antes de hacerlo, comprueba que te queda un colchón para imprevistos: el dinero que adelantas no lo recuperas."],
+["¿Afecta a la deducción por vivienda habitual?", "Solo si compraste tu vivienda habitual antes de 2013 y tienes derecho al régimen transitorio de deducción. En ese caso, consulta cómo te afecta antes de amortizar."]
+]
+} -->
+<div class="top">
+<form id="f" autocomplete="off">
+<div class="presets" aria-label="Ejemplos">
+<button type="button" data-p="0">Adelantar 10.000 €</button>
+<button type="button" data-p="1">Adelantar 25.000 €</button>
+<button type="button" data-p="2">Hipoteca reciente</button>
+</div>
+<fieldset><legend>Tu hipoteca hoy</legend>
+<label>Capital pendiente<div class="in"><input id="cap" inputmode="decimal"><span>€</span></div></label>
+<label>Tipo de interés anual<div class="in"><input id="tin" inputmode="decimal"><span>%</span></div></label>
+<label>Años que te quedan<div class="in"><input id="anos" inputmode="decimal"><span>años</span></div></label>
+</fieldset>
+<fieldset><legend>Amortización</legend>
+<label>Dinero que adelantas<div class="in"><input id="x" inputmode="decimal"><span>€</span></div></label>
+<label>Comisión del banco<div class="in"><input id="com" inputmode="decimal"><span>%</span></div></label>
+</fieldset>
+<p class="note">Cálculo con tipo fijo durante el resto del préstamo. En una hipoteca variable, el ahorro real cambiará con cada revisión.</p>
+<p class="err" id="err" role="alert"></p>
+</form>
+<div class="side" aria-live="polite">
+<div class="res">
+<div class="k">Ahorro en intereses reduciendo el plazo</div>
+<div class="big" id="ahB">–</div>
+<p class="sub" id="sub"></p>
+<div class="kpis">
+<div>Acabas de pagar<strong id="plazo">–</strong></div>
+<div>Cuota actual<strong id="c0">–</strong></div>
+<div>Si reduces la cuota, ahorras<strong id="ahA">–</strong></div>
+<div>Nueva cuota<strong id="c1">–</strong></div>
+</div>
+</div>
+<div class="card">
+<h3>Las dos opciones, comparadas</h3>
+<p id="tp"></p>
+<div class="scroll"><table class="t" id="tab"></table></div>
+</div>
+</div>
+</div>
+<!--script-->
+const {$, eur, pct, cuota: cuotaF, leer, iniciar} = CP;
+const ids = ['cap','tin','anos','x','com'];
+const P = [
+{cap:120000,tin:3,anos:20,x:10000,com:0},
+{cap:160000,tin:2.5,anos:25,x:25000,com:0.25},
+{cap:190000,tin:3.2,anos:29,x:15000,com:2}];
+// Meses e intereses pagando cuota c sobre un capital L
+function pagar(L, r, c) {
+  let m = 0, int = 0;
+  while (L > 0.005 && m < 1200) { const i = L * r; int += i; L -= Math.min(c - i, L); m++; }
+  return {m, int};
+}
+const meses = m => { const a = Math.floor(m / 12), r = m % 12; return (a ? a + (a === 1 ? ' año' : ' años') : '') + (a && r ? ' y ' : '') + (r ? r + (r === 1 ? ' mes' : ' meses') : '') || '0 meses'; };
+function calc(){
+  const v = leer(ids, 'err', v => !(v.cap > 0) ? 'Pon el capital pendiente.' : !(v.anos > 0 && v.anos <= 40) ? 'Los años que quedan deben estar entre 0 y 40.' : v.x >= v.cap ? 'Si adelantas todo el capital, cancelas la hipoteca.' : v.com > 5 ? 'Revisa la comisión: parece demasiado alta.' : '');
+  if (!v) return;
+  const n = Math.round(v.anos * 12), r = v.tin / 1200;
+  const c0 = cuotaF(v.cap, v.tin, n), I0 = c0 * n - v.cap;
+  const L1 = v.cap - v.x, comision = v.x * v.com / 100;
+  const c1 = cuotaF(L1, v.tin, n), IA = c1 * n - L1;
+  const B = pagar(L1, r, c0);
+  const ahA = I0 - IA - comision, ahB = I0 - B.int - comision;
+  $('ahB').textContent = eur(ahB);
+  $('sub').textContent = `Acortas el préstamo ${meses(n - B.m)} y sigues pagando ${eur(c0)} al mes.${comision > 0 ? ' Ya descontada la comisión de ' + eur(comision) + '.' : ''}`;
+  $('plazo').textContent = meses(B.m);
+  $('c0').textContent = eur(c0) + '/mes';
+  $('ahA').textContent = eur(ahA);
+  $('c1').textContent = eur(c1) + '/mes';
+  $('mini').innerHTML = `<span>Plazo: ahorras ${eur(ahB)}</span><span>Cuota: ${eur(ahA)}</span>`;
+  $('tp').textContent = ahB >= ahA ? `Reducir el plazo ahorra ${eur(ahB - ahA)} más; reducir la cuota te deja ${eur(c0 - c1)} libres cada mes.` : 'Con estos datos, reducir la cuota ahorra más.';
+  $('tab').innerHTML = `<tr><th></th><th class="n">Sin amortizar</th><th class="n">Menos cuota</th><th class="n">Menos plazo</th></tr>
+<tr><td>Cuota</td><td class="n">${eur(c0)}</td><td class="n">${eur(c1)}</td><td class="n">${eur(c0)}</td></tr>
+<tr><td>Plazo</td><td class="n">${meses(n)}</td><td class="n">${meses(n)}</td><td class="n">${meses(B.m)}</td></tr>
+<tr><td>Intereses que quedan</td><td class="n">${eur(I0)}</td><td class="n">${eur(IA)}</td><td class="n">${eur(B.int)}</td></tr>
+<tr><td>Comisión</td><td class="n">–</td><td class="n">${eur(comision)}</td><td class="n">${eur(comision)}</td></tr>
+<tr><td><b>Ahorro neto</b></td><td class="n">–</td><td class="n"><b>${eur(ahA)}</b></td><td class="n"><b>${eur(ahB)}</b></td></tr>`;
+}
+iniciar(ids, calc, P);

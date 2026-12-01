@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tienda | Calculadora de Pisos</title>
+<meta name="description" content="Plantilla de gestión de alquileres para Excel y Google Sheets: rentabilidad neta, cashflow y ocupación de cada piso. Descarga inmediata, 9 €.">
+<link rel="canonical" href="https://calculadorapisos.com/tienda">
+<meta property="og:title" content="Plantilla de gestión de alquileres · 9 €">
+<meta property="og:description" content="Lleva tus pisos de alquiler en una sola hoja y conoce lo que te dejan de verdad.">
+<meta property="og:url" content="https://calculadorapisos.com/tienda">
+<meta property="og:image" content="https://calculadorapisos.com/img/portada.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Product","name":"Plantilla de gestión de alquileres","description":"Plantilla para Excel y Google Sheets que calcula la rentabilidad neta, el cashflow y la ocupación de hasta 10 pisos de alquiler.","image":"https://calculadorapisos.com/img/portada.png","offers":{"@type":"Offer","price":"9.00","priceCurrency":"EUR","availability":"https://schema.org/InStock","url":"https://calculadorapisos.com/tienda"}}
+</script>
+<style>
+/* Hallmark · built: the project · genre: editorial · theme: brand (calculadorapisos.com) · signature: la hoja de resumen de la plantilla con sus dos pisos de ejemplo */
+/* Hallmark · pre-emit critique: P3 H4 E4 S4 R4 V3 · weakest: P, una tienda de un producto; el producto se enseña con sus propias cifras de ejemplo */
+:root{color-scheme:light;--bg:#EEF3F2;--ink:#1B2A28;--mut:light-dark(#5d5a55,#aaa59c);--line:light-dark(#e2ded7,#34312d);--soft:light-dark(#f6f3ee,#1c1a18);--cell:#fff;--hd:#1F5F4A;--onhd:#f6f3ee;--or:#F2BE4A;--orInk:#1B2A28;--pos:light-dark(#0b8a4c,#3fcf86);--orText:light-dark(#d9480f,#ff7a45);--sans:Figtree,system-ui,sans-serif}
+:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip}
+a{color:inherit}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.w{max-width:1160px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding-block:16px;border-bottom:2px solid var(--ink)}
+.logo{font-weight:800;font-size:20px;text-decoration:none}
+.logo span{display:inline-block;width:12px;height:12px;background:var(--or);margin-right:8px}
+.top nav{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px}
+.top nav a{text-decoration:none}.top nav a:hover,.top nav a[aria-current=page]{color:var(--orText)}
+h1{font-weight:800;font-size:clamp(34px,5vw,54px);line-height:1.04;letter-spacing:-.025em;margin:0 0 16px;text-wrap:balance;overflow-wrap:break-word}
+h2{font-weight:800;font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.02em;margin:0 0 16px;text-wrap:balance}
+h3{font-weight:800;font-size:21px;line-height:1.2;margin:0}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:center;padding-block:40px}
+.lede{font-size:19px;max-width:44ch;margin:0 0 24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;background:var(--or);color:var(--orInk);font-weight:800;font-size:17px;text-decoration:none;white-space:nowrap;border-radius:999px}
+.btn:hover{filter:brightness(1.06)}.btn:active{transform:translateY(1px)}
+.trust{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px;color:var(--mut);margin-top:16px}
+.sheet{margin:0;border:1px solid var(--line);background:var(--cell);font-size:14px;font-variant-numeric:tabular-nums}
+.sheet .bar{padding:8px 12px;background:var(--soft);border-bottom:1px solid var(--line);font-size:13px;color:var(--mut)}
+.scroll{overflow-x:auto}
+.sheet table{border-collapse:collapse;width:100%}
+.sheet th,.sheet td{padding:8px 12px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);text-align:right;white-space:nowrap}
+.sheet th:first-child,.sheet td:first-child{text-align:left}
+.sheet thead th{background:var(--hd);color:var(--onhd);font-weight:600}
+.sheet .k{font-weight:800}.sheet .pos{color:var(--pos);font-weight:800}
+.sheet .warn{background:var(--or);color:var(--orInk);font-weight:800}
+.tabs{display:flex;gap:2px;padding:8px 12px 0;background:var(--soft);font-size:13px}
+.tabs span{padding:4px 12px;background:var(--bg);color:var(--mut)}.tabs span:nth-child(2){color:var(--ink);font-weight:600}
+.cap{font-size:13px;color:var(--mut);padding:8px 12px;margin:0}
+.sec{padding-block:48px;border-top:1px solid var(--line)}
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.feat div{border-top:2px solid var(--ink);padding-top:12px}
+.feat b{display:block;font-size:19px;margin-bottom:4px}
+.next{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.card{background:var(--soft);padding:24px;display:flex;flex-direction:column;gap:8px}
+.card .price{font-weight:800;font-size:32px}.card .price small{font-weight:400;font-size:15px;color:var(--mut)}
+.card p{margin:0}
+.soon{font-weight:600;color:var(--mut)}
+details{border-top:1px solid var(--line);padding:12px 0;max-width:760px}summary{font-weight:600;cursor:pointer}details p{margin:8px 0 0}
+footer{border-top:2px solid var(--ink);margin-top:48px;padding-block:24px 40px;font-size:14px;color:var(--mut)}
+footer .w{display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between}footer nav{display:flex;flex-wrap:wrap;gap:4px 16px}
+@media(max-width:900px){.hero,.next{grid-template-columns:1fr}.feat{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="stylesheet" href="/cabecera.css?v=2">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2923855278815770" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="hdr"><div class="wrap"><a class="logo" href="/"><i><svg width='16' height='16' viewBox='0 0 24 24' aria-hidden='true'><path d='M3 11l9-8 9 8v10h-6v-6H9v6H3z' fill='white'/></svg></i><span>calculadora<b>pisos</b></span></a><nav class="nav" aria-label="Calculadoras"><a href="/">Rentabilidad</a><a href="/calculadora-hipoteca">Hipoteca</a><a href="/gastos-compra-vivienda">Gastos de compra</a><a href="/calculadora-itp">ITP</a><a href="/calculadora-plusvalia-municipal">Plusvalía</a><a href="/calculadora-subida-alquiler">Subida del alquiler</a><a href="/tienda" aria-current="page">Tienda</a></nav></div></header>
+
+<main>
+<section class="w hero">
+ <div>
+  <h1>Lleva tus pisos de alquiler en una sola hoja</h1>
+  <p class="lede">Apunta cobros y gastos. La plantilla calcula sola la rentabilidad neta, el cashflow y qué contratos vencen pronto.</p>
+  <a class="btn" id="buy" href="https://buy.stripe.com/9B6aEZeb4c475My1i85Ne00">Comprar la plantilla · 9 €</a>
+  <div class="trust"><span>Pago seguro con Stripe</span><span>Descarga al momento</span><span>Excel, Google Sheets y LibreOffice</span></div>
+ </div>
+ <figure class="sheet" aria-label="Pestaña Resumen de la plantilla con sus dos pisos de ejemplo">
+  <div class="bar">plantilla-gestion-alquileres.xlsx</div>
+  <div class="scroll"><table>
+   <thead><tr><th>Piso</th><th>Cobrado</th><th>Gastos</th><th>Rentab. neta</th><th>Cashflow</th><th>Ocupación</th></tr></thead>
+   <tbody>
+    <tr><td class="k">Calle Mayor 12</td><td>10.200 €</td><td>978 €</td><td class="pos">5,25 %</td><td class="pos">3.246 €</td><td>100 %</td></tr>
+    <tr><td class="k">Av. del Puerto 4</td><td>6.050 €</td><td>385 €</td><td class="pos">5,30 %</td><td class="pos">5.665 €</td><td>92 %</td></tr>
+    <tr><td>P3</td><td></td><td></td><td></td><td></td><td></td></tr>
+   </tbody>
+  </table></div>
+  <div class="tabs"><span>Cómo usar</span><span>Resumen</span><span>Inmuebles</span><span>Cobros</span><span>Gastos</span></div>
+  <p class="cap">Los dos pisos de ejemplo que trae la plantilla, en la pestaña Resumen de 2026.</p>
+ </figure>
+</section>
+
+<section class="w sec">
+ <h2>Qué hace por ti</h2>
+ <div class="feat">
+  <div><b>Lo que te deja cada piso</b>Rentabilidad neta y cashflow después de la hipoteca, piso a piso y del año completo.</div>
+  <div><b>Contratos que vencen</b>Los que terminan en los próximos 90 días se marcan en naranja para que no se te pase renovar.</div>
+  <div><b>Gastos listos para la renta</b>Cada gasto con su categoría y la marca de si es deducible. Hasta 10 pisos.</div>
+ </div>
+</section>
+
+<section class="w sec">
+ <h2>Próximamente</h2>
+ <div class="next">
+  <article class="card"><h3>Kit del inversor</h3><div class="price">24 € <small>pago único</small></div>
+   <p>Un Excel que compara tres pisos antes de comprar (rentabilidad, cashflow, IRPF y seis escenarios) y una guía para comprar tu primer piso para alquilar.</p><span class="soon">En preparación</span></article>
+  <article class="card"><h3>Plantillas para caseros</h3><div class="price">9 € <small>pago único</small></div>
+   <p>Contrato de alquiler de vivienda, inventario con checklist de entrada y salida, recibo y control de gastos para la declaración.</p><span class="soon">En preparación</span></article>
+ </div>
+</section>
+
+<section class="w sec">
+ <h2>Preguntas frecuentes</h2>
+ <details open><summary>¿Cómo la recibo?</summary><p>Pagas con Stripe y vuelves a esta web, donde la descarga empieza al momento. Guarda esa página: el enlace sirve para volver a descargarla.</p></details>
+ <details><summary>¿Necesito saber Excel?</summary><p>No. Rellenas las pestañas Inmuebles, Cobros y Gastos; el Resumen se calcula solo. Trae dos pisos de ejemplo e instrucciones.</p></details>
+ <details><summary>¿Tiene macros?</summary><p>No. Funciona en Excel, Google Sheets y LibreOffice sin activar nada.</p></details>
+ <details><summary>¿Sustituye a un asesor?</summary><p>No. Es una herramienta orientativa para llevar las cuentas; para la declaración, consulta con un asesor fiscal si tienes dudas.</p></details>
+</section>
+</main>
+
+<footer><div class="w"><span>Calculadora de Pisos. Herramientas orientativas: no son asesoramiento financiero ni fiscal.</span>
+<nav aria-label="Pie"><a href="/">Calculadoras</a> · <a href="/aviso-legal">Aviso legal</a> · <a href="/privacidad">Privacidad</a> · <a href="/cookies">Cookies</a> · <a href="/condiciones-de-venta">Condiciones de venta</a></nav></div></footer>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!--meta {
+"slug": "calculadora-cuanto-me-presta-el-banco",
+"title": "¿Cuánto me presta el banco? Calculadora de hipoteca máxima",
+"h1": "¿Cuánto me presta el banco?",
+"desc": "Calcula gratis el precio máximo de vivienda que puedes comprar según tus ingresos, tus deudas y tus ahorros, y la hipoteca que te correspondería.",
+"lead": "Los bancos miran dos cosas: que la cuota no se coma demasiado de tus ingresos y que tengas ahorrada la entrada más los gastos. Pon tus datos y ves qué te limita.",
+"faq": [
+["¿Qué porcentaje de mis ingresos puede ser la cuota?", "Como referencia orientativa, muchos bancos piden que todas tus cuotas de préstamos juntas no pasen del 30–35 % de los ingresos netos del hogar. Cada banco tiene su criterio y mira también la estabilidad del empleo."],
+["¿Cuánto ahorro necesito para comprar?", "Normalmente el banco financia hasta el 80 % del precio o del valor de tasación, el menor de los dos. Tú pones el 20 % restante más los gastos de compra, que suelen sumar entre el 8 % y el 12 % del precio. En total, alrededor del 30 % del precio."],
+["¿Cuentan las otras deudas?", "Sí. Las cuotas de préstamos personales, del coche o de tarjetas a plazos se restan de lo que puedes dedicar a la hipoteca. Cancelarlas antes de pedirla aumenta lo que te pueden prestar."],
+["¿Por qué me sale menos de lo que esperaba?", "Suele limitar el ahorro, no el sueldo: con 30.000 € ahorrados y un 10 % de gastos, el precio máximo ronda los 100.000 € aunque tus ingresos permitan una cuota mayor."]
+]
+} -->
+<div class="top">
+<form id="f" autocomplete="off">
+<div class="presets" aria-label="Ejemplos">
+<button type="button" data-p="0">Pareja con 3.400 €/mes</button>
+<button type="button" data-p="1">Una persona con 1.900 €/mes</button>
+<button type="button" data-p="2">Muchos ahorros</button>
+</div>
+<fieldset><legend>Tus ingresos</legend>
+<label>Ingresos netos del hogar<div class="in"><input id="ing" inputmode="decimal"><span>€/mes</span></div></label>
+<label>Otras cuotas de préstamos<div class="in"><input id="deu" inputmode="decimal"><span>€/mes</span></div></label>
+<label>Máximo de ingresos para cuotas<div class="in"><input id="esf" inputmode="decimal"><span>%</span></div></label>
+<label>Ahorros para la compra<div class="in"><input id="aho" inputmode="decimal"><span>€</span></div></label>
+</fieldset>
+<fieldset><legend>Hipoteca</legend>
+<label>Tipo de interés anual<div class="in"><input id="tin" inputmode="decimal"><span>%</span></div></label>
+<label>Plazo<div class="in"><input id="anos" inputmode="numeric"><span>años</span></div></label>
+<label>Financiación máxima (% del precio)<div class="in"><input id="fin" inputmode="decimal"><span>%</span></div></label>
+<label>Gastos de compra (% del precio)<div class="in"><input id="gas" inputmode="decimal"><span>%</span></div></label>
+</fieldset>
+<p class="note">Los gastos de compra (impuestos, notaría, registro) dependen de tu comunidad: calcúlalos en <a href="/gastos-compra-vivienda">gastos de compra</a> y pon aquí el porcentaje.</p>
+<p class="err" id="err" role="alert"></p>
+</form>
+<div class="side" aria-live="polite">
+<div class="res">
+<div class="k">Precio máximo de la vivienda</div>
+<div class="big" id="precio">–</div>
+<p class="sub" id="sub"></p>
+<div class="kpis">
+<div>Hipoteca<strong id="hip">–</strong></div>
+<div>Cuota mensual<strong id="cuota">–</strong></div>
+<div>Por tus ingresos, hasta<strong id="pIng">–</strong></div>
+<div>Por tus ahorros, hasta<strong id="pAho">–</strong></div>
+</div>
+</div>
+<div class="card">
+<h3>Cómo se paga esa vivienda</h3>
+<p id="tp"></p>
+<div class="bar" id="bar"></div>
+<div class="leg" id="leg"></div>
+</div>
+</div>
+</div>
+<!--script-->
+const {$, eur, pct, cuota: cuotaF, leer, iniciar, barra} = CP;
+const ids = ['ing','deu','esf','aho','tin','anos','fin','gas'];
+const P = [
+{ing:3400,deu:0,esf:35,aho:45000,tin:2.9,anos:30,fin:80,gas:10},
+{ing:1900,deu:150,esf:35,aho:25000,tin:3.1,anos:30,fin:80,gas:10},
+{ing:2600,deu:0,esf:30,aho:90000,tin:2.8,anos:25,fin:80,gas:9}];
+function calc(){
+  const v = leer(ids, 'err', v => !(v.ing > 0) ? 'Pon tus ingresos netos mensuales.' : !(v.anos >= 1 && v.anos <= 40) ? 'El plazo debe estar entre 1 y 40 años.' : v.fin >= 100 ? 'La financiación debe ser menor del 100 %.' : '');
+  if (!v) return;
+  const n = Math.round(v.anos * 12), r = v.tin / 1200, g = v.gas / 100, f = v.fin / 100;
+  const cMax = Math.max(0, v.ing * v.esf / 100 - v.deu);
+  const Lmax = r > 0 ? cMax * (1 - Math.pow(1 + r, -n)) / r : cMax * n;
+  const pIng = (Lmax + v.aho) / (1 + g);          // la hipoteca cubre lo que no pagan los ahorros
+  const pAho = v.aho / (1 - f + g);               // los ahorros cubren entrada + gastos
+  const precio = Math.max(0, Math.min(pIng, pAho));
+  const L = Math.max(0, precio * (1 + g) - v.aho);
+  const c = cuotaF(L, v.tin, n), gastos = precio * g, entrada = precio - L;
+  $('precio').textContent = eur(precio);
+  $('sub').textContent = cMax <= 0 ? 'Tus otras cuotas ya ocupan el máximo de tus ingresos.' : pAho < pIng ? 'Te limitan los ahorros: con más ahorro podrías comprar más caro.' : 'Te limitan los ingresos: la cuota llega al máximo que has puesto.';
+  $('hip').textContent = eur(L);
+  $('cuota').textContent = eur(c) + '/mes';
+  $('pIng').textContent = eur(pIng);
+  $('pAho').textContent = eur(pAho);
+  $('mini').innerHTML = `<span>Hasta ${eur(precio)}</span><span>Cuota ${eur(c)}/mes</span>`;
+  $('tp').textContent = `Precio más gastos: ${eur(precio + gastos)}. Tus ahorros cubren ${eur(v.aho)} y el banco, el resto.`;
+  barra('bar', 'leg', [['Hipoteca', L, 'var(--ac)'], ['Entrada con tus ahorros', Math.max(0, entrada), 'var(--ocre)'], ['Gastos de compra', gastos, 'var(--g2)']], L + Math.max(0, entrada) + gastos, 'Total');
+}
+iniciar(ids, calc, P);

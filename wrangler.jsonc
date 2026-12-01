@@ -1,0 +1,13 @@
+{
+  // calculadorapisos.com: web estática (public/) + Worker que entrega la plantilla solo tras un pago verificado en Stripe.
+  // Clave necesaria (secreto, nunca en este archivo): STRIPE_SECRET_KEY
+  "name": "rentabilidad-alquiler",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-01",
+  // Conserva las variables y secretos puestos en el panel de Cloudflare al publicar desde GitHub.
+  "keep_vars": true,
+  // Copia la clave de Stripe de la compilación al Worker (ver scripts/copiar-clave.sh).
+  "build": { "command": "sh scripts/copiar-clave.sh" },
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "rules": [{ "type": "Data", "globs": ["**/*.xlsx"], "fallthrough": false }]
+}

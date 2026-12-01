@@ -1,0 +1,95 @@
+<!--meta {
+"slug": "calculadora-comprar-o-alquilar",
+"title": "¿Comprar o alquilar vivienda? Calculadora comparativa",
+"h1": "¿Comprar o alquilar?",
+"desc": "Compara gratis cuánto patrimonio tendrías dentro de unos años si compras una vivienda o si sigues de alquiler e inviertes la diferencia.",
+"lead": "Comparamos dos caminos con el mismo dinero: comprar con hipoteca, o seguir de alquiler e invertir lo que no gastas en la compra. Al final del periodo, ¿con cuál tienes más?",
+"faq": [
+["¿Cómo se compara comprar con alquilar?", "Se supone que en los dos casos sale de tu bolsillo lo mismo cada mes. Si compras, pagas la entrada, los gastos, la cuota y los gastos del propietario. Si alquilas, pagas la renta e inviertes la entrada y, cada mes, lo que te ahorras frente a la compra. Al final se compara lo que vale tu vivienda menos lo que debes con lo que ha crecido tu inversión."],
+["¿Qué datos influyen más?", "La revalorización de la vivienda, lo que renta tu ahorro invertido y los años que te quedas. En plazos cortos suele salir mejor alquilar, porque los gastos de compra pesan mucho; en plazos largos, comprar gana si la vivienda se revaloriza."],
+["¿Qué no tiene en cuenta?", "Los impuestos sobre la ganancia al vender la vivienda o la inversión, los gastos de venta, las reformas grandes ni las ventajas que no se miden en euros: la estabilidad de tener casa propia o la flexibilidad de poder mudarte."]
+]
+} -->
+<div class="top">
+<form id="f" autocomplete="off">
+<div class="presets" aria-label="Ejemplos">
+<button type="button" data-p="0">Piso en ciudad, 10 años</button>
+<button type="button" data-p="1">Me quedo 5 años</button>
+<button type="button" data-p="2">Para toda la vida, 25 años</button>
+</div>
+<fieldset><legend>Comprar</legend>
+<label>Precio de la vivienda<div class="in"><input id="precio" inputmode="decimal"><span>€</span></div></label>
+<label>Gastos de compra (% del precio)<div class="in"><input id="gas" inputmode="decimal"><span>%</span></div></label>
+<label>Financiación del banco (% del precio)<div class="in"><input id="fin" inputmode="decimal"><span>%</span></div></label>
+<label>Tipo de interés anual<div class="in"><input id="tin" inputmode="decimal"><span>%</span></div></label>
+<label>Plazo de la hipoteca<div class="in"><input id="plazo" inputmode="numeric"><span>años</span></div></label>
+<label>IBI, comunidad, seguro y arreglos<div class="in"><input id="gp" inputmode="decimal"><span>€/año</span></div></label>
+<label>Revalorización de la vivienda<div class="in"><input id="rev" inputmode="decimal"><span>% año</span></div></label>
+</fieldset>
+<fieldset><legend>Alquilar</legend>
+<label>Alquiler de una vivienda parecida<div class="in"><input id="renta" inputmode="decimal"><span>€/mes</span></div></label>
+<label>Subida anual del alquiler<div class="in"><input id="sub" inputmode="decimal"><span>%</span></div></label>
+<label>Rentabilidad de tu ahorro invertido<div class="in"><input id="inv" inputmode="decimal"><span>% año</span></div></label>
+<label>Años que comparas<div class="in"><input id="anos" inputmode="numeric"><span>años</span></div></label>
+</fieldset>
+<p class="note">Revalorización, subida del alquiler y rentabilidad de la inversión son supuestos: nadie los sabe de antemano. Prueba con varios valores para ver cuánto cambia el resultado.</p>
+<p class="err" id="err" role="alert"></p>
+</form>
+<div class="side" aria-live="polite">
+<div class="res">
+<div class="k" id="kq">–</div>
+<div class="big" id="dif">–</div>
+<p class="sub" id="subt"></p>
+<div class="kpis">
+<div>Patrimonio si compras<strong id="pc">–</strong></div>
+<div>Patrimonio si alquilas<strong id="pa">–</strong></div>
+<div>Pones al empezar<strong id="ini">–</strong></div>
+<div>Coste mensual al comprar<strong id="cm">–</strong></div>
+</div>
+</div>
+<div class="card">
+<h3>Patrimonio año a año</h3>
+<p>Lo que vale tu vivienda menos lo que debes, frente a lo que vale tu inversión si alquilas.</p>
+<div class="scroll"><table class="t" id="tab"></table></div>
+</div>
+</div>
+</div>
+<!--script-->
+const {$, eur, pct, cuota: cuotaF, leer, iniciar} = CP;
+const ids = ['precio','gas','fin','tin','plazo','gp','rev','renta','sub','inv','anos'];
+const P = [
+{precio:250000,gas:10,fin:80,tin:2.9,plazo:30,gp:1800,rev:2,renta:1000,sub:2.5,inv:4,anos:10},
+{precio:220000,gas:10,fin:80,tin:3,plazo:30,gp:1600,rev:2,renta:900,sub:2.5,inv:4,anos:5},
+{precio:200000,gas:10,fin:80,tin:2.8,plazo:25,gp:1500,rev:2,renta:850,sub:2.5,inv:4,anos:25}];
+function calc(){
+  const v = leer(ids, 'err', v => !(v.precio > 0) ? 'Pon el precio de la vivienda.' : v.fin >= 100 ? 'La financiación debe ser menor del 100 %.' : !(v.anos >= 1 && v.anos <= 40) ? 'Compara entre 1 y 40 años.' : !(v.plazo >= 1 && v.plazo <= 40) ? 'El plazo de la hipoteca debe estar entre 1 y 40 años.' : '');
+  if (!v) return;
+  const L = v.precio * v.fin / 100, n = Math.round(v.plazo * 12), r = v.tin / 1200;
+  const ini = v.precio * (1 - v.fin / 100) + v.precio * v.gas / 100;
+  const c = cuotaF(L, v.tin, n), ri = Math.pow(1 + v.inv / 100, 1 / 12) - 1;
+  let deuda = L, cartera = ini, renta = v.renta, filas = '', pc = 0, pa = 0;
+  const N = Math.round(v.anos) * 12;
+  for (let m = 1; m <= N; m++) {
+    const pagoHip = m <= n ? c : 0;
+    if (m <= n) { const i = deuda * r; deuda = Math.max(0, deuda - (c - i)); }
+    const salidaCompra = pagoHip + v.gp / 12;
+    cartera = cartera * (1 + ri) + (salidaCompra - renta);
+    if (m % 12 === 0) {
+      const ano = m / 12, valor = v.precio * Math.pow(1 + v.rev / 100, ano);
+      pc = valor - deuda; pa = cartera;
+      filas += `<tr><td>Año ${ano}</td><td class="n">${eur(pc)}</td><td class="n">${eur(pa)}</td><td class="n ${pc >= pa ? 'pos' : 'neg'}">${pc >= pa ? 'Comprar' : 'Alquilar'}</td></tr>`;
+      renta *= 1 + v.sub / 100;
+    }
+  }
+  const gana = pc >= pa ? 'comprar' : 'alquilar';
+  $('kq').textContent = `A ${Math.round(v.anos)} años sale mejor ${gana}, por`;
+  $('dif').textContent = eur(Math.abs(pc - pa));
+  $('subt').textContent = gana === 'comprar' ? 'Tu vivienda menos lo que debes vale más que lo que habrías invertido alquilando.' : 'Invertir la entrada y la diferencia de cada mes te deja más que la vivienda menos la deuda.';
+  $('pc').textContent = eur(pc);
+  $('pa').textContent = eur(pa);
+  $('ini').textContent = eur(ini);
+  $('cm').textContent = eur(c + v.gp / 12) + '/mes';
+  $('mini').innerHTML = `<span>Mejor ${gana}</span><span>por ${eur(Math.abs(pc - pa))}</span>`;
+  $('tab').innerHTML = `<tr><th></th><th class="n">Comprando</th><th class="n">Alquilando</th><th class="n">Va ganando</th></tr>` + filas;
+}
+iniciar(ids, calc, P);

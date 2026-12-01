@@ -1,0 +1,89 @@
+<!--meta {
+"slug": "calculadora-hipoteca",
+"title": "Calculadora de hipoteca: cuota mensual e intereses",
+"h1": "Calculadora de hipoteca",
+"desc": "Calcula gratis la cuota mensual de tu hipoteca, los intereses totales que pagarás, cuánto te financia el banco y el cuadro de amortización año a año.",
+"lead": "Pon el precio de la vivienda, lo que aportas y las condiciones del préstamo. Ves la cuota mensual, cuánto pagarás en intereses y cómo baja la deuda cada año.",
+"faq": [
+["¿Cuánto financian los bancos?", "Para vivienda habitual, lo habitual es hasta el 80 % del valor de tasación o del precio de compra (el menor de los dos). Para segunda vivienda o inversión suele ser menos, en torno al 60–70 %. El resto, más los gastos de compra, sale de tus ahorros."],
+["¿Qué cuota puedo permitirme?", "Como referencia orientativa, muchos bancos piden que la cuota no supere el 30–35 % de los ingresos netos mensuales del hogar. Por encima de esa cifra es más difícil que aprueben la operación."],
+["¿Qué es el sistema francés de amortización?", "Es el que usan casi todas las hipotecas en España: pagas la misma cuota cada mes. Al principio casi toda la cuota son intereses y poco a poco pesa más la parte de capital."],
+["¿Esta calculadora sirve para hipotecas variables?", "Calcula la cuota con el tipo que pongas, como si se mantuviera todo el plazo. En una variable la cuota cambia en cada revisión; puedes probar con distintos tipos para ver cómo te afectaría una subida."]
+]
+} -->
+<div class="top">
+<form id="f" autocomplete="off">
+<div class="presets" aria-label="Ejemplos">
+<button type="button" data-p="0">Primera vivienda</button>
+<button type="button" data-p="1">Piso para alquilar</button>
+<button type="button" data-p="2">Plazo corto</button>
+</div>
+<fieldset><legend>Vivienda</legend>
+<label>Precio de la vivienda<div class="in"><input id="precio" inputmode="decimal"><span>€</span></div></label>
+<label>Ahorro que aportas<div class="in"><input id="ahorro" inputmode="decimal"><span>€</span></div></label>
+</fieldset>
+<fieldset><legend>Préstamo</legend>
+<label>Tipo de interés anual (TIN)<div class="in"><input id="tin" inputmode="decimal"><span>%</span></div></label>
+<label>Plazo<div class="in"><input id="anos" inputmode="numeric"><span>años</span></div></label>
+<label>Ingresos netos del hogar<div class="in"><input id="ingresos" inputmode="decimal"><span>€/mes</span></div></label>
+</fieldset>
+<p class="note">El ahorro que aportas cubre la entrada. Los gastos de compra (impuestos, notaría, registro) van aparte: calcúlalos en <a href="/gastos-compra-vivienda">gastos de compraventa</a>.</p>
+<p class="err" id="err" role="alert"></p>
+</form>
+<div class="side" aria-live="polite">
+<div class="res">
+<div class="k">Cuota mensual</div>
+<div class="big" id="cuota">–</div>
+<p class="sub" id="sub"></p>
+<div class="kpis">
+<div>Te presta el banco<strong id="prest">–</strong></div>
+<div>Financiación<strong id="ltv">–</strong></div>
+<div>Intereses totales<strong id="int">–</strong></div>
+<div>Cuota sobre ingresos<strong id="esf">–</strong></div>
+</div>
+<p class="warn" id="aviso" hidden></p>
+</div>
+<div class="card">
+<h3>Lo que pagas en total</h3>
+<p id="tp"></p>
+<div class="bar" id="bar"></div>
+<div class="leg" id="leg"></div>
+</div>
+<details class="sum"><summary>Ver el cuadro de amortización por años</summary><div class="scroll"><table class="t" id="tab"></table></div></details>
+</div>
+</div>
+<!--script-->
+const {$, eur, pct, cuota: cuotaF, leer, iniciar, barra} = CP;
+const ids = ['precio','ahorro','tin','anos','ingresos'];
+const P = [
+{precio:220000,ahorro:55000,tin:2.9,anos:30,ingresos:3200},
+{precio:130000,ahorro:45000,tin:3.2,anos:25,ingresos:2800},
+{precio:180000,ahorro:60000,tin:2.7,anos:15,ingresos:4000}];
+function calc(){
+  const v = leer(ids, 'err', v => !(v.precio > 0) ? 'Pon un precio mayor que cero.' : v.ahorro >= v.precio ? 'Con ese ahorro no necesitas hipoteca.' : !(v.anos >= 1 && v.anos <= 40) ? 'El plazo debe estar entre 1 y 40 años.' : '');
+  if (!v) return;
+  const L = v.precio - v.ahorro, n = Math.round(v.anos * 12), r = v.tin / 1200;
+  const c = cuotaF(L, v.tin, n), total = c * n, intereses = total - L, ltv = L / v.precio * 100;
+  const esf = v.ingresos > 0 ? c / v.ingresos * 100 : NaN;
+  $('cuota').textContent = eur(c);
+  $('sub').textContent = `Durante ${v.anos} años (${n} cuotas), al ${pct(v.tin, 2)} fijo.`;
+  $('prest').textContent = eur(L);
+  $('ltv').textContent = pct(ltv, 0);
+  $('int').textContent = eur(intereses);
+  $('esf').textContent = v.ingresos > 0 ? pct(esf, 0) : '–';
+  $('mini').innerHTML = `<span>Cuota ${eur(c)}/mes</span><span>Intereses ${eur(intereses)}</span>`;
+  const avisos = [];
+  if (ltv > 80) avisos.push(`Pides el ${pct(ltv, 0)} del precio. Los bancos suelen financiar como máximo el 80 % en vivienda habitual.`);
+  if (esf > 35) avisos.push(`La cuota es el ${pct(esf, 0)} de tus ingresos. Muchos bancos piden que no pase del 30–35 %.`);
+  $('aviso').hidden = !avisos.length; $('aviso').textContent = avisos.join(' ');
+  $('tp').textContent = `Por un préstamo de ${eur(L)} devuelves ${eur(total)}.`;
+  barra('bar', 'leg', [['Capital prestado', L, 'var(--g3)'], ['Intereses', intereses, 'var(--ac)']], total, 'Total devuelto');
+  let bal = L, filas = '';
+  for (let a = 1; a <= Math.ceil(n / 12); a++) {
+    let ia = 0, ca = 0;
+    for (let m = 0; m < 12 && (a - 1) * 12 + m < n; m++) { const i = bal * r; ia += i; ca += c - i; bal -= c - i; }
+    filas += `<tr><td>Año ${a}</td><td class="n">${eur(ca)}</td><td class="n">${eur(ia)}</td><td class="n">${eur(Math.max(bal, 0))}</td></tr>`;
+  }
+  $('tab').innerHTML = `<tr><th></th><th class="n">Capital</th><th class="n">Intereses</th><th class="n">Pendiente</th></tr>` + filas;
+}
+iniciar(ids, calc, P);

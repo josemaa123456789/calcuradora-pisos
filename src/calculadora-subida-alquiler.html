@@ -1,0 +1,77 @@
+<!--meta {
+"slug": "calculadora-subida-alquiler",
+"title": "Calculadora de subida del alquiler: actualización anual",
+"h1": "Calculadora de subida del alquiler",
+"desc": "Calcula gratis la nueva renta tras la actualización anual del alquiler con el porcentaje del índice que fije tu contrato (IPC, IRAV u otro), cuánto sube al mes y al año, y la proyección a varios años.",
+"lead": "Pon la renta actual y el porcentaje de actualización que corresponde según tu contrato. Ves la nueva renta, cuánto sube y cómo evolucionaría en los próximos años.",
+"faq": [
+["¿Cuánto puede subir el alquiler cada año?", "Lo que diga el contrato. Si no dice nada, la renta no se actualiza. En vivienda habitual, la Ley de Arrendamientos Urbanos solo permite actualizarla una vez al año, en la fecha en que se cumple cada año de contrato."],
+["¿Qué es el IRAV?", "Es el Índice de Referencia para la Actualización de Arrendamientos de Vivienda que publica el INE cada mes desde 2025, creado por la Ley 12/2023 por el derecho a la vivienda. En los contratos de vivienda habitual firmados desde el 26 de mayo de 2023 que se actualizan por un índice, sirve de límite a la subida. Consulta el valor del mes que te toque en la web del INE (ine.es)."],
+["¿Y si mi contrato dice que se actualiza con el IPC?", "En contratos anteriores al 26 de mayo de 2023 se aplica lo que se pactó, normalmente la variación anual del IPC del mes anterior a la actualización. Puedes consultarla en el INE. Si tienes dudas sobre qué índice te corresponde, revisa el contrato o pregunta a una asociación de consumidores o inquilinos."],
+["¿Tiene que avisar el propietario?", "Sí. La actualización se hace previa notificación por escrito de la parte interesada, indicando el porcentaje aplicado y, si se pide, el certificado del índice del INE."]
+]
+} -->
+<div class="top">
+<form id="f" autocomplete="off">
+<div class="presets" aria-label="Ejemplos">
+<button type="button" data-p="0">Piso de 850 €</button>
+<button type="button" data-p="1">Piso de 1.200 €</button>
+<button type="button" data-p="2">Habitación de 400 €</button>
+</div>
+<fieldset><legend>Contrato</legend>
+<label>Renta actual<div class="in"><input id="renta" inputmode="decimal"><span>€/mes</span></div></label>
+<label>Actualización este año<div class="in"><input id="sube" inputmode="decimal"><span>%</span></div></label>
+<label>Para proyectar: subida media anual<div class="in"><input id="media" inputmode="decimal"><span>%</span></div></label>
+<label>Años de proyección<div class="in"><input id="anos" inputmode="numeric"><span>años</span></div></label>
+</fieldset>
+<p class="note">El porcentaje lo marca tu contrato y el índice oficial del mes de actualización (IRAV o IPC), que publica el INE en <a href="https://www.ine.es" rel="noopener">ine.es</a>. Los ejemplos usan porcentajes ilustrativos: pon el que te corresponda.</p>
+<p class="err" id="err" role="alert"></p>
+</form>
+<div class="side" aria-live="polite">
+<div class="res">
+<div class="k">Nueva renta mensual</div>
+<div class="big" id="nueva">–</div>
+<p class="sub" id="sub"></p>
+<div class="kpis">
+<div>Sube al mes<strong id="mes">–</strong></div>
+<div>Sube al año<strong id="ano">–</strong></div>
+<div id="kFin">Renta al final<strong id="fin">–</strong></div>
+<div>Pagado en el periodo<strong id="tot">–</strong></div>
+</div>
+</div>
+<div class="card">
+<h3 id="ph">Cómo evoluciona la renta</h3>
+<p id="pp"></p>
+<div class="scroll"><table class="t" id="tab"></table></div>
+</div>
+</div>
+</div>
+<!--script-->
+const {$, eur, pct, leer, iniciar} = CP;
+const ids = ['renta','sube','media','anos'];
+const P = [
+{renta:850,sube:2.5,media:2.5,anos:5},
+{renta:1200,sube:2,media:2.5,anos:5},
+{renta:400,sube:3,media:3,anos:3}];
+function calc(){
+  const v = leer(ids, 'err', v => !(v.renta > 0) ? 'Pon una renta mayor que cero.' : v.sube > 50 || v.media > 50 ? 'Revisa el porcentaje: parece demasiado alto.' : !(v.anos >= 1 && v.anos <= 20) ? 'Proyecta entre 1 y 20 años.' : '');
+  if (!v) return;
+  const nueva = v.renta * (1 + v.sube / 100), dif = nueva - v.renta;
+  const anos = Math.round(v.anos);
+  let r = nueva, tot = 0, filas = `<tr><th>Año</th><th class="n">Renta al mes</th><th class="n">Al año</th><th class="n">Más que hoy</th></tr>`;
+  for (let a = 1; a <= anos; a++) {
+    if (a > 1) r = r * (1 + v.media / 100);
+    tot += r * 12;
+    filas += `<tr><td>${a === 1 ? 'Año 1 (esta subida)' : 'Año ' + a}</td><td class="n">${eur(r, 2)}</td><td class="n">${eur(r * 12)}</td><td class="n">${eur((r - v.renta) * 12)}</td></tr>`;
+  }
+  $('nueva').textContent = eur(nueva, 2);
+  $('sub').textContent = `Antes ${eur(v.renta, 2)} al mes, con una actualización del ${pct(v.sube, 2)}.`;
+  $('mes').textContent = '+' + eur(dif, 2);
+  $('ano').textContent = '+' + eur(dif * 12);
+  $('fin').textContent = eur(r, 2);
+  $('tot').textContent = eur(tot);
+  $('mini').innerHTML = `<span>Nueva renta ${eur(nueva, 2)}</span><span>+${eur(dif, 2)}/mes</span>`;
+  $('pp').textContent = anos > 1 ? `Si cada año siguiente subiera de media un ${pct(v.media)}, en ${anos} años pagarías ${eur(r, 2)} al mes. Es una proyección, no una previsión.` : 'Pon más de un año para ver la proyección.';
+  $('tab').innerHTML = filas;
+}
+iniciar(ids, calc, P);

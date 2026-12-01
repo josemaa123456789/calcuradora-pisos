@@ -1,0 +1,119 @@
+<!--meta {
+"slug": "",
+"title": "Calculadora de rentabilidad de alquiler",
+"h1": "Calculadora de rentabilidad de alquiler",
+"desc": "Calcula gratis la rentabilidad bruta y neta de un piso de alquiler, la cuota de la hipoteca, el cashflow mensual y el retorno sobre tu dinero.",
+"lead": "Mete el precio del piso, lo que vas a cobrar y lo que cuesta mantenerlo. Ves al momento la rentabilidad bruta y neta, la cuota de la hipoteca y cuánto te queda cada mes.",
+"faq": [
+["¿Qué es una buena rentabilidad para un piso de alquiler?", "Depende de la ciudad y del riesgo. Como referencia orientativa, en grandes capitales la neta suele moverse en torno al 3–5 % y en ciudades medianas puede superar el 5–6 %. Compárala con lo que te daría ese dinero en otro sitio con menos trabajo."],
+["¿Por qué la rentabilidad sobre mi dinero es mayor que la neta?", "Porque con hipoteca pones solo una parte. Si el alquiler cubre la cuota y los gastos, tu ahorro rinde más (apalancamiento). Si el tipo sube o el piso queda vacío, el efecto también juega en contra."],
+["¿Cuántos meses vacío debo poner?", "Entre medio mes y un mes al año es una estimación prudente para alquiler de larga duración: cubre cambios de inquilino y pequeñas reparaciones entre contratos."],
+["¿La cuota de la hipoteca es un gasto?", "Los intereses sí son un coste. La parte de capital no, porque reduces deuda. Por eso la neta se calcula sin hipoteca y el cashflow resta la cuota entera, que es el dinero que sale de tu cuenta."]
+]
+} -->
+<div class="top">
+<form id="f" autocomplete="off">
+<div class="presets" aria-label="Ejemplos">
+<button type="button" data-p="0">Piso de ciudad con hipoteca</button>
+<button type="button" data-p="1">Estudio sin hipoteca</button>
+<button type="button" data-p="2">Piso para reformar</button>
+</div>
+<fieldset><legend>Compra</legend>
+<label>Precio de compra<div class="in"><input id="precio" inputmode="decimal"><span>€</span></div></label>
+<label>ITP o IVA<div class="in"><input id="itp" inputmode="decimal"><span>%</span></div></label>
+<label>Notaría, registro, gestoría<div class="in"><input id="gc" inputmode="decimal"><span>€</span></div></label>
+<label>Reforma<div class="in"><input id="ref" inputmode="decimal"><span>€</span></div></label>
+<label>Muebles y equipamiento<div class="in"><input id="mue" inputmode="decimal"><span>€</span></div></label>
+</fieldset>
+<fieldset><legend>Hipoteca</legend>
+<label>Parte financiada del precio<div class="in"><input id="fin" inputmode="decimal"><span>%</span></div></label>
+<label>Tipo de interés anual<div class="in"><input id="tin" inputmode="decimal"><span>%</span></div></label>
+<label>Plazo<div class="in"><input id="anos" inputmode="numeric"><span>años</span></div></label>
+</fieldset>
+<fieldset><legend>Alquiler y gastos</legend>
+<label>Renta mensual<div class="in"><input id="renta" inputmode="decimal"><span>€/mes</span></div></label>
+<label>Meses vacío al año<div class="in"><input id="vac" inputmode="decimal"><span>meses</span></div></label>
+<label>Comunidad<div class="in"><input id="com" inputmode="decimal"><span>€/mes</span></div></label>
+<label>IBI<div class="in"><input id="ibi" inputmode="decimal"><span>€/año</span></div></label>
+<label>Seguro de hogar<div class="in"><input id="seg" inputmode="decimal"><span>€/año</span></div></label>
+<label>Seguro de impago<div class="in"><input id="imp" inputmode="decimal"><span>% renta</span></div></label>
+<label>Mantenimiento<div class="in"><input id="man" inputmode="decimal"><span>% renta</span></div></label>
+<label>Gestión de agencia<div class="in"><input id="ges" inputmode="decimal"><span>% renta</span></div></label>
+</fieldset>
+<p class="err" id="err" role="alert"></p>
+</form>
+<div class="side" aria-live="polite">
+<div class="res">
+<div class="k">Rentabilidad neta sobre la inversión total</div>
+<div class="big" id="neta">–</div>
+<p class="sub" id="fh"></p>
+<div class="kpis">
+<div>Rentabilidad bruta<strong id="bruta">–</strong></div>
+<div>Sobre tu dinero<strong id="roe">–</strong></div>
+<div>Cuota de hipoteca<strong id="cuota">–</strong></div>
+<div>Pones de tu bolsillo<strong id="propio">–</strong></div>
+</div>
+</div>
+<div class="card">
+<h3>Adónde va la renta del año</h3>
+<p id="fp"></p>
+<div class="bar" id="bar"></div>
+<div class="leg" id="leg"></div>
+</div>
+<details class="sum"><summary>Ver el cálculo paso a paso</summary><div class="scroll"><table class="t" id="tab"></table></div></details>
+</div>
+</div>
+<!--extra-->
+<section class="band alt"><div class="wrap cols">
+<div>
+<h2 class="s">Cómo se calcula</h2>
+<p><b>Rentabilidad bruta</b> = renta de 12 meses ÷ precio de compra. Es la cifra que dan los anuncios y siempre sale alta.</p>
+<p><b>Rentabilidad neta</b> = (renta cobrada − gastos del año) ÷ inversión total. La inversión total suma precio, impuestos de compra, notaría, registro, reforma y muebles.</p>
+<p><b>Sobre tu dinero</b> = cashflow anual ÷ dinero que pones tú (inversión total − préstamo). Mide lo que rinde tu ahorro cuando hay hipoteca.</p>
+</div>
+<div>
+<h2 class="s">Qué no incluye</h2>
+<ul>
+<li>El IRPF del alquiler: depende de tu renta, de la amortización del inmueble y de las reducciones vigentes. Consulta a un asesor.</li>
+<li>La revalorización del piso, que puede sumar o restar.</li>
+<li>Derramas y obras grandes de la comunidad.</li>
+</ul>
+<p class="note">El ITP cambia según la comunidad autónoma. En obra nueva se paga IVA y AJD. Calcula los impuestos de tu caso con la <a href="/gastos-compra-vivienda">calculadora de gastos de compraventa</a>.</p>
+</div>
+</div></section>
+<!--/extra-->
+<!--script-->
+const {$, eur, pct, cuota: cuotaF, leer, iniciar, barra} = CP;
+const ids = ['precio','itp','gc','ref','mue','fin','tin','anos','renta','vac','com','ibi','seg','imp','man','ges'];
+const P = [
+{precio:150000,itp:8,gc:2500,ref:8000,mue:3000,fin:70,tin:3,anos:25,renta:850,vac:.5,com:60,ibi:350,seg:200,imp:4,man:5,ges:0},
+{precio:95000,itp:8,gc:1800,ref:0,mue:2500,fin:0,tin:3,anos:25,renta:600,vac:.5,com:40,ibi:220,seg:150,imp:4,man:5,ges:0},
+{precio:110000,itp:8,gc:2200,ref:25000,mue:4000,fin:70,tin:3.2,anos:30,renta:800,vac:1,com:55,ibi:300,seg:180,imp:4,man:6,ges:0}];
+function calc(){
+  const v = leer(ids, 'err', v => v.precio > 0 ? '' : 'Pon un precio de compra mayor que cero.');
+  if (!v) return;
+  const vac = Math.min(v.vac, 12), imp = v.precio * v.itp / 100;
+  const inv = v.precio + imp + v.gc + v.ref + v.mue;
+  const L = v.precio * Math.min(v.fin, 100) / 100, n = Math.round(v.anos * 12), r = v.tin / 1200;
+  const cuota = cuotaF(L, v.tin, n);
+  let bal = L, intY = 0; for (let m = 0; m < 12 && m < n; m++) { const i = bal * r; intY += i; bal -= cuota - i; }
+  const capY = L - bal;
+  const bruto = v.renta * 12, cobrado = v.renta * (12 - vac), vacio = bruto - cobrado;
+  const g = {com: v.com * 12, ibi: v.ibi, seg: v.seg, imp: cobrado * v.imp / 100, man: cobrado * v.man / 100, ges: cobrado * v.ges / 100};
+  const gastos = Object.values(g).reduce((a, b) => a + b, 0);
+  const noi = cobrado - gastos, hip = cuota * Math.min(12, n), cf = noi - hip, propio = inv - L;
+  const neta = noi / inv * 100;
+  $('neta').textContent = pct(neta);
+  $('bruta').textContent = pct(bruto / v.precio * 100);
+  $('roe').textContent = propio > 0 ? pct(cf / propio * 100) : '–';
+  $('cuota').textContent = eur(cuota) + '/mes';
+  $('propio').textContent = eur(propio);
+  $('fh').innerHTML = cf >= 0 ? `Te quedan <b class="pos">${eur(cf / 12)}</b> al mes después de hipoteca y gastos.` : `Pones <b class="neg">${eur(-cf / 12)}</b> al mes de tu bolsillo.`;
+  $('mini').innerHTML = `<span>Neta ${pct(neta)}</span><span>${cf >= 0 ? 'Te quedan' : 'Pones'} ${eur(Math.abs(cf) / 12)}/mes</span>`;
+  barra('bar', 'leg', [['Meses vacío', vacio, 'var(--g1)'], ['Gastos del piso', gastos, 'var(--g2)'], ['Hipoteca', hip, 'var(--g3)'], ['Te queda', Math.max(cf, 0), 'var(--pos)']], bruto);
+  if (cf < 0) $('leg').insertAdjacentHTML('beforeend', `<div class="tot"><em style="background:var(--neg)"></em><span>Pones tú al año</span><span class="neg">${eur(cf)}</span></div>`);
+  $('fp').textContent = `De ${eur(bruto)} de renta al año (12 meses), antes de impuestos.`;
+  const rows = [['Precio', v.precio], ['ITP/IVA (' + pct(v.itp) + ')', imp], ['Notaría, registro, gestoría', v.gc], ['Reforma', v.ref], ['Muebles', v.mue], ['Inversión total', inv], ['Préstamo', L], ['Dinero propio', propio], ['Renta cobrada al año', cobrado], ['Comunidad', g.com], ['IBI', g.ibi], ['Seguro de hogar', g.seg], ['Seguro de impago', g.imp], ['Mantenimiento', g.man], ['Agencia', g.ges], ['Beneficio antes de hipoteca', noi], ['Cuotas de hipoteca (año 1)', hip], ['· de ellas, intereses', intY], ['· de ellas, capital amortizado', capY], ['Cashflow anual', cf]];
+  $('tab').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td class="n">${eur(r[1])}</td></tr>`).join('');
+}
+iniciar(ids, calc, P);

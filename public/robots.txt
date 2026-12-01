@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /descarga
+
+Sitemap: https://calculadorapisos.com/sitemap.xml

@@ -1,0 +1,17 @@
+/* Cabecera y pie comunes a todas las páginas de calculadorapisos.com.
+   Selectores con .hdr delante para que no choquen con los estilos de secciones.css y tienda.html. */
+.hdr{background:#1F5F4A;padding:env(safe-area-inset-top,0px) max(5vw,16px,env(safe-area-inset-right,0px)) 0 max(5vw,16px,env(safe-area-inset-left,0px));font-family:Figtree,system-ui,sans-serif}
+.hdr .wrap{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:20px;min-height:60px;flex-wrap:wrap}
+.hdr .logo{display:flex;align-items:center;gap:9px;font:700 19px/1.2 Bitter,Georgia,serif;color:#fff;text-decoration:none;letter-spacing:-.01em;white-space:nowrap;margin:0;padding:0;border:0}
+.hdr .logo::before{display:none}
+.hdr .logo i{width:28px;height:28px;border-radius:6px;background:#F2BE4A;display:grid;place-items:center;flex:none}
+.hdr .logo span{display:inline;width:auto;height:auto;background:none;margin:0}
+.hdr .logo b{color:#F2BE4A;font-weight:700}
+.hdr .nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto;padding-block:6px;flex-wrap:nowrap;font-size:15px}
+.hdr .nav::-webkit-scrollbar{display:none}
+.hdr .nav a{flex:none;white-space:nowrap;text-decoration:none;color:#E4F0EB;font:600 15px Figtree,system-ui,sans-serif;padding:7px 12px;border-radius:999px;border:0}
+.hdr .nav a:hover{background:rgba(255,255,255,.12);color:#fff}
+.hdr .nav a[aria-current]{background:#F2BE4A;color:#1B2A28}
+@media(max-width:760px){.hdr .wrap{gap:0}.hdr .nav{margin-left:0;width:100%;margin-inline:calc(-1*max(5vw,16px));padding-inline:max(5vw,16px)}}
+.pie{background:#174A3A;margin-top:40px;padding:24px max(5vw,16px);font:13px/1.6 Figtree,system-ui,sans-serif;color:#CFE3DB;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+.pie a{color:#fff}

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Amortización anticipada de hipoteca: ¿reducir cuota o plazo?</title>
+<meta name="description" content="Calcula gratis cuánto ahorras en intereses al adelantar dinero a tu hipoteca y compara si te conviene más reducir la cuota o reducir el plazo.">
+<link rel="canonical" href="https://calculadorapisos.com/calculadora-amortizacion-anticipada">
+<meta name="theme-color" content="#1F5F4A">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://calculadorapisos.com/calculadora-amortizacion-anticipada">
+<meta property="og:title" content="Calculadora de amortización anticipada">
+<meta property="og:description" content="Calcula gratis cuánto ahorras en intereses al adelantar dinero a tu hipoteca y compara si te conviene más reducir la cuota o reducir el plazo.">
+<meta property="og:image" content="https://calculadorapisos.com/img/portada.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231F5F4A'/%3E%3Cpath d='M8 16l8-7 8 7v8h-5v-5h-6v5H8z' fill='%23F2BE4A'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/estilo.css?v=7">
+<link rel="stylesheet" href="/cabecera.css?v=2">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Calculadora de amortización anticipada", "url": "https://calculadorapisos.com/calculadora-amortizacion-anticipada", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "inLanguage": "es", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Qué ahorra más, reducir cuota o plazo?", "acceptedAnswer": {"@type": "Answer", "text": "Reducir el plazo casi siempre ahorra más intereses, porque dejas de pagar cuotas antes. Reducir la cuota ahorra menos, pero te deja más dinero libre cada mes y más margen si tus ingresos bajan."}}, {"@type": "Question", "name": "¿Cuánto cobra el banco por amortizar?", "acceptedAnswer": {"@type": "Answer", "text": "Lo dice tu escritura. La Ley 5/2019 de crédito inmobiliario pone límites: en hipotecas a tipo fijo, como máximo el 2 % de lo amortizado durante los diez primeros años y el 1,5 % después; en las variables, como máximo el 0,25 % los tres primeros años o el 0,15 % los cinco primeros, según lo pactado, y nada a partir de entonces. Además, la comisión no puede superar la pérdida financiera real del banco."}}, {"@type": "Question", "name": "¿Cuándo conviene amortizar?", "acceptedAnswer": {"@type": "Answer", "text": "Cuanto antes, más ahorras, porque al principio la mayor parte de la cuota son intereses. Antes de hacerlo, comprueba que te queda un colchón para imprevistos: el dinero que adelantas no lo recuperas."}}, {"@type": "Question", "name": "¿Afecta a la deducción por vivienda habitual?", "acceptedAnswer": {"@type": "Answer", "text": "Solo si compraste tu vivienda habitual antes de 2013 y tienes derecho al régimen transitorio de deducción. En ese caso, consulta cómo te afecta antes de amortizar."}}]}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2923855278815770" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="hdr"><div class="wrap"><a class="logo" href="/"><i><svg width='16' height='16' viewBox='0 0 24 24' aria-hidden='true'><path d='M3 11l9-8 9 8v10h-6v-6H9v6H3z' fill='#1F5F4A'/></svg></i><span>calculadora<b>pisos</b></span></a><nav class="nav" aria-label="Menú"><a href="/">Rentabilidad</a><a href="/calculadora-hipoteca">Hipoteca</a><a href="/gastos-compra-vivienda">Gastos de compra</a><a href="/calculadora-comprar-o-alquilar">Comprar o alquilar</a><a href="/calculadoras" aria-current="page">Más calculadoras</a><a href="/guias">Guías</a><a href="/tienda">Tienda</a></nav></div></header>
+<div class="mini" id="mini" aria-hidden="true"></div>
+<section class="fachada band" style="padding-block:0"><div class="wrap">
+<div class="txt"><h1>Calculadora de amortización anticipada</h1>
+<p class="lead">Pon lo que te queda por pagar y el dinero que quieres adelantar. Ves cuánto ahorras en intereses si bajas la cuota o si acortas el plazo, ya descontada la comisión.</p></div>
+<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><rect x="16" y="22" width="104" height="8" fill="#E2A936"/><rect x="24" y="34" width="88" height="150" fill="#fff"/><rect x="30" y="40" width="76" height="138" fill="#BFDCE6"/><rect x="30" y="40" width="76" height="46" fill="#1F5F4A"/><rect x="30" y="46" width="76" height="1.6" fill="#174A3A"/><rect x="30" y="52" width="76" height="1.6" fill="#174A3A"/><rect x="30" y="58" width="76" height="1.6" fill="#174A3A"/><rect x="30" y="64" width="76" height="1.6" fill="#174A3A"/><rect x="30" y="70" width="76" height="1.6" fill="#174A3A"/><rect x="30" y="76" width="76" height="1.6" fill="#174A3A"/><rect x="30" y="82" width="76" height="1.6" fill="#174A3A"/><rect x="66" y="86" width="4" height="92" fill="#fff"/><rect x="14" y="184" width="108" height="7" fill="#1B2A28"/><rect x="14" y="150" width="108" height="3" fill="#1B2A28"/><rect x="14" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="23" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="32" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="41" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="50" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="59" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="68" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="77" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="86" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="95" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="104" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="113" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="122" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="148" y="22" width="104" height="8" fill="#E2A936"/><rect x="156" y="34" width="88" height="150" fill="#fff"/><rect x="162" y="40" width="76" height="138" fill="#BFDCE6"/><rect x="162" y="40" width="76" height="70" fill="#1F5F4A"/><rect x="162" y="46" width="76" height="1.6" fill="#174A3A"/><rect x="162" y="52" width="76" height="1.6" fill="#174A3A"/><rect x="162" y="58" width="76" height="1.6" fill="#174A3A"/><rect x="162" y="64" width="76" height="1.6" fill="#174A3A"/><rect x="162" y="70" width="76" height="1.6" fill="#174A3A"/><rect x="162" y="76" width="76" height="1.6" fill="#174A3A"/><rect x="162" y="82" width="76" height="1.6" fill="#174A3A"/><rect x="162" y="88" width="76" height="1.6" fill="#174A3A"/><rect x="162" y="94" width="76" height="1.6" fill="#174A3A"/><rect x="162" y="100" width="76" height="1.6" fill="#174A3A"/><rect x="162" y="106" width="76" height="1.6" fill="#174A3A"/><rect x="198" y="110" width="4" height="68" fill="#fff"/><rect x="146" y="184" width="108" height="7" fill="#1B2A28"/><rect x="146" y="150" width="108" height="3" fill="#1B2A28"/><rect x="146" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="155" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="164" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="173" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="182" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="191" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="200" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="209" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="218" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="227" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="236" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="245" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="254" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="280" y="22" width="104" height="8" fill="#E2A936"/><rect x="288" y="34" width="88" height="150" fill="#fff"/><rect x="294" y="40" width="76" height="138" fill="#BFDCE6"/><rect x="294" y="40" width="76" height="34" fill="#1F5F4A"/><rect x="294" y="46" width="76" height="1.6" fill="#174A3A"/><rect x="294" y="52" width="76" height="1.6" fill="#174A3A"/><rect x="294" y="58" width="76" height="1.6" fill="#174A3A"/><rect x="294" y="64" width="76" height="1.6" fill="#174A3A"/><rect x="294" y="70" width="76" height="1.6" fill="#174A3A"/><rect x="330" y="74" width="4" height="104" fill="#fff"/><rect x="278" y="184" width="108" height="7" fill="#1B2A28"/><rect x="278" y="150" width="108" height="3" fill="#1B2A28"/><rect x="278" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="287" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="296" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="305" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="314" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="323" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="332" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="341" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="350" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="359" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="368" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="377" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="386" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="40" y="136" width="22" height="15" fill="#B5402E"/><circle cx="45" cy="130" r="6" fill="#D9534F"/><circle cx="56" cy="128" r="7" fill="#E26A5A"/><circle cx="50" cy="122" r="5" fill="#D9534F"/><rect x="42" y="132" width="18" height="4" fill="#2F7D55"/><g transform="rotate(-4 200 162)"><rect x="168" y="150" width="64" height="26" rx="2" fill="#fff" stroke="#1B2A28" stroke-width="1.5"/><text x="200" y="168" text-anchor="middle" font-family="Bitter,Georgia,serif" font-weight="700" font-size="11" fill="#1F5F4A">SE ALQUILA</text></g></svg>
+</div></section>
+<section class="band calc"><div class="wrap">
+<div class="top">
+<form id="f" autocomplete="off">
+<div class="presets" aria-label="Ejemplos">
+<button type="button" data-p="0">Adelantar 10.000 €</button>
+<button type="button" data-p="1">Adelantar 25.000 €</button>
+<button type="button" data-p="2">Hipoteca reciente</button>
+</div>
+<fieldset><legend>Tu hipoteca hoy</legend>
+<label>Capital pendiente<div class="in"><input id="cap" inputmode="decimal"><span>€</span></div></label>
+<label>Tipo de interés anual<div class="in"><input id="tin" inputmode="decimal"><span>%</span></div></label>
+<label>Años que te quedan<div class="in"><input id="anos" inputmode="decimal"><span>años</span></div></label>
+</fieldset>
+<fieldset><legend>Amortización</legend>
+<label>Dinero que adelantas<div class="in"><input id="x" inputmode="decimal"><span>€</span></div></label>
+<label>Comisión del banco<div class="in"><input id="com" inputmode="decimal"><span>%</span></div></label>
+</fieldset>
+<p class="note">Cálculo con tipo fijo durante el resto del préstamo. En una hipoteca variable, el ahorro real cambiará con cada revisión.</p>
+<p class="err" id="err" role="alert"></p>
+</form>
+<div class="side" aria-live="polite">
+<div class="res">
+<div class="k">Ahorro en intereses reduciendo el plazo</div>
+<div class="big" id="ahB">–</div>
+<p class="sub" id="sub"></p>
+<div class="kpis">
+<div>Acabas de pagar<strong id="plazo">–</strong></div>
+<div>Cuota actual<strong id="c0">–</strong></div>
+<div>Si reduces la cuota, ahorras<strong id="ahA">–</strong></div>
+<div>Nueva cuota<strong id="c1">–</strong></div>
+</div>
+</div>
+<div class="card">
+<h3>Las dos opciones, comparadas</h3>
+<p id="tp"></p>
+<div class="scroll"><table class="t" id="tab"></table></div>
+</div>
+</div>
+</div>
+</div></section>
+
+
+<section class="band" id="plantilla"><div class="wrap tpl">
+<div>
+<h2 class="s">¿Ya tienes pisos alquilados? Llévalos en una hoja</h2>
+<p>La plantilla de gestión de alquileres para Excel y Google Sheets apunta cada cobro y cada gasto, y calcula sola la rentabilidad real de cada piso, el cashflow, la ocupación y los contratos que vencen.</p>
+<ul><li>Hasta 10 inmuebles</li><li>Cobros mes a mes y registro de gastos por categoría</li><li>Resumen anual con gráfico y aviso de fin de contrato</li></ul>
+<a class="buy" href="#plantilla">Comprar la plantilla · 9 €</a>
+<p class="note">Pago seguro con Stripe. Descarga inmediata, sin suscripción. <a href="/tienda">Ver todos los detalles</a>.</p>
+</div>
+<div class="sheet scroll" aria-hidden="true">
+<div class="tabs"><span>Resumen</span><span>Inmuebles</span><span>Cobros</span><span>Gastos</span></div>
+<table><tr><th>Piso</th><th>Ingresos</th><th>Gastos</th><th>Neta</th><th>Ocup.</th></tr>
+<tr><td>P1 · Calle Mayor</td><td>10.200 €</td><td>978 €</td><td>5,3 %</td><td>100 %</td></tr>
+<tr><td>P2 · Av. del Puerto</td><td>6.050 €</td><td>385 €</td><td>5,3 %</td><td>92 %</td></tr></table>
+<p class="note" style="padding:8px 9px;margin:0">Datos de ejemplo.</p>
+</div>
+</div></section>
+<section class="band"><div class="wrap"><h2 class="s">Preguntas frecuentes</h2><details class="q"><summary>¿Qué ahorra más, reducir cuota o plazo?</summary><p>Reducir el plazo casi siempre ahorra más intereses, porque dejas de pagar cuotas antes. Reducir la cuota ahorra menos, pero te deja más dinero libre cada mes y más margen si tus ingresos bajan.</p></details><details class="q"><summary>¿Cuánto cobra el banco por amortizar?</summary><p>Lo dice tu escritura. La Ley 5/2019 de crédito inmobiliario pone límites: en hipotecas a tipo fijo, como máximo el 2 % de lo amortizado durante los diez primeros años y el 1,5 % después; en las variables, como máximo el 0,25 % los tres primeros años o el 0,15 % los cinco primeros, según lo pactado, y nada a partir de entonces. Además, la comisión no puede superar la pérdida financiera real del banco.</p></details><details class="q"><summary>¿Cuándo conviene amortizar?</summary><p>Cuanto antes, más ahorras, porque al principio la mayor parte de la cuota son intereses. Antes de hacerlo, comprueba que te queda un colchón para imprevistos: el dinero que adelantas no lo recuperas.</p></details><details class="q"><summary>¿Afecta a la deducción por vivienda habitual?</summary><p>Solo si compraste tu vivienda habitual antes de 2013 y tienes derecho al régimen transitorio de deducción. En ese caso, consulta cómo te afecta antes de amortizar.</p></details></div></section>
+<section class="band alt"><div class="wrap"><h2 class="s">Otras calculadoras</h2><div class="more"><a href="/"><b>Rentabilidad de un alquiler</b><span>Bruta, neta, cashflow y retorno sobre tu dinero.</span></a><a href="/calculadora-hipoteca"><b>Hipoteca</b><span>Cuota mensual, intereses totales y cuadro de amortización.</span></a><a href="/calculadora-cuanto-me-presta-el-banco"><b>Cuánto me presta el banco</b><span>Precio máximo de vivienda según tus ingresos y ahorros.</span></a><a href="/calculadora-comprar-o-alquilar"><b>¿Comprar o alquilar?</b><span>Lo que te cuesta cada opción a lo largo de los años.</span></a><a href="/calculadora-precio-maximo"><b>Precio máximo para invertir</b><span>Lo máximo que puedes pagar para lograr la rentabilidad que buscas.</span></a><a href="/gastos-compra-vivienda"><b>Gastos de compra</b><span>Impuestos por comunidad, notaría, registro y gestoría.</span></a><a href="/calculadora-itp"><b>ITP</b><span>Impuesto de Transmisiones Patrimoniales por comunidad.</span></a><a href="/calculadora-plusvalia-municipal"><b>Plusvalía municipal</b><span>Lo que cobra el ayuntamiento al vender.</span></a><a href="/calculadora-subida-alquiler"><b>Subida del alquiler</b><span>Nueva renta tras la actualización anual del contrato.</span></a><a href="/calculadora-irpf-alquiler"><b>IRPF del alquiler</b><span>Lo que pagarás a Hacienda por la renta de tu piso.</span></a></div><p class="note" style="margin-top:14px"><a href="/gastos-compra-por-comunidad">Gastos de compra en cada comunidad</a> · <a href="/guias">Guías para propietarios</a></p></div></section>
+<footer class="band"><div class="wrap note"><span>Herramientas orientativas: no son asesoramiento financiero, fiscal ni legal. Los cálculos se hacen en tu navegador y no se guarda nada.</span><span><a href="/aviso-legal">Aviso legal</a> · <a href="/privacidad">Privacidad</a> · <a href="/cookies">Cookies</a> · <a href="/condiciones-de-venta">Condiciones de venta</a></span></div></footer>
+<script src="/comun.js?v=5"></script>
+<script>{
+const {$, eur, pct, cuota: cuotaF, leer, iniciar} = CP;
+const ids = ['cap','tin','anos','x','com'];
+const P = [
+{cap:120000,tin:3,anos:20,x:10000,com:0},
+{cap:160000,tin:2.5,anos:25,x:25000,com:0.25},
+{cap:190000,tin:3.2,anos:29,x:15000,com:2}];
+// Meses e intereses pagando cuota c sobre un capital L
+function pagar(L, r, c) {
+  let m = 0, int = 0;
+  while (L > 0.005 && m < 1200) { const i = L * r; int += i; L -= Math.min(c - i, L); m++; }
+  return {m, int};
+}
+const meses = m => { const a = Math.floor(m / 12), r = m % 12; return (a ? a + (a === 1 ? ' año' : ' años') : '') + (a && r ? ' y ' : '') + (r ? r + (r === 1 ? ' mes' : ' meses') : '') || '0 meses'; };
+function calc(){
+  const v = leer(ids, 'err', v => !(v.cap > 0) ? 'Pon el capital pendiente.' : !(v.anos > 0 && v.anos <= 40) ? 'Los años que quedan deben estar entre 0 y 40.' : v.x >= v.cap ? 'Si adelantas todo el capital, cancelas la hipoteca.' : v.com > 5 ? 'Revisa la comisión: parece demasiado alta.' : '');
+  if (!v) return;
+  const n = Math.round(v.anos * 12), r = v.tin / 1200;
+  const c0 = cuotaF(v.cap, v.tin, n), I0 = c0 * n - v.cap;
+  const L1 = v.cap - v.x, comision = v.x * v.com / 100;
+  const c1 = cuotaF(L1, v.tin, n), IA = c1 * n - L1;
+  const B = pagar(L1, r, c0);
+  const ahA = I0 - IA - comision, ahB = I0 - B.int - comision;
+  $('ahB').textContent = eur(ahB);
+  $('sub').textContent = `Acortas el préstamo ${meses(n - B.m)} y sigues pagando ${eur(c0)} al mes.${comision > 0 ? ' Ya descontada la comisión de ' + eur(comision) + '.' : ''}`;
+  $('plazo').textContent = meses(B.m);
+  $('c0').textContent = eur(c0) + '/mes';
+  $('ahA').textContent = eur(ahA);
+  $('c1').textContent = eur(c1) + '/mes';
+  $('mini').innerHTML = `<span>Plazo: ahorras ${eur(ahB)}</span><span>Cuota: ${eur(ahA)}</span>`;
+  $('tp').textContent = ahB >= ahA ? `Reducir el plazo ahorra ${eur(ahB - ahA)} más; reducir la cuota te deja ${eur(c0 - c1)} libres cada mes.` : 'Con estos datos, reducir la cuota ahorra más.';
+  $('tab').innerHTML = `<tr><th></th><th class="n">Sin amortizar</th><th class="n">Menos cuota</th><th class="n">Menos plazo</th></tr>
+<tr><td>Cuota</td><td class="n">${eur(c0)}</td><td class="n">${eur(c1)}</td><td class="n">${eur(c0)}</td></tr>
+<tr><td>Plazo</td><td class="n">${meses(n)}</td><td class="n">${meses(n)}</td><td class="n">${meses(B.m)}</td></tr>
+<tr><td>Intereses que quedan</td><td class="n">${eur(I0)}</td><td class="n">${eur(IA)}</td><td class="n">${eur(B.int)}</td></tr>
+<tr><td>Comisión</td><td class="n">–</td><td class="n">${eur(comision)}</td><td class="n">${eur(comision)}</td></tr>
+<tr><td><b>Ahorro neto</b></td><td class="n">–</td><td class="n"><b>${eur(ahA)}</b></td><td class="n"><b>${eur(ahB)}</b></td></tr>`;
+}
+iniciar(ids, calc, P);
+}</script>
+</body>
+</html>

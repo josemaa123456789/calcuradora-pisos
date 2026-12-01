@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Calculadora de rentabilidad de alquiler</title>
+<meta name="description" content="Calcula gratis la rentabilidad bruta y neta de un piso de alquiler, la cuota de la hipoteca, el cashflow mensual y el retorno sobre tu dinero.">
+<link rel="canonical" href="https://calculadorapisos.com/">
+<meta name="theme-color" content="#1F5F4A">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://calculadorapisos.com/">
+<meta property="og:title" content="Calculadora de rentabilidad de alquiler">
+<meta property="og:description" content="Calcula gratis la rentabilidad bruta y neta de un piso de alquiler, la cuota de la hipoteca, el cashflow mensual y el retorno sobre tu dinero.">
+<meta property="og:image" content="https://calculadorapisos.com/img/portada.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231F5F4A'/%3E%3Cpath d='M8 16l8-7 8 7v8h-5v-5h-6v5H8z' fill='%23F2BE4A'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/estilo.css?v=7">
+<link rel="stylesheet" href="/cabecera.css?v=2">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Calculadora de rentabilidad de alquiler", "url": "https://calculadorapisos.com/", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "inLanguage": "es", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Qué es una buena rentabilidad para un piso de alquiler?", "acceptedAnswer": {"@type": "Answer", "text": "Depende de la ciudad y del riesgo. Como referencia orientativa, en grandes capitales la neta suele moverse en torno al 3–5 % y en ciudades medianas puede superar el 5–6 %. Compárala con lo que te daría ese dinero en otro sitio con menos trabajo."}}, {"@type": "Question", "name": "¿Por qué la rentabilidad sobre mi dinero es mayor que la neta?", "acceptedAnswer": {"@type": "Answer", "text": "Porque con hipoteca pones solo una parte. Si el alquiler cubre la cuota y los gastos, tu ahorro rinde más (apalancamiento). Si el tipo sube o el piso queda vacío, el efecto también juega en contra."}}, {"@type": "Question", "name": "¿Cuántos meses vacío debo poner?", "acceptedAnswer": {"@type": "Answer", "text": "Entre medio mes y un mes al año es una estimación prudente para alquiler de larga duración: cubre cambios de inquilino y pequeñas reparaciones entre contratos."}}, {"@type": "Question", "name": "¿La cuota de la hipoteca es un gasto?", "acceptedAnswer": {"@type": "Answer", "text": "Los intereses sí son un coste. La parte de capital no, porque reduces deuda. Por eso la neta se calcula sin hipoteca y el cashflow resta la cuota entera, que es el dinero que sale de tu cuenta."}}]}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2923855278815770" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="hdr"><div class="wrap"><a class="logo" href="/"><i><svg width='16' height='16' viewBox='0 0 24 24' aria-hidden='true'><path d='M3 11l9-8 9 8v10h-6v-6H9v6H3z' fill='#1F5F4A'/></svg></i><span>calculadora<b>pisos</b></span></a><nav class="nav" aria-label="Menú"><a href="/" aria-current="page">Rentabilidad</a><a href="/calculadora-hipoteca">Hipoteca</a><a href="/gastos-compra-vivienda">Gastos de compra</a><a href="/calculadora-comprar-o-alquilar">Comprar o alquilar</a><a href="/calculadoras">Más calculadoras</a><a href="/guias">Guías</a><a href="/tienda">Tienda</a></nav></div></header>
+<div class="mini" id="mini" aria-hidden="true"></div>
+<section class="fachada band" style="padding-block:0"><div class="wrap">
+<div class="txt"><h1>Calculadora de rentabilidad de alquiler</h1>
+<p class="lead">Mete el precio del piso, lo que vas a cobrar y lo que cuesta mantenerlo. Ves al momento la rentabilidad bruta y neta, la cuota de la hipoteca y cuánto te queda cada mes.</p></div>
+<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><rect x="16" y="22" width="104" height="8" fill="#E2A936"/><rect x="24" y="34" width="88" height="150" fill="#fff"/><rect x="30" y="40" width="76" height="138" fill="#BFDCE6"/><rect x="30" y="40" width="76" height="46" fill="#1F5F4A"/><rect x="30" y="46" width="76" height="1.6" fill="#174A3A"/><rect x="30" y="52" width="76" height="1.6" fill="#174A3A"/><rect x="30" y="58" width="76" height="1.6" fill="#174A3A"/><rect x="30" y="64" width="76" height="1.6" fill="#174A3A"/><rect x="30" y="70" width="76" height="1.6" fill="#174A3A"/><rect x="30" y="76" width="76" height="1.6" fill="#174A3A"/><rect x="30" y="82" width="76" height="1.6" fill="#174A3A"/><rect x="66" y="86" width="4" height="92" fill="#fff"/><rect x="14" y="184" width="108" height="7" fill="#1B2A28"/><rect x="14" y="150" width="108" height="3" fill="#1B2A28"/><rect x="14" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="23" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="32" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="41" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="50" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="59" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="68" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="77" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="86" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="95" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="104" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="113" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="122" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="148" y="22" width="104" height="8" fill="#E2A936"/><rect x="156" y="34" width="88" height="150" fill="#fff"/><rect x="162" y="40" width="76" height="138" fill="#BFDCE6"/><rect x="162" y="40" width="76" height="70" fill="#1F5F4A"/><rect x="162" y="46" width="76" height="1.6" fill="#174A3A"/><rect x="162" y="52" width="76" height="1.6" fill="#174A3A"/><rect x="162" y="58" width="76" height="1.6" fill="#174A3A"/><rect x="162" y="64" width="76" height="1.6" fill="#174A3A"/><rect x="162" y="70" width="76" height="1.6" fill="#174A3A"/><rect x="162" y="76" width="76" height="1.6" fill="#174A3A"/><rect x="162" y="82" width="76" height="1.6" fill="#174A3A"/><rect x="162" y="88" width="76" height="1.6" fill="#174A3A"/><rect x="162" y="94" width="76" height="1.6" fill="#174A3A"/><rect x="162" y="100" width="76" height="1.6" fill="#174A3A"/><rect x="162" y="106" width="76" height="1.6" fill="#174A3A"/><rect x="198" y="110" width="4" height="68" fill="#fff"/><rect x="146" y="184" width="108" height="7" fill="#1B2A28"/><rect x="146" y="150" width="108" height="3" fill="#1B2A28"/><rect x="146" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="155" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="164" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="173" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="182" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="191" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="200" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="209" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="218" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="227" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="236" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="245" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="254" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="280" y="22" width="104" height="8" fill="#E2A936"/><rect x="288" y="34" width="88" height="150" fill="#fff"/><rect x="294" y="40" width="76" height="138" fill="#BFDCE6"/><rect x="294" y="40" width="76" height="34" fill="#1F5F4A"/><rect x="294" y="46" width="76" height="1.6" fill="#174A3A"/><rect x="294" y="52" width="76" height="1.6" fill="#174A3A"/><rect x="294" y="58" width="76" height="1.6" fill="#174A3A"/><rect x="294" y="64" width="76" height="1.6" fill="#174A3A"/><rect x="294" y="70" width="76" height="1.6" fill="#174A3A"/><rect x="330" y="74" width="4" height="104" fill="#fff"/><rect x="278" y="184" width="108" height="7" fill="#1B2A28"/><rect x="278" y="150" width="108" height="3" fill="#1B2A28"/><rect x="278" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="287" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="296" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="305" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="314" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="323" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="332" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="341" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="350" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="359" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="368" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="377" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="386" y="150" width="2.4" height="36" fill="#1B2A28"/><rect x="40" y="136" width="22" height="15" fill="#B5402E"/><circle cx="45" cy="130" r="6" fill="#D9534F"/><circle cx="56" cy="128" r="7" fill="#E26A5A"/><circle cx="50" cy="122" r="5" fill="#D9534F"/><rect x="42" y="132" width="18" height="4" fill="#2F7D55"/><g transform="rotate(-4 200 162)"><rect x="168" y="150" width="64" height="26" rx="2" fill="#fff" stroke="#1B2A28" stroke-width="1.5"/><text x="200" y="168" text-anchor="middle" font-family="Bitter,Georgia,serif" font-weight="700" font-size="11" fill="#1F5F4A">SE ALQUILA</text></g></svg>
+</div></section>
+<section class="band calc"><div class="wrap">
+<div class="top">
+<form id="f" autocomplete="off">
+<div class="presets" aria-label="Ejemplos">
+<button type="button" data-p="0">Piso de ciudad con hipoteca</button>
+<button type="button" data-p="1">Estudio sin hipoteca</button>
+<button type="button" data-p="2">Piso para reformar</button>
+</div>
+<fieldset><legend>Compra</legend>
+<label>Precio de compra<div class="in"><input id="precio" inputmode="decimal"><span>€</span></div></label>
+<label>ITP o IVA<div class="in"><input id="itp" inputmode="decimal"><span>%</span></div></label>
+<label>Notaría, registro, gestoría<div class="in"><input id="gc" inputmode="decimal"><span>€</span></div></label>
+<label>Reforma<div class="in"><input id="ref" inputmode="decimal"><span>€</span></div></label>
+<label>Muebles y equipamiento<div class="in"><input id="mue" inputmode="decimal"><span>€</span></div></label>
+</fieldset>
+<fieldset><legend>Hipoteca</legend>
+<label>Parte financiada del precio<div class="in"><input id="fin" inputmode="decimal"><span>%</span></div></label>
+<label>Tipo de interés anual<div class="in"><input id="tin" inputmode="decimal"><span>%</span></div></label>
+<label>Plazo<div class="in"><input id="anos" inputmode="numeric"><span>años</span></div></label>
+</fieldset>
+<fieldset><legend>Alquiler y gastos</legend>
+<label>Renta mensual<div class="in"><input id="renta" inputmode="decimal"><span>€/mes</span></div></label>
+<label>Meses vacío al año<div class="in"><input id="vac" inputmode="decimal"><span>meses</span></div></label>
+<label>Comunidad<div class="in"><input id="com" inputmode="decimal"><span>€/mes</span></div></label>
+<label>IBI<div class="in"><input id="ibi" inputmode="decimal"><span>€/año</span></div></label>
+<label>Seguro de hogar<div class="in"><input id="seg" inputmode="decimal"><span>€/año</span></div></label>
+<label>Seguro de impago<div class="in"><input id="imp" inputmode="decimal"><span>% renta</span></div></label>
+<label>Mantenimiento<div class="in"><input id="man" inputmode="decimal"><span>% renta</span></div></label>
+<label>Gestión de agencia<div class="in"><input id="ges" inputmode="decimal"><span>% renta</span></div></label>
+</fieldset>
+<p class="err" id="err" role="alert"></p>
+</form>
+<div class="side" aria-live="polite">
+<div class="res">
+<div class="k">Rentabilidad neta sobre la inversión total</div>
+<div class="big" id="neta">–</div>
+<p class="sub" id="fh"></p>
+<div class="kpis">
+<div>Rentabilidad bruta<strong id="bruta">–</strong></div>
+<div>Sobre tu dinero<strong id="roe">–</strong></div>
+<div>Cuota de hipoteca<strong id="cuota">–</strong></div>
+<div>Pones de tu bolsillo<strong id="propio">–</strong></div>
+</div>
+</div>
+<div class="card">
+<h3>Adónde va la renta del año</h3>
+<p id="fp"></p>
+<div class="bar" id="bar"></div>
+<div class="leg" id="leg"></div>
+</div>
+<details class="sum"><summary>Ver el cálculo paso a paso</summary><div class="scroll"><table class="t" id="tab"></table></div></details>
+</div>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap cols">
+<div>
+<h2 class="s">Cómo se calcula</h2>
+<p><b>Rentabilidad bruta</b> = renta de 12 meses ÷ precio de compra. Es la cifra que dan los anuncios y siempre sale alta.</p>
+<p><b>Rentabilidad neta</b> = (renta cobrada − gastos del año) ÷ inversión total. La inversión total suma precio, impuestos de compra, notaría, registro, reforma y muebles.</p>
+<p><b>Sobre tu dinero</b> = cashflow anual ÷ dinero que pones tú (inversión total − préstamo). Mide lo que rinde tu ahorro cuando hay hipoteca.</p>
+</div>
+<div>
+<h2 class="s">Qué no incluye</h2>
+<ul>
+<li>El IRPF del alquiler: depende de tu renta, de la amortización del inmueble y de las reducciones vigentes. Consulta a un asesor.</li>
+<li>La revalorización del piso, que puede sumar o restar.</li>
+<li>Derramas y obras grandes de la comunidad.</li>
+</ul>
+<p class="note">El ITP cambia según la comunidad autónoma. En obra nueva se paga IVA y AJD. Calcula los impuestos de tu caso con la <a href="/gastos-compra-vivienda">calculadora de gastos de compraventa</a>.</p>
+</div>
+</div></section>
+
+
+<section class="band" id="plantilla"><div class="wrap tpl">
+<div>
+<h2 class="s">¿Ya tienes pisos alquilados? Llévalos en una hoja</h2>
+<p>La plantilla de gestión de alquileres para Excel y Google Sheets apunta cada cobro y cada gasto, y calcula sola la rentabilidad real de cada piso, el cashflow, la ocupación y los contratos que vencen.</p>
+<ul><li>Hasta 10 inmuebles</li><li>Cobros mes a mes y registro de gastos por categoría</li><li>Resumen anual con gráfico y aviso de fin de contrato</li></ul>
+<a class="buy" href="#plantilla">Comprar la plantilla · 9 €</a>
+<p class="note">Pago seguro con Stripe. Descarga inmediata, sin suscripción. <a href="/tienda">Ver todos los detalles</a>.</p>
+</div>
+<div class="sheet scroll" aria-hidden="true">
+<div class="tabs"><span>Resumen</span><span>Inmuebles</span><span>Cobros</span><span>Gastos</span></div>
+<table><tr><th>Piso</th><th>Ingresos</th><th>Gastos</th><th>Neta</th><th>Ocup.</th></tr>
+<tr><td>P1 · Calle Mayor</td><td>10.200 €</td><td>978 €</td><td>5,3 %</td><td>100 %</td></tr>
+<tr><td>P2 · Av. del Puerto</td><td>6.050 €</td><td>385 €</td><td>5,3 %</td><td>92 %</td></tr></table>
+<p class="note" style="padding:8px 9px;margin:0">Datos de ejemplo.</p>
+</div>
+</div></section>
+<section class="band"><div class="wrap"><h2 class="s">Preguntas frecuentes</h2><details class="q"><summary>¿Qué es una buena rentabilidad para un piso de alquiler?</summary><p>Depende de la ciudad y del riesgo. Como referencia orientativa, en grandes capitales la neta suele moverse en torno al 3–5 % y en ciudades medianas puede superar el 5–6 %. Compárala con lo que te daría ese dinero en otro sitio con menos trabajo.</p></details><details class="q"><summary>¿Por qué la rentabilidad sobre mi dinero es mayor que la neta?</summary><p>Porque con hipoteca pones solo una parte. Si el alquiler cubre la cuota y los gastos, tu ahorro rinde más (apalancamiento). Si el tipo sube o el piso queda vacío, el efecto también juega en contra.</p></details><details class="q"><summary>¿Cuántos meses vacío debo poner?</summary><p>Entre medio mes y un mes al año es una estimación prudente para alquiler de larga duración: cubre cambios de inquilino y pequeñas reparaciones entre contratos.</p></details><details class="q"><summary>¿La cuota de la hipoteca es un gasto?</summary><p>Los intereses sí son un coste. La parte de capital no, porque reduces deuda. Por eso la neta se calcula sin hipoteca y el cashflow resta la cuota entera, que es el dinero que sale de tu cuenta.</p></details></div></section>
+<section class="band alt"><div class="wrap"><h2 class="s">Otras calculadoras</h2><div class="more"><a href="/calculadora-hipoteca"><b>Hipoteca</b><span>Cuota mensual, intereses totales y cuadro de amortización.</span></a><a href="/calculadora-cuanto-me-presta-el-banco"><b>Cuánto me presta el banco</b><span>Precio máximo de vivienda según tus ingresos y ahorros.</span></a><a href="/calculadora-amortizacion-anticipada"><b>Amortización anticipada</b><span>Cuánto ahorras adelantando dinero: menos cuota o menos plazo.</span></a><a href="/calculadora-comprar-o-alquilar"><b>¿Comprar o alquilar?</b><span>Lo que te cuesta cada opción a lo largo de los años.</span></a><a href="/calculadora-precio-maximo"><b>Precio máximo para invertir</b><span>Lo máximo que puedes pagar para lograr la rentabilidad que buscas.</span></a><a href="/gastos-compra-vivienda"><b>Gastos de compra</b><span>Impuestos por comunidad, notaría, registro y gestoría.</span></a><a href="/calculadora-itp"><b>ITP</b><span>Impuesto de Transmisiones Patrimoniales por comunidad.</span></a><a href="/calculadora-plusvalia-municipal"><b>Plusvalía municipal</b><span>Lo que cobra el ayuntamiento al vender.</span></a><a href="/calculadora-subida-alquiler"><b>Subida del alquiler</b><span>Nueva renta tras la actualización anual del contrato.</span></a><a href="/calculadora-irpf-alquiler"><b>IRPF del alquiler</b><span>Lo que pagarás a Hacienda por la renta de tu piso.</span></a></div><p class="note" style="margin-top:14px"><a href="/gastos-compra-por-comunidad">Gastos de compra en cada comunidad</a> · <a href="/guias">Guías para propietarios</a></p></div></section>
+<footer class="band"><div class="wrap note"><span>Herramientas orientativas: no son asesoramiento financiero, fiscal ni legal. Los cálculos se hacen en tu navegador y no se guarda nada.</span><span><a href="/aviso-legal">Aviso legal</a> · <a href="/privacidad">Privacidad</a> · <a href="/cookies">Cookies</a> · <a href="/condiciones-de-venta">Condiciones de venta</a></span></div></footer>
+<script src="/comun.js?v=5"></script>
+<script>{
+const {$, eur, pct, cuota: cuotaF, leer, iniciar, barra} = CP;
+const ids = ['precio','itp','gc','ref','mue','fin','tin','anos','renta','vac','com','ibi','seg','imp','man','ges'];
+const P = [
+{precio:150000,itp:8,gc:2500,ref:8000,mue:3000,fin:70,tin:3,anos:25,renta:850,vac:.5,com:60,ibi:350,seg:200,imp:4,man:5,ges:0},
+{precio:95000,itp:8,gc:1800,ref:0,mue:2500,fin:0,tin:3,anos:25,renta:600,vac:.5,com:40,ibi:220,seg:150,imp:4,man:5,ges:0},
+{precio:110000,itp:8,gc:2200,ref:25000,mue:4000,fin:70,tin:3.2,anos:30,renta:800,vac:1,com:55,ibi:300,seg:180,imp:4,man:6,ges:0}];
+function calc(){
+  const v = leer(ids, 'err', v => v.precio > 0 ? '' : 'Pon un precio de compra mayor que cero.');
+  if (!v) return;
+  const vac = Math.min(v.vac, 12), imp = v.precio * v.itp / 100;
+  const inv = v.precio + imp + v.gc + v.ref + v.mue;
+  const L = v.precio * Math.min(v.fin, 100) / 100, n = Math.round(v.anos * 12), r = v.tin / 1200;
+  const cuota = cuotaF(L, v.tin, n);
+  let bal = L, intY = 0; for (let m = 0; m < 12 && m < n; m++) { const i = bal * r; intY += i; bal -= cuota - i; }
+  const capY = L - bal;
+  const bruto = v.renta * 12, cobrado = v.renta * (12 - vac), vacio = bruto - cobrado;
+  const g = {com: v.com * 12, ibi: v.ibi, seg: v.seg, imp: cobrado * v.imp / 100, man: cobrado * v.man / 100, ges: cobrado * v.ges / 100};
+  const gastos = Object.values(g).reduce((a, b) => a + b, 0);
+  const noi = cobrado - gastos, hip = cuota * Math.min(12, n), cf = noi - hip, propio = inv - L;
+  const neta = noi / inv * 100;
+  $('neta').textContent = pct(neta);
+  $('bruta').textContent = pct(bruto / v.precio * 100);
+  $('roe').textContent = propio > 0 ? pct(cf / propio * 100) : '–';
+  $('cuota').textContent = eur(cuota) + '/mes';
+  $('propio').textContent = eur(propio);
+  $('fh').innerHTML = cf >= 0 ? `Te quedan <b class="pos">${eur(cf / 12)}</b> al mes después de hipoteca y gastos.` : `Pones <b class="neg">${eur(-cf / 12)}</b> al mes de tu bolsillo.`;
+  $('mini').innerHTML = `<span>Neta ${pct(neta)}</span><span>${cf >= 0 ? 'Te quedan' : 'Pones'} ${eur(Math.abs(cf) / 12)}/mes</span>`;
+  barra('bar', 'leg', [['Meses vacío', vacio, 'var(--g1)'], ['Gastos del piso', gastos, 'var(--g2)'], ['Hipoteca', hip, 'var(--g3)'], ['Te queda', Math.max(cf, 0), 'var(--pos)']], bruto);
+  if (cf < 0) $('leg').insertAdjacentHTML('beforeend', `<div class="tot"><em style="background:var(--neg)"></em><span>Pones tú al año</span><span class="neg">${eur(cf)}</span></div>`);
+  $('fp').textContent = `De ${eur(bruto)} de renta al año (12 meses), antes de impuestos.`;
+  const rows = [['Precio', v.precio], ['ITP/IVA (' + pct(v.itp) + ')', imp], ['Notaría, registro, gestoría', v.gc], ['Reforma', v.ref], ['Muebles', v.mue], ['Inversión total', inv], ['Préstamo', L], ['Dinero propio', propio], ['Renta cobrada al año', cobrado], ['Comunidad', g.com], ['IBI', g.ibi], ['Seguro de hogar', g.seg], ['Seguro de impago', g.imp], ['Mantenimiento', g.man], ['Agencia', g.ges], ['Beneficio antes de hipoteca', noi], ['Cuotas de hipoteca (año 1)', hip], ['· de ellas, intereses', intY], ['· de ellas, capital amortizado', capY], ['Cashflow anual', cf]];
+  $('tab').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td class="n">${eur(r[1])}</td></tr>`).join('');
+}
+iniciar(ids, calc, P);
+}</script>
+</body>
+</html>

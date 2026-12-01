@@ -1,0 +1,100 @@
+<!--meta {
+"slug": "calculadora-irpf-alquiler",
+"title": "IRPF del alquiler: calculadora de lo que pagas a Hacienda",
+"h1": "¿Cuánto pago a Hacienda por el alquiler?",
+"desc": "Calcula gratis el rendimiento neto de tu piso alquilado con los gastos deducibles, la amortización del 3 % y la reducción por alquiler de vivienda, y estima el IRPF que pagarás.",
+"lead": "La renta del alquiler se suma a tus demás ingresos en el IRPF, pero solo por lo que te queda después de gastos, amortización y reducciones. Calcula cuánto te toca pagar de más.",
+"faq": [
+["¿Por qué el resultado es una estimación?", "El impuesto final depende de toda tu declaración: tus demás ingresos, tu mínimo personal y familiar, las deducciones y la escala de tu comunidad autónoma. Aquí usamos una escala orientativa (la estatal más una autonómica media) para estimar lo que añade el alquiler a lo que ya pagas."],
+["¿Qué reducción me corresponde?", "Solo si alquilas como vivienda habitual del inquilino. En contratos firmados desde el 26 de mayo de 2023 la general es del 50 %, con casos del 60 %, 70 % y 90 %; los contratos anteriores mantienen el 60 %. Lo explicamos en la guía de gastos deducibles."],
+["¿Qué pasa si los intereses y reparaciones superan lo que cobro?", "No puedes restar más de lo que cobras del inmueble por esos dos conceptos juntos. El exceso se puede restar en los cuatro años siguientes con el mismo límite."],
+["¿Dónde veo el valor de la construcción?", "En el recibo del IBI o en la Sede Electrónica del Catastro aparecen el valor catastral del suelo y el de la construcción. Para el coste de compra, reparte lo que pagaste (precio, impuestos y gastos) en la misma proporción."]
+]
+} -->
+<div class="top">
+<form id="f" autocomplete="off">
+<div class="presets" aria-label="Ejemplos">
+<button type="button" data-p="0">Piso alquilado todo el año</button>
+<button type="button" data-p="1">Con hipoteca reciente</button>
+<button type="button" data-p="2">Contrato antiguo (60 %)</button>
+</div>
+<fieldset><legend>Ingresos</legend>
+<label>Renta mensual<div class="in"><input id="renta" inputmode="decimal"><span>€/mes</span></div></label>
+<label>Meses alquilado en el año<div class="in"><input id="meses" inputmode="decimal"><span>meses</span></div></label>
+</fieldset>
+<fieldset><legend>Gastos del año</legend>
+<label>Intereses de la hipoteca<div class="in"><input id="int" inputmode="decimal"><span>€</span></div></label>
+<label>Reparaciones y conservación<div class="in"><input id="rep" inputmode="decimal"><span>€</span></div></label>
+<label>IBI y tasa de basuras<div class="in"><input id="ibi" inputmode="decimal"><span>€</span></div></label>
+<label>Comunidad<div class="in"><input id="com" inputmode="decimal"><span>€</span></div></label>
+<label>Seguros<div class="in"><input id="seg" inputmode="decimal"><span>€</span></div></label>
+<label>Agencia, gestoría y otros<div class="in"><input id="otr" inputmode="decimal"><span>€</span></div></label>
+</fieldset>
+<fieldset><legend>Amortización</legend>
+<label>Coste de compra de la construcción<div class="in"><input id="cco" inputmode="decimal"><span>€</span></div></label>
+<label>Valor catastral de la construcción<div class="in"><input id="vcc" inputmode="decimal"><span>€</span></div></label>
+<label>Muebles y electrodomésticos<div class="in"><input id="mue" inputmode="decimal"><span>€</span></div></label>
+</fieldset>
+<fieldset><legend>Tu declaración</legend>
+<label>Reducción por vivienda<div class="in"><select id="red"><option value="50">50 % (general, desde 26/05/2023)</option><option value="60">60 % (contrato anterior o rehabilitación)</option><option value="70">70 % (casos de jóvenes o vivienda social)</option><option value="90">90 % (rebaja en zona tensionada)</option><option value="0">Sin reducción (no es vivienda habitual)</option></select></div></label>
+<label>Tus otros ingresos (base general)<div class="in"><input id="base" inputmode="decimal"><span>€/año</span></div></label>
+</fieldset>
+<p class="note">Sin el suelo: Hacienda solo deja amortizar la construcción, al 3 % sobre el mayor de los dos valores. Los muebles, al 10 %. «Otros ingresos» es tu base general sin el alquiler (por ejemplo, tu sueldo menos cotizaciones).</p>
+<p class="err" id="err" role="alert"></p>
+</form>
+<div class="side" aria-live="polite">
+<div class="res">
+<div class="k">IRPF estimado por el alquiler</div>
+<div class="big" id="imp">–</div>
+<p class="sub" id="sub"></p>
+<div class="kpis">
+<div>Rendimiento neto<strong id="neto">–</strong></div>
+<div>Tras la reducción<strong id="redu">–</strong></div>
+<div>Amortización<strong id="amo">–</strong></div>
+<div>Tu tipo marginal<strong id="marg">–</strong></div>
+</div>
+<p class="warn" id="aviso" hidden></p>
+</div>
+<div class="card">
+<h3>Del alquiler cobrado a lo que tributa</h3>
+<div class="scroll"><table class="t" id="tab"></table></div>
+<p class="note" style="margin-top:10px">Escala orientativa (estatal más autonómica media): 19 % hasta 12.450 €, 24 % hasta 20.200 €, 30 % hasta 35.200 €, 37 % hasta 60.000 €, 45 % hasta 300.000 € y 47 % por encima. La de tu comunidad puede variar.</p>
+</div>
+</div>
+</div>
+<!--script-->
+const {$, eur, pct, leer, iniciar} = CP;
+const ids = ['renta','meses','int','rep','ibi','com','seg','otr','cco','vcc','mue','base'];
+const P = [
+{renta:850,meses:12,int:0,rep:400,ibi:350,com:720,seg:450,otr:0,cco:90000,vcc:45000,mue:4000,base:28000,red:'50'},
+{renta:900,meses:11,int:3200,rep:300,ibi:380,com:780,seg:500,otr:300,cco:110000,vcc:52000,mue:5000,base:32000,red:'50'},
+{renta:750,meses:12,int:900,rep:200,ibi:320,com:600,seg:300,otr:0,cco:70000,vcc:40000,mue:2000,base:24000,red:'60'}];
+document.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => { $('red').value = P[+b.dataset.p].red; }, true));
+const TR = [[12450,19],[20200,24],[35200,30],[60000,37],[300000,45],[Infinity,47]];
+const cuota = b => { let c = 0, prev = 0; for (const [h, t] of TR) { if (b > prev) c += (Math.min(b, h) - prev) * t / 100; prev = h; } return c; };
+const marginal = b => TR.find(([h]) => b < h)[1];
+function calc(){
+  const v = leer(ids, 'err', v => !(v.renta > 0) ? 'Pon la renta mensual.' : v.meses > 12 ? 'Un año tiene 12 meses como máximo.' : '');
+  if (!v) return;
+  const red = +$('red').value / 100, f = v.meses / 12;
+  const ingresos = v.renta * v.meses;
+  const limitados = v.int + v.rep, deduc = Math.min(limitados, ingresos), exceso = limitados - deduc;
+  const amo = (Math.max(v.cco, v.vcc) * 0.03 + v.mue * 0.10) * f;
+  const otros = v.ibi + v.com + v.seg + v.otr;
+  const neto = ingresos - deduc - otros - amo;
+  const redu = neto > 0 ? neto * (1 - red) : neto;
+  const imp = Math.max(0, cuota(Math.max(0, v.base + redu)) - cuota(v.base));
+  $('imp').textContent = eur(imp);
+  $('sub').textContent = neto > 0 ? `Unos ${eur(imp / 12)} al mes. Te quedan ${eur(ingresos - deduc - otros - imp)} de lo cobrado después de gastos e impuestos.` : 'El alquiler sale con rendimiento negativo: no añade impuesto y resta de tu base general.';
+  $('neto').textContent = eur(neto);
+  $('redu').textContent = eur(redu);
+  $('amo').textContent = eur(amo);
+  $('marg').textContent = pct(marginal(v.base + Math.max(redu, 0)), 0);
+  $('mini').innerHTML = `<span>IRPF ${eur(imp)}</span><span>Neto ${eur(neto)}</span>`;
+  $('aviso').hidden = !(exceso > 0);
+  $('aviso').textContent = exceso > 0 ? `Los intereses y reparaciones superan lo cobrado: ${eur(exceso)} no se restan este año, pero puedes restarlos en los cuatro siguientes.` : '';
+  if (f < 1) $('aviso').hidden = false, $('aviso').textContent = ($('aviso').textContent + ' Si el piso estuvo vacío parte del año, los gastos se reparten por días y esos días tributan como imputación de renta: aquí no se incluye.').trim();
+  $('tab').innerHTML = [['Renta cobrada', ingresos], ['Intereses y reparaciones (con límite)', -deduc], ['IBI, comunidad, seguros y otros', -otros], ['Amortización', -amo], ['Rendimiento neto', neto], ['Reducción por vivienda (' + pct(red * 100, 0) + ')', -(neto - redu)], ['Rendimiento que tributa', redu]]
+    .map((r, i) => `<tr${i === 4 || i === 6 ? ' style="font-weight:700"' : ''}><td>${r[0]}</td><td class="n">${eur(r[1])}</td></tr>`).join('');
+}
+iniciar(ids, calc, P);
