@@ -47,7 +47,7 @@ ADSENSE = '<script async src="https://pagead2.googlesyndication.com/pagead/js/ad
 TITULAR = {
     "nombre": "José Manuel Álvarez Fernández",
     "nif": "79038625E",
-    "domicilio": "Calle Lorenzo Ramírez, 29640 Fuengirola (Málaga)",
+    "domicilio": "Málaga (España)",
     "correo": "contacto@calculadorapisos.com",
 }
 LEGALES = [("aviso-legal", "Aviso legal"), ("privacidad", "Privacidad"), ("cookies", "Cookies"), ("condiciones-de-venta", "Condiciones de venta")]
