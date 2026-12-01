@@ -51,10 +51,13 @@ TITULAR = {
     "nombre": "José Manuel Álvarez Fernández",
     "nif": "79038625E",
     "domicilio": "Málaga (España)",
-    "correo": "contacto@calculadorapisos.com",
+    "correo": "josemaa123456789@gmail.com",
 }
 LEGALES = [("aviso-legal", "Aviso legal"), ("privacidad", "Privacidad"), ("cookies", "Cookies"), ("condiciones-de-venta", "Condiciones de venta")]
-PIE_LEGAL = " · ".join(f'<a href="/{s}">{n}</a>' for s, n in LEGALES)
+PIE_LEGAL = (" · ".join(f'<a href="/{s}">{n}</a>' for s, n in LEGALES)
+             # Reabre el aviso de cookies de Google (AdSense); si no ha cargado, lleva a la política de cookies.
+             + ' · <a href="/cookies" onclick="if(window.googlefc){googlefc.callbackQueue=googlefc.callbackQueue||[];'
+               'googlefc.callbackQueue.push({CONSENT_DATA_READY:function(){googlefc.showRevocationMessage()}});return false}">Configurar cookies</a>')
 
 ICONO = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E"
          "%3Crect width='32' height='32' rx='7' fill='%231F5F4A'/%3E"
