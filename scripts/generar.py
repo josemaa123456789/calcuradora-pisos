@@ -22,6 +22,7 @@ CALCULADORAS = [
     ("", "Rentabilidad de un alquiler", "Bruta, neta, cashflow y retorno sobre tu dinero."),
     ("calculadora-hipoteca", "Hipoteca", "Cuota mensual, intereses totales y cuadro de amortización."),
     ("calculadora-cuanto-me-presta-el-banco", "Cuánto me presta el banco", "Precio máximo de vivienda según tus ingresos y ahorros."),
+    ("calculadora-euribor-hipoteca", "Euríbor e hipoteca variable", "Cuánto sube o baja tu cuota en la próxima revisión."),
     ("calculadora-amortizacion-anticipada", "Amortización anticipada", "Cuánto ahorras adelantando dinero: menos cuota o menos plazo."),
     ("calculadora-comprar-o-alquilar", "¿Comprar o alquilar?", "Lo que te cuesta cada opción a lo largo de los años."),
     ("calculadora-precio-maximo", "Precio máximo para invertir", "Lo máximo que puedes pagar para lograr la rentabilidad que buscas."),

@@ -1,0 +1,83 @@
+<!--meta {
+"slug": "calculadora-euribor-hipoteca",
+"title": "Calculadora del Euríbor: cuánto sube o baja tu hipoteca variable",
+"h1": "¿Cuánto cambia mi hipoteca si se mueve el Euríbor?",
+"desc": "Calcula gratis la nueva cuota de tu hipoteca variable en la próxima revisión según el Euríbor, cuánto pagarás de más o de menos al mes y al año, y varios escenarios.",
+"lead": "En una hipoteca variable, la cuota se recalcula en cada revisión con el Euríbor de ese momento más tu diferencial. Pon tus datos y el Euríbor que esperas, y mira cómo cambia lo que pagas.",
+"faq": [
+["¿Qué Euríbor se usa en la revisión?", "El que diga tu escritura, normalmente el Euríbor a 12 meses publicado el mes anterior o dos meses antes de la fecha de revisión. Lo publica el Banco de España y aparece en muchas webs de noticias económicas; búscalo para el mes que te toque."],
+["¿Qué pasa si el Euríbor es negativo?", "Se suma igualmente a tu diferencial. Si la suma da negativa, el tipo aplicado no puede bajar de cero: la ley impide que el banco te pague intereses."],
+["¿Cada cuánto se revisa?", "Lo marca la escritura: lo habitual es cada 6 o cada 12 meses. Entre revisiones, la cuota no cambia aunque el Euríbor se mueva."],
+["¿Me conviene pasar a tipo fijo?", "Depende de las ofertas que te den y de cuánto riesgo puedas asumir. Compara la cuota fija que te ofrecen con los escenarios de esta calculadora y ten en cuenta los gastos y comisiones del cambio. Lo explicamos en la guía de hipoteca fija, variable o mixta."]
+]
+} -->
+<div class="top">
+<form id="f" autocomplete="off">
+<div class="presets" aria-label="Ejemplos">
+<button type="button" data-p="0">Sube un punto</button>
+<button type="button" data-p="1">Baja medio punto</button>
+<button type="button" data-p="2">Hipoteca reciente, sube dos puntos</button>
+</div>
+<fieldset><legend>Tu hipoteca hoy</legend>
+<label>Capital pendiente<div class="in"><input id="cap" inputmode="decimal"><span>€</span></div></label>
+<label>Años que te quedan<div class="in"><input id="anos" inputmode="decimal"><span>años</span></div></label>
+<label>Diferencial<div class="in"><input id="dif" inputmode="decimal"><span>%</span></div></label>
+<label>Euríbor de tu última revisión<div class="in"><input id="e0" inputmode="decimal"><span>%</span></div></label>
+</fieldset>
+<fieldset><legend>Próxima revisión</legend>
+<label>Euríbor que esperas<div class="in"><input id="e1" inputmode="decimal"><span>%</span></div></label>
+</fieldset>
+<p class="note">El Euríbor puede ser negativo: escríbelo con un signo menos (por ejemplo, -0,2). El tipo total (Euríbor + diferencial) nunca baja de cero.</p>
+<p class="err" id="err" role="alert"></p>
+</form>
+<div class="side" aria-live="polite">
+<div class="res">
+<div class="k" id="kq">Tu nueva cuota</div>
+<div class="big" id="c1">–</div>
+<p class="sub" id="sub"></p>
+<div class="kpis">
+<div>Cuota actual<strong id="c0">–</strong></div>
+<div>Diferencia al año<strong id="da">–</strong></div>
+<div>Tipo actual<strong id="t0">–</strong></div>
+<div>Tipo nuevo<strong id="t1">–</strong></div>
+</div>
+</div>
+<div class="card">
+<h3>Escenarios para la próxima revisión</h3>
+<p>Cuota con distintos valores del Euríbor, con tu capital, tu plazo y tu diferencial.</p>
+<div class="scroll"><table class="t" id="tab"></table></div>
+</div>
+</div>
+</div>
+<!--script-->
+const {$, eur, pct, cuota: cuotaF, iniciar} = CP;
+const ids = ['cap','anos','dif','e0','e1'];
+const P = [
+{cap:150000,anos:22,dif:0.8,e0:2.3,e1:3.3},
+{cap:150000,anos:22,dif:0.8,e0:2.3,e1:1.8},
+{cap:200000,anos:29,dif:0.7,e0:2.2,e1:4.2}];
+// Acepta números negativos (el Euríbor puede serlo)
+const leerNum = id => { let s = String($(id).value).trim().replace(/[\s%€]/g, '').replace('−', '-'); if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ''); const n = parseFloat(s); return isFinite(n) ? n : NaN; };
+const signo = v => (v > 0 ? '+' : '') + eur(v);
+function calc(){
+  const v = {}; let bad = [];
+  ids.forEach(k => { v[k] = leerNum(k); if (!isFinite(v[k]) || (['cap','anos','dif'].includes(k) && v[k] < 0)) bad.push(k); });
+  ids.forEach(k => $(k).parentNode.classList.toggle('bad', bad.includes(k)));
+  const msg = bad.length ? 'Revisa los campos marcados.' : !(v.cap > 0) ? 'Pon el capital pendiente.' : !(v.anos > 0 && v.anos <= 40) ? 'Los años que quedan deben estar entre 0 y 40.' : (v.e0 < -5 || v.e1 < -5 || v.e0 > 15 || v.e1 > 15) ? 'Revisa el Euríbor: parece fuera de lo normal.' : '';
+  $('err').textContent = msg; if (msg) return;
+  const n = Math.round(v.anos * 12);
+  const t0 = Math.max(0, v.e0 + v.dif), t1 = Math.max(0, v.e1 + v.dif);
+  const c0 = cuotaF(v.cap, t0, n), c1 = cuotaF(v.cap, t1, n), d = c1 - c0;
+  $('kq').textContent = d > 0.5 ? 'Tu nueva cuota (sube)' : d < -0.5 ? 'Tu nueva cuota (baja)' : 'Tu nueva cuota';
+  $('c1').textContent = eur(c1);
+  $('sub').textContent = Math.abs(d) < 0.5 ? 'Con ese Euríbor, la cuota casi no cambia.' : `${d > 0 ? 'Pagarás' : 'Te ahorrarás'} ${eur(Math.abs(d))} al mes respecto a tu cuota actual.`;
+  $('c0').textContent = eur(c0);
+  $('da').textContent = signo(d * 12);
+  $('t0').textContent = pct(t0, 2);
+  $('t1').textContent = pct(t1, 2);
+  $('mini').innerHTML = `<span>Nueva cuota ${eur(c1)}</span><span>${signo(d)}/mes</span>`;
+  const esc = [...new Set([v.e0 - 1, v.e0 - 0.5, v.e0, v.e0 + 0.5, v.e0 + 1, v.e0 + 2, v.e1].map(x => Math.round(x * 100) / 100))].sort((a, b) => a - b);
+  $('tab').innerHTML = `<tr><th>Euríbor</th><th class="n">Tipo</th><th class="n">Cuota</th><th class="n">Diferencia al mes</th></tr>` +
+    esc.map(e => { const t = Math.max(0, e + v.dif), c = cuotaF(v.cap, t, n); return `<tr${e === Math.round(v.e1 * 100) / 100 ? ' style="font-weight:700"' : ''}><td>${pct(e, 2)}</td><td class="n">${pct(t, 2)}</td><td class="n">${eur(c)}</td><td class="n ${c - c0 > 0.5 ? 'neg' : c - c0 < -0.5 ? 'pos' : ''}">${signo(c - c0)}</td></tr>`; }).join('');
+}
+iniciar(ids, calc, P);
