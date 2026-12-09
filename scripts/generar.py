@@ -46,6 +46,9 @@ EXTRA_SITEMAP = ["tienda", "guia-seguro-impago-alquiler", "aviso-legal", "privac
 
 # Google AdSense (el identificador de editor no es secreto). Va en el <head> de todas las páginas.
 ADSENSE = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2923855278815770" crossorigin="anonymous"></script>'
+# Cloudflare Web Analytics (sin cookies). Va pegado a ADSENSE para que salga en todas las páginas generadas.
+CF_BEACON = '''<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "0bb2f53363a841df86fe633f0c980557"}'></script>'''
+ADSENSE += CF_BEACON
 
 # Datos del titular para las páginas legales (src/legal/). Los dio el propietario el 01/12/2026.
 TITULAR = {
