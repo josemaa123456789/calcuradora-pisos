@@ -59,6 +59,8 @@ TITULAR = {
 }
 LEGALES = [("aviso-legal", "Aviso legal"), ("privacidad", "Privacidad"), ("cookies", "Cookies"), ("condiciones-de-venta", "Condiciones de venta")]
 PIE_LEGAL = (" · ".join(f'<a href="/{s}">{n}</a>' for s, n in LEGALES)
+             # AdSense pide una forma de contacto visible en todas las páginas.
+             + f' · <a href="mailto:{TITULAR["correo"]}">Contacto</a>'
              # Reabre el aviso de cookies de Google (AdSense); si no ha cargado, lleva a la política de cookies.
              + ' · <a href="/cookies" onclick="if(window.googlefc){googlefc.callbackQueue=googlefc.callbackQueue||[];'
                'googlefc.callbackQueue.push({CONSENT_DATA_READY:function(){googlefc.showRevocationMessage()}});return false}">Configurar cookies</a>')
