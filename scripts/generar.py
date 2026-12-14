@@ -29,9 +29,11 @@ CALCULADORAS = [
     ("gastos-compra-vivienda", "Gastos de compra", "Impuestos por comunidad, notaría, registro y gestoría."),
     ("calculadora-itp", "ITP", "Impuesto de Transmisiones Patrimoniales por comunidad."),
     ("calculadora-plusvalia-municipal", "Plusvalía municipal", "Lo que cobra el ayuntamiento al vender."),
+    ("calculadora-cuanto-alquiler-puedo-pagar", "Cuánto alquiler puedo pagar", "Renta máxima según tu sueldo y dinero para entrar a vivir."),
     ("calculadora-subida-alquiler", "Subida del alquiler", "Nueva renta tras la actualización anual del contrato."),
     ("calculadora-irpf-alquiler", "IRPF del alquiler", "Lo que pagarás a Hacienda por la renta de tu piso."),
     ("calculadora-venta-piso-hacienda", "Vender un piso: Hacienda", "Ganancia patrimonial e IRPF al vender una vivienda."),
+    ("calculadora-rentabilidad-garaje-trastero", "Garaje o trastero", "Rentabilidad de comprar una plaza de garaje o un trastero para alquilar."),
     ("calculadora-alquiler-por-habitaciones", "Por habitaciones o entero", "Qué rinde más: alquilar el piso completo o por habitaciones."),
     ("calculadora-reforma-alquiler", "¿Compensa reformar?", "En cuánto tiempo recuperas una reforma con la subida de la renta."),
 ]
@@ -47,7 +49,8 @@ EXTRA_SITEMAP = ["tienda", "guia-seguro-impago-alquiler", "aviso-legal", "privac
 # Google AdSense (el identificador de editor no es secreto). Va en el <head> de todas las páginas.
 ADSENSE = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2923855278815770" crossorigin="anonymous"></script>'
 # Cloudflare Web Analytics (sin cookies). Va pegado a ADSENSE para que salga en todas las páginas generadas.
-CF_BEACON = '''<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "0bb2f53363a841df86fe633f0c980557"}'></script>'''
+# Contador manual de Cloudflare Web Analytics quitado el 14/12/2026: junto al automático de Cloudflare (mismo token) dejaba de contar visitas.
+CF_BEACON = ''
 ADSENSE += CF_BEACON
 
 # Datos del titular para las páginas legales (src/legal/). Los dio el propietario el 01/12/2026.
@@ -159,6 +162,21 @@ def jsonld(m):
     return json.dumps({"@context": "https://schema.org", "@graph": grafo}, ensure_ascii=False)
 
 
+# Enlace a la web hermana con el precio oficial del alquiler por municipio (SERPAVI), solo donde ayuda al cálculo.
+PRECIO_REAL = "https://preciorealdelalquiler.com/"
+INDEXNOW_KEY = "c81f5e2a9b4d7360e1a8f3c5d9b2e74a"
+CON_PRECIO_REAL = {"", "calculadora-alquiler-por-habitaciones", "calculadora-comprar-o-alquilar", "calculadora-cuanto-alquiler-puedo-pagar",
+                   "calculadora-subida-alquiler", "calculadora-precio-maximo", "calculadora-reforma-alquiler", "calculadora-irpf-alquiler"}
+
+
+def precio_real(slug):
+    if slug not in CON_PRECIO_REAL:
+        return ""
+    return ('<section class="band"><div class="wrap"><h2 class="s">¿Cuánto se paga de alquiler en tu municipio?</h2>'
+            '<p class="lead">Para poner una renta realista, mira el precio de referencia de tu municipio, sacado de las fianzas '
+            f'declaradas (SERPAVI, Ministerio de Vivienda), en <a href="{PRECIO_REAL}">Precio Real del Alquiler</a>.</p></div></section>')
+
+
 def pagina(m, cuerpo, script):
     e = html.escape
     u = url(m["slug"])
@@ -176,6 +194,7 @@ def pagina(m, cuerpo, script):
 <meta property="og:title" content="{e(m['h1'])}">
 <meta property="og:description" content="{e(m['desc'])}">
 <meta property="og:image" content="{DOMINIO}/img/portada.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{ICONO}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
@@ -196,6 +215,7 @@ def pagina(m, cuerpo, script):
 {cuerpo}
 </div></section>
 {m.get('extra', '')}
+{precio_real(m['slug'])}
 {PLANTILLA}
 {faq_html(m['faq']) if m.get('faq') else ''}
 {otras(m['slug'])}
@@ -375,6 +395,40 @@ def tramos_html(tramos):
     return f'<div class="scroll"><table class="t"><tr><th>Parte del valor</th><th class="n">Tipo</th></tr>{filas}</table></div><p class="note">Cada tipo se aplica solo a la parte del valor que cae en su tramo.</p>'
 
 
+
+def frase_itp(ca, tramos, nota):
+    """Frase con el tipo general de ITP de la comunidad, a partir de los tramos de calc.js."""
+    if "bonificación" in nota:
+        return f"tiene un tipo del {nota.split(' ')[0]} % con una bonificación del 50 %, así que se paga un {pc(tramos[0][1])} efectivo"
+    if len(tramos) == 1:
+        return f"tiene un tipo general del {pc(tramos[0][1])} sobre el valor de compra"
+    if len(tramos) == 2:
+        return f"es del {pc(tramos[0][1])} hasta {eur(tramos[0][0])} y del {pc(tramos[1][1])} sobre lo que pase de esa cifra"
+    return (f"va por tramos: {pc(tramos[0][1])} hasta {eur(tramos[0][0])} y sube hasta el {pc(tramos[-1][1])} "
+            f"por encima de {eur(tramos[-2][0])}")
+
+
+def tipo_corto(tramos, nota):
+    """Tipo de ITP en pocas palabras para el título y la descripción."""
+    if "bonificación" in nota:
+        return f"{pc(tramos[0][1])} efectivo"
+    if len(tramos) == 1:
+        return pc(tramos[0][1])
+    return f"del {pc(tramos[0][1]).replace(' %', '')} al {pc(tramos[-1][1])}"
+
+
+def desc_ccaa(ca, tramos, nota):
+    d = f"ITP de vivienda de segunda mano en {ca}: {tipo_corto(tramos, nota)}. Calcula los gastos de compra (notaría, registro y tasación) y el ahorro que necesitas."
+    return d if len(d) <= 155 else d.replace(" (notaría, registro y tasación) y el ahorro que necesitas", ", con notaría, registro y tasación, y el ahorro")
+
+
+def titulo_ccaa(ca):
+    for t in (f"Calculadora de ITP en {ca} 2026 y gastos de compra", f"Calculadora ITP {ca} 2026 y gastos de compra",
+              f"Calculadora ITP {ca} 2026: gastos de compra", f"Calculadora ITP {ca} 2026"):
+        if len(t) <= 65:
+            return t
+    return t
+
 def paginas_ccaa():
     itp, ajd = datos_fiscales()
     media = sum(escala(200000, t) for t, _ in itp.values()) / len(itp)
@@ -396,15 +450,25 @@ def paginas_ccaa():
         elif ca in ("Ceuta", "Melilla"):
             especial = f"<p>En obra nueva, en {ca} no se paga IVA sino <b>IPSI</b>, con sus propios tipos, además del AJD.</p>"
         elif ca in ("País Vasco", "Navarra"):
-            especial = f"<p>{ca} tiene hacienda foral propia: los tipos y las bonificaciones pueden variar según el territorio.</p>"
+            especial = f"<p>{ca} tiene hacienda foral propia{' (Álava, Bizkaia y Gipuzkoa tienen la suya cada una)' if ca == 'País Vasco' else ''}: los tipos y las bonificaciones pueden variar según el territorio.</p>"
         nueva = (f"<p>Si compras <b>obra nueva</b>, no pagas ITP: pagas IVA (en general, el 10 % en vivienda) y el impuesto de Actos Jurídicos Documentados, que en {ca} es del <b>{pc(ajd[ca])}</b>.</p>"
                  if ca not in ("Canarias", "Ceuta", "Melilla") else f"<p>El AJD de la obra nueva en {ca} es del <b>{pc(ajd[ca])}</b>.</p>")
-        m = {"slug": slug, "title": f"Gastos de comprar un piso en {ca} (ITP {nota_publica.split(';')[0].split(' (')[0]})",
-             "h1": f"Gastos de comprar un piso en {ca}",
-             "desc": f"Cuánto cuesta comprar una vivienda usada en {ca}: ITP, notaría, registro y tasación, con ejemplos y calculadora.",
-             "lead": f"El impuesto que más pesa al comprar un piso usado en {ca} es el ITP. Calcula tus gastos y mira cuánto necesitas ahorrado.",
+        tot200 = a200 + notaria(200000) + registro(200000) + 350
+        aviso = " (hay fuentes que dan otro tipo: compruébalo antes de firmar)" if dudoso else ""
+        vigencia = ", vigente desde el 1 de junio de 2026" if "desde el 1 de junio de 2026" in nota else ""
+        nueva_faq = (f"No pagas ITP: pagas IVA (en general, el 10 % en vivienda) y el impuesto de Actos Jurídicos Documentados, que en {ca} es del {pc(ajd[ca])}."
+                     if ca not in ("Canarias", "Ceuta", "Melilla") else
+                     f"No pagas ITP: pagas {'IGIC' if ca == 'Canarias' else 'IPSI'} en lugar de IVA, con sus propios tipos, y el AJD, que en {ca} es del {pc(ajd[ca])}.")
+        m = {"slug": slug, "title": titulo_ccaa(ca),
+             "h1": f"Calculadora de ITP y gastos de compra en {ca}",
+             "desc": desc_ccaa(ca, tramos, nota),
+             "lead": (f"En {'la ' if ca == 'Comunidad Valenciana' else ''}{ca}{' (Catalunya)' if ca == 'Cataluña' else ''}, el ITP de una vivienda de segunda mano {frase_itp(ca, tramos, nota)}{vigencia}{aviso}. "
+                      f"Para un piso de 200.000 € son {eur(a200)} de impuesto, a los que se suman notaría, registro y, si hay hipoteca, la tasación.").replace(" %", "\u00a0%"),
              "faq": [[f"¿Cuánto es el ITP en {ca}?", f"El tipo general para vivienda usada es: {nota_publica}. Hay tipos reducidos para algunos compradores (jóvenes, familias numerosas, personas con discapacidad o vivienda habitual de menor precio), con requisitos que fija la comunidad."],
+                     [f"¿Cuánto cuesta en total comprar una vivienda de segunda mano en {ca}?", f"Con el tipo general, para un piso de 200.000 € comprado con hipoteca, unos {eur(tot200)} de gastos: {eur(a200)} de ITP y el resto en notaría y registro (estimados) y 350 € de tasación. Además necesitas la entrada que no financia el banco, normalmente el 20 % del precio."],
+                     [f"¿Y si compro obra nueva en {ca}?", nueva_faq],
                      ["¿Sobre qué valor se paga?", "Sobre el mayor entre el precio de la escritura y el valor de referencia del Catastro. Puedes consultar el valor de referencia de tu inmueble en la Sede Electrónica del Catastro."],
+                     ["¿Cuándo se paga el ITP?", "Normalmente en los 30 días hábiles siguientes a la firma de la escritura, con el modelo de autoliquidación de tu comunidad."],
                      ["¿Quién paga los gastos de la hipoteca?", "El banco paga el AJD de la escritura de hipoteca, su notaría, su registro y la gestoría. Al comprador le corresponden la tasación y los gastos de la escritura de compraventa."]],
              "extra": f"""<section class="band alt"><div class="wrap cols">
 <div><h2 class="s">El ITP en {ca}</h2>{tramos_html(tramos)}
@@ -463,6 +527,28 @@ iniciar(ids, calc, P);"""
     return ["gastos-compra-por-comunidad"] + [s for s, *_ in hechas]
 
 
+def llms_txt(guias, ccaa):
+    """public/llms.txt: descripción del sitio y lista de calculadoras y guías para asistentes de IA (llmstxt.org)."""
+    itp, _ = datos_fiscales()
+    nombres = {slug_ca(ca): ca for ca in itp}
+    lineas = ["# calculadorapisos.com", "",
+              "> Calculadoras gratuitas de vivienda y alquiler en España: rentabilidad de un piso de alquiler, hipoteca, "
+              "ITP y gastos de compra por comunidad autónoma, plusvalía municipal, IRPF del alquiler y subida del alquiler. "
+              "Los cálculos se hacen en el navegador, sin registro. Datos fiscales revisados en diciembre de 2026; "
+              "resultados orientativos, no son asesoramiento.", "",
+              "## Calculadoras", ""]
+    lineas += [f"- [{n}]({url(s)}): {d}" for s, n, d in CALCULADORAS]
+    lineas += ["", "## ITP y gastos de compra por comunidad autónoma", "",
+               f"- [Gastos de compra por comunidad]({url('gastos-compra-por-comunidad')}): el ITP de cada comunidad y enlaces a cada una."]
+    lineas += [f"- [Calculadora de ITP en {nombres[s]}]({url(s)})" for s in ccaa if s in nombres]
+    lineas += ["", "## Guías", ""]
+    lineas += [f"- [{t}]({url(s)}): {d}" for s, t, d, _, _ in guias]
+    lineas += [f"- [{t}]({url(s)}): {d}" for s, t, d in GUIAS_EXTERNAS]
+    lineas += ["", "## Otros", "", f"- [Plantilla de gestión de alquileres (de pago)]({url('tienda')}): hoja de Excel y Google Sheets para llevar cobros, gastos y rentabilidad de hasta 10 pisos.", ""]
+    (PUB / "llms.txt").write_text("\n".join(lineas), encoding="utf-8")
+    print("generada public/llms.txt")
+
+
 def main():
     legales()
     ccaa = paginas_ccaa()
@@ -474,6 +560,7 @@ def main():
         (PUB / (slug + ".html")).write_text(pagina_texto(m, cuerpo, esquema=esquema), encoding="utf-8")
         print("generada", f"public/{slug}.html")
     indices(guias)
+    llms_txt(guias, ccaa)
     urls = []
     for f in sorted(SRC.glob("*.html")):
         txt = f.read_text(encoding="utf-8")
@@ -496,6 +583,8 @@ def main():
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"  <url><loc>{u}</loc><lastmod>{FECHA}</lastmod></url>\n" for u in urls)
         + "</urlset>\n", encoding="utf-8")
+    # IndexNow (Bing, Yandex…): fichero de clave público; scripts/indexnow.py avisa de las páginas nuevas.
+    (PUB / f"{INDEXNOW_KEY}.txt").write_text(INDEXNOW_KEY, encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -18,6 +18,12 @@ m.DOMAIN = 'https://calculadorapisos.com'
 m.PAGES = [p for p in m.PAGES if p['cat'] == 'Vivienda']  # sueldo, autónomos y finiquito no van en esta web
 # La hipoteca, la rentabilidad y la subida del alquiler salen de scripts/generar.py (src/).
 m.PAGES = [p for p in m.PAGES if p['slug'] != 'calculadora-hipoteca']
+# Título y descripción de la guía del seguro de impago a medida de esta web (el título original pasa de 65 caracteres).
+for g in m.GUIDES:
+    if g['slug'] == 'guia-seguro-impago-alquiler':
+        g['title'] = 'Seguro de impago de alquiler: qué cubre y cuánto cuesta'
+        g['short'] = ('Qué cubre un seguro de impago de alquiler, cuánto suele costar respecto a la renta anual, '
+                      'qué comparar antes de contratarlo y qué alternativas hay.')
 
 # Cabecera y menú comunes: los define scripts/generar.py.
 _g = importlib.util.spec_from_file_location('generar', os.path.join(HERE, 'generar.py'))
@@ -32,7 +38,22 @@ PIE = ('<footer class="pie"><span>Herramientas orientativas: no son asesoramient
        '<span><a href="/guia-seguro-impago-alquiler">Guía del seguro de impago</a> · ' + gen.PIE_LEGAL + '</span></footer>')
 
 
+def og(htm):
+    """Etiquetas para redes (Open Graph y X) a partir del título, la descripción y la URL canónica de la página."""
+    t = re.search(r'<title>(.*?)</title>', htm, re.S); d = re.search(r'<meta name="description" content="([^"]*)"', htm)
+    c = re.search(r'<link rel="canonical" href="([^"]+)"', htm)
+    if 'og:title' in htm or not (t and d and c):
+        return ''
+    titulo = re.sub(r' \| [^|]+$', '', t.group(1))
+    return (f'<meta property="og:type" content="website"><meta property="og:url" content="{c.group(1)}"><meta property="og:title" content="{titulo}">'
+            f'<meta property="og:description" content="{d.group(1)}"><meta property="og:image" content="{m.DOMAIN}/img/portada.png">'
+            '<meta name="twitter:card" content="summary_large_image">')
+
+
 def adaptar(htm, slug):
+    # La marca al final del título solo si cabe: Google corta hacia los 60-65 caracteres.
+    htm = re.sub(r'<title>(.*?) \| ' + re.escape(m.SITE) + '</title>',
+                 lambda t: t.group(0) if len(t.group(0)) - 15 <= 65 else f'<title>{t.group(1)}</title>', htm, count=1)
     htm = re.sub(r'<header class="top">.*?</header>', cabecera('/' + slug), htm, count=1, flags=re.S)
     htm = re.sub(r'<footer[^>]*>.*?</footer>', PIE, htm, count=1, flags=re.S)
     for s in SLUGS:
@@ -40,9 +61,23 @@ def adaptar(htm, slug):
     htm = htm.replace('href="style.css"', 'href="/secciones.css?v=3"><link rel="stylesheet" href="/cabecera.css?v=2"').replace('src="calc.js"', 'src="/calc.js"')
     htm = htm.replace('<link rel="stylesheet"', '<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com">'
                       '<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet"', 1)
-    htm = htm.replace('</head>', gen.ADSENSE + '</head>', 1)
+    htm = htm.replace('</head>', og(htm) + gen.ADSENSE + '</head>', 1)
+    if slug in CON_COMUNIDADES:
+        htm = htm.replace('<h2>Preguntas frecuentes</h2>', por_comunidad() + '<h2>Preguntas frecuentes</h2>', 1)
     assert '.html"' not in re.sub(r'href="https?://[^"]+"', '', htm), f'enlace sin adaptar en {slug}'
     return htm
+
+
+def por_comunidad():
+    """Tabla con el ITP general de cada comunidad y enlace a su página (los datos salen de base-calculadoras/calc.js)."""
+    itp, _ = gen.datos_fiscales()
+    filas = ''.join(f'<tr><td><a href="/{gen.slug_ca(ca)}">Calculadora de ITP en {ca}</a></td><td>{re.sub(r"[ ]*[(]?verificar[^)]*[)]?", "", nota).strip()}</td></tr>'
+                    for ca, (_, nota) in itp.items())
+    return ('<h2>ITP y gastos de compra en cada comunidad</h2><p>Cada página tiene la calculadora con el tipo de esa comunidad ya puesto, ejemplos de gastos y el ahorro que necesitas.</p>'
+            f'<div class="scroll"><table><thead><tr><th>Comunidad</th><th>ITP de vivienda usada (tipo general)</th></tr></thead><tbody>{filas}</tbody></table></div>')
+
+
+CON_COMUNIDADES = {'calculadora-itp', 'gastos-compra-vivienda'}
 
 
 # Marca de calculadorapisos.com: siempre en claro, mismos colores que estilo.css

@@ -1,0 +1,79 @@
+<!--meta {
+"slug": "calculadora-rentabilidad-garaje-trastero",
+"title": "Rentabilidad de una plaza de garaje o un trastero: calculadora",
+"h1": "¿Cuánto renta una plaza de garaje o un trastero?",
+"desc": "Calcula la rentabilidad bruta y neta de comprar una plaza de garaje o un trastero para alquilar, el beneficio al mes y cuándo recuperas lo invertido.",
+"lead": "Un garaje o un trastero cuesta menos que un piso, da menos trabajo y tiene menos riesgo de impago, pero su renta también es menor. Pon tus números y mira lo que te queda.",
+"faq": [
+["¿El alquiler de un garaje lleva IVA?", "Sí, si se alquila solo, sin la vivienda. Según la Agencia Tributaria, el alquiler de garajes y trasteros que no son anexos a una vivienda ni se alquilan junto con ella tributa al 21 % de IVA: tienes que cobrárselo al inquilino e ingresarlo en Hacienda con las declaraciones de IVA. Si el garaje se alquila junto con la vivienda, está exento."],
+["¿Qué impuestos pago al comprarlo?", "Si es de segunda mano, el ITP de tu comunidad, como en una vivienda (en algunas comunidades con tipos distintos); si es nuevo, IVA y AJD. Súmalos a notaría y registro en «gastos de compra». Puedes calcular el ITP en la calculadora de ITP."],
+["¿Qué rentabilidad es razonable?", "Como orientación, los garajes y trasteros suelen buscarse por rentabilidades brutas algo más altas que los pisos de la misma zona, porque su renta es pequeña y los gastos fijos (comunidad, IBI) pesan mucho. Compara siempre la neta, que es la que cuenta."],
+["¿Y la renta en el IRPF?", "Se declara como rendimiento del capital inmobiliario, con sus gastos deducibles. La reducción por alquiler de vivienda no se aplica a un garaje alquilado por separado."]
+]
+} -->
+<div class="top">
+<form id="f" autocomplete="off">
+<div class="presets" aria-label="Ejemplos">
+<button type="button" data-p="0">Plaza de garaje en ciudad</button>
+<button type="button" data-p="1">Trastero</button>
+<button type="button" data-p="2">Garaje en zona céntrica</button>
+</div>
+<fieldset><legend>Compra</legend>
+<label>Precio de compra<div class="in"><input id="precio" inputmode="decimal"><span>€</span></div></label>
+<label>Impuestos y gastos de compra<div class="in"><input id="gc" inputmode="decimal"><span>€</span></div></label>
+</fieldset>
+<fieldset><legend>Alquiler y gastos</legend>
+<label>Renta mensual (sin IVA)<div class="in"><input id="renta" inputmode="decimal"><span>€/mes</span></div></label>
+<label>Meses vacío al año<div class="in"><input id="vac" inputmode="decimal"><span>meses</span></div></label>
+<label>Comunidad<div class="in"><input id="com" inputmode="decimal"><span>€/mes</span></div></label>
+<label>IBI<div class="in"><input id="ibi" inputmode="decimal"><span>€/año</span></div></label>
+<label>Seguro<div class="in"><input id="seg" inputmode="decimal"><span>€/año</span></div></label>
+<label>Mantenimiento y otros<div class="in"><input id="otr" inputmode="decimal"><span>€/año</span></div></label>
+</fieldset>
+<p class="note">La renta, sin IVA: es lo que te quedas. Si alquilas el garaje o el trastero por separado de una vivienda, al inquilino le cobras además el 21 % de IVA, que ingresas en Hacienda (<a href="https://sede.agenciatributaria.gob.es/Sede/iva/iva-operaciones-inmobiliarias/preguntas-frecuentes-sobre-iva-arrendamiento-inmuebles/exenciones.html" rel="noopener">Agencia Tributaria</a>).</p>
+<p class="err" id="err" role="alert"></p>
+</form>
+<div class="side" aria-live="polite">
+<div class="res">
+<div class="k">Rentabilidad neta</div>
+<div class="big" id="neta">–</div>
+<p class="sub" id="sub"></p>
+<div class="kpis">
+<div>Rentabilidad bruta<strong id="bruta">–</strong></div>
+<div>Te queda al mes<strong id="mes">–</strong></div>
+<div>Recuperas la inversión en<strong id="pay">–</strong></div>
+<div>El inquilino paga con IVA<strong id="iva">–</strong></div>
+</div>
+</div>
+<div class="card">
+<h3>Adónde va la renta del año</h3>
+<p id="tp"></p>
+<div class="bar" id="bar"></div>
+<div class="leg" id="leg"></div>
+</div>
+</div>
+</div>
+<!--script-->
+const {$, eur, pct, leer, iniciar, barra} = CP;
+const ids = ['precio','gc','renta','vac','com','ibi','seg','otr'];
+const P = [
+{precio:18000,gc:2200,renta:90,vac:0.5,com:12,ibi:60,seg:40,otr:30},
+{precio:9000,gc:1400,renta:55,vac:1,com:8,ibi:35,seg:30,otr:20},
+{precio:35000,gc:3500,renta:160,vac:0.5,com:18,ibi:110,seg:50,otr:40}];
+function calc(){
+  const v = leer(ids, 'err', v => !(v.precio > 0) ? 'Pon el precio de compra.' : !(v.renta > 0) ? 'Pon la renta mensual.' : '');
+  if (!v) return;
+  const inv = v.precio + v.gc, bruto = v.renta * 12, cobrado = v.renta * (12 - Math.min(v.vac, 12)), vacio = bruto - cobrado;
+  const gastos = v.com * 12 + v.ibi + v.seg + v.otr, ben = cobrado - gastos;
+  const neta = ben / inv * 100, anos = ben > 0 ? inv / ben : Infinity;
+  $('neta').textContent = pct(neta);
+  $('sub').textContent = ben > 0 ? `Sobre ${eur(inv)} invertidos, con todos los gastos y los meses vacíos.` : 'Con estos datos, los gastos superan lo que cobras.';
+  $('bruta').textContent = pct(bruto / v.precio * 100);
+  $('mes').textContent = eur(ben / 12);
+  $('pay').textContent = isFinite(anos) ? anos.toLocaleString('es-ES', {maximumFractionDigits: 0}) + ' años' : 'Nunca';
+  $('iva').textContent = eur(v.renta * 1.21, 2) + '/mes';
+  $('mini').innerHTML = `<span>Neta ${pct(neta)}</span><span>${eur(ben / 12)}/mes</span>`;
+  $('tp').textContent = `De ${eur(bruto)} de renta al año (12 meses), sin IVA y antes del IRPF.`;
+  barra('bar', 'leg', [['Meses vacío', vacio, 'var(--g1)'], ['Comunidad', v.com * 12, 'var(--g2)'], ['IBI, seguro y otros', v.ibi + v.seg + v.otr, 'var(--g3)'], ['Te queda', Math.max(ben, 0), 'var(--pos)']], bruto);
+}
+iniciar(ids, calc, P);
