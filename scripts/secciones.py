@@ -18,6 +18,12 @@ m.DOMAIN = 'https://calculadorapisos.com'
 m.PAGES = [p for p in m.PAGES if p['cat'] == 'Vivienda']  # sueldo, autónomos y finiquito no van en esta web
 # La hipoteca, la rentabilidad y la subida del alquiler salen de scripts/generar.py (src/).
 m.PAGES = [p for p in m.PAGES if p['slug'] != 'calculadora-hipoteca']
+# Título y descripción de la guía del seguro de impago a medida de esta web (el título original pasa de 65 caracteres).
+for g in m.GUIDES:
+    if g['slug'] == 'guia-seguro-impago-alquiler':
+        g['title'] = 'Seguro de impago de alquiler: qué cubre y cuánto cuesta'
+        g['short'] = ('Qué cubre un seguro de impago de alquiler, cuánto suele costar respecto a la renta anual, '
+                      'qué comparar antes de contratarlo y qué alternativas hay.')
 
 # Cabecera y menú comunes: los define scripts/generar.py.
 _g = importlib.util.spec_from_file_location('generar', os.path.join(HERE, 'generar.py'))
@@ -56,8 +62,22 @@ def adaptar(htm, slug):
     htm = htm.replace('<link rel="stylesheet"', '<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com">'
                       '<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet"', 1)
     htm = htm.replace('</head>', og(htm) + gen.ADSENSE + '</head>', 1)
+    if slug in CON_COMUNIDADES:
+        htm = htm.replace('<h2>Preguntas frecuentes</h2>', por_comunidad() + '<h2>Preguntas frecuentes</h2>', 1)
     assert '.html"' not in re.sub(r'href="https?://[^"]+"', '', htm), f'enlace sin adaptar en {slug}'
     return htm
+
+
+def por_comunidad():
+    """Tabla con el ITP general de cada comunidad y enlace a su página (los datos salen de base-calculadoras/calc.js)."""
+    itp, _ = gen.datos_fiscales()
+    filas = ''.join(f'<tr><td><a href="/{gen.slug_ca(ca)}">Calculadora de ITP en {ca}</a></td><td>{re.sub(r"[ ]*[(]?verificar[^)]*[)]?", "", nota).strip()}</td></tr>'
+                    for ca, (_, nota) in itp.items())
+    return ('<h2>ITP y gastos de compra en cada comunidad</h2><p>Cada página tiene la calculadora con el tipo de esa comunidad ya puesto, ejemplos de gastos y el ahorro que necesitas.</p>'
+            f'<div class="scroll"><table><thead><tr><th>Comunidad</th><th>ITP de vivienda usada (tipo general)</th></tr></thead><tbody>{filas}</tbody></table></div>')
+
+
+CON_COMUNIDADES = {'calculadora-itp', 'gastos-compra-vivienda'}
 
 
 # Marca de calculadorapisos.com: siempre en claro, mismos colores que estilo.css

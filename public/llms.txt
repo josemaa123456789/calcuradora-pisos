@@ -1,0 +1,61 @@
+# calculadorapisos.com
+
+> Calculadoras gratuitas de vivienda y alquiler en España: rentabilidad de un piso de alquiler, hipoteca, ITP y gastos de compra por comunidad autónoma, plusvalía municipal, IRPF del alquiler y subida del alquiler. Los cálculos se hacen en el navegador, sin registro. Datos fiscales revisados en diciembre de 2026; resultados orientativos, no son asesoramiento.
+
+## Calculadoras
+
+- [Rentabilidad de un alquiler](https://calculadorapisos.com/): Bruta, neta, cashflow y retorno sobre tu dinero.
+- [Hipoteca](https://calculadorapisos.com/calculadora-hipoteca): Cuota mensual, intereses totales y cuadro de amortización.
+- [Cuánto me presta el banco](https://calculadorapisos.com/calculadora-cuanto-me-presta-el-banco): Precio máximo de vivienda según tus ingresos y ahorros.
+- [Euríbor e hipoteca variable](https://calculadorapisos.com/calculadora-euribor-hipoteca): Cuánto sube o baja tu cuota en la próxima revisión.
+- [Amortización anticipada](https://calculadorapisos.com/calculadora-amortizacion-anticipada): Cuánto ahorras adelantando dinero: menos cuota o menos plazo.
+- [¿Comprar o alquilar?](https://calculadorapisos.com/calculadora-comprar-o-alquilar): Lo que te cuesta cada opción a lo largo de los años.
+- [Precio máximo para invertir](https://calculadorapisos.com/calculadora-precio-maximo): Lo máximo que puedes pagar para lograr la rentabilidad que buscas.
+- [Gastos de compra](https://calculadorapisos.com/gastos-compra-vivienda): Impuestos por comunidad, notaría, registro y gestoría.
+- [ITP](https://calculadorapisos.com/calculadora-itp): Impuesto de Transmisiones Patrimoniales por comunidad.
+- [Plusvalía municipal](https://calculadorapisos.com/calculadora-plusvalia-municipal): Lo que cobra el ayuntamiento al vender.
+- [Cuánto alquiler puedo pagar](https://calculadorapisos.com/calculadora-cuanto-alquiler-puedo-pagar): Renta máxima según tu sueldo y dinero para entrar a vivir.
+- [Subida del alquiler](https://calculadorapisos.com/calculadora-subida-alquiler): Nueva renta tras la actualización anual del contrato.
+- [IRPF del alquiler](https://calculadorapisos.com/calculadora-irpf-alquiler): Lo que pagarás a Hacienda por la renta de tu piso.
+- [Vender un piso: Hacienda](https://calculadorapisos.com/calculadora-venta-piso-hacienda): Ganancia patrimonial e IRPF al vender una vivienda.
+- [Garaje o trastero](https://calculadorapisos.com/calculadora-rentabilidad-garaje-trastero): Rentabilidad de comprar una plaza de garaje o un trastero para alquilar.
+- [Por habitaciones o entero](https://calculadorapisos.com/calculadora-alquiler-por-habitaciones): Qué rinde más: alquilar el piso completo o por habitaciones.
+- [¿Compensa reformar?](https://calculadorapisos.com/calculadora-reforma-alquiler): En cuánto tiempo recuperas una reforma con la subida de la renta.
+
+## ITP y gastos de compra por comunidad autónoma
+
+- [Gastos de compra por comunidad](https://calculadorapisos.com/gastos-compra-por-comunidad): el ITP de cada comunidad y enlaces a cada una.
+- [Calculadora de ITP en Andalucía](https://calculadorapisos.com/gastos-comprar-piso-andalucia)
+- [Calculadora de ITP en Aragón](https://calculadorapisos.com/gastos-comprar-piso-aragon)
+- [Calculadora de ITP en Asturias](https://calculadorapisos.com/gastos-comprar-piso-asturias)
+- [Calculadora de ITP en Baleares](https://calculadorapisos.com/gastos-comprar-piso-baleares)
+- [Calculadora de ITP en Canarias](https://calculadorapisos.com/gastos-comprar-piso-canarias)
+- [Calculadora de ITP en Cantabria](https://calculadorapisos.com/gastos-comprar-piso-cantabria)
+- [Calculadora de ITP en Castilla-La Mancha](https://calculadorapisos.com/gastos-comprar-piso-castilla-la-mancha)
+- [Calculadora de ITP en Castilla y León](https://calculadorapisos.com/gastos-comprar-piso-castilla-y-leon)
+- [Calculadora de ITP en Cataluña](https://calculadorapisos.com/gastos-comprar-piso-cataluna)
+- [Calculadora de ITP en Comunidad Valenciana](https://calculadorapisos.com/gastos-comprar-piso-comunidad-valenciana)
+- [Calculadora de ITP en Extremadura](https://calculadorapisos.com/gastos-comprar-piso-extremadura)
+- [Calculadora de ITP en Galicia](https://calculadorapisos.com/gastos-comprar-piso-galicia)
+- [Calculadora de ITP en La Rioja](https://calculadorapisos.com/gastos-comprar-piso-la-rioja)
+- [Calculadora de ITP en Madrid](https://calculadorapisos.com/gastos-comprar-piso-madrid)
+- [Calculadora de ITP en Murcia](https://calculadorapisos.com/gastos-comprar-piso-murcia)
+- [Calculadora de ITP en Navarra](https://calculadorapisos.com/gastos-comprar-piso-navarra)
+- [Calculadora de ITP en País Vasco](https://calculadorapisos.com/gastos-comprar-piso-pais-vasco)
+- [Calculadora de ITP en Ceuta](https://calculadorapisos.com/gastos-comprar-piso-ceuta)
+- [Calculadora de ITP en Melilla](https://calculadorapisos.com/gastos-comprar-piso-melilla)
+
+## Guías
+
+- [Cómo se actualiza el alquiler: IPC e IRAV](https://calculadorapisos.com/guia-actualizacion-alquiler-ipc-irav): Cuándo puede subir el alquiler, qué índice se aplica (IPC o IRAV), cómo se calcula la nueva renta con un ejemplo y cómo debe comunicarse.
+- [Qué revisar antes de comprar un piso para alquilar](https://calculadorapisos.com/guia-comprar-piso-para-alquilar): Lista de comprobación para invertir en un piso de alquiler: números, papeles del registro y la comunidad, estado del edificio, zona y riesgos.
+- [Duración del contrato de alquiler de vivienda](https://calculadorapisos.com/guia-duracion-contrato-alquiler): Cuánto dura un alquiler de vivienda, cuándo se prorroga solo, con cuánta antelación hay que avisar para irse o no renovar y qué pasa si se vende el piso.
+- [La fianza del alquiler de vivienda](https://calculadorapisos.com/guia-fianza-alquiler): Cuánto puede pedirse de fianza y de garantías adicionales, dónde se deposita, cuándo se actualiza y en qué plazo hay que devolverla.
+- [Gastos deducibles de un piso alquilado en la renta](https://calculadorapisos.com/guia-gastos-deducibles-alquiler): Qué gastos de un piso alquilado puedes restar en el IRPF, el límite de intereses y reparaciones, la amortización del 3 % y la reducción por alquiler.
+- [Hipoteca fija, variable o mixta: cuál elegir](https://calculadorapisos.com/guia-hipoteca-fija-variable-mixta): Diferencias entre hipoteca fija, variable y mixta, qué es el Euríbor y el diferencial, TIN y TAE, bonificaciones y cómo decidir según tu situación.
+- [Cómo calcular la rentabilidad real de un piso de alquiler](https://calculadorapisos.com/guia-rentabilidad-alquiler): Rentabilidad bruta, neta y sobre tu dinero: qué es cada una, cómo se calcula con un ejemplo completo y los errores que más se repiten.
+- [El seguro de impago del alquiler](https://calculadorapisos.com/guia-seguro-impago-alquiler): Qué cubre, cuánto cuesta y cuándo compensa.
+
+## Otros
+
+- [Plantilla de gestión de alquileres (de pago)](https://calculadorapisos.com/tienda): hoja de Excel y Google Sheets para llevar cobros, gastos y rentabilidad de hasta 10 pisos.
