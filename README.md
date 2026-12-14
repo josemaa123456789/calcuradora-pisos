@@ -10,8 +10,8 @@ Proyecto en producción: calculadoras gratuitas para propietarios de pisos de al
 | `scripts/secciones.py` | Genera ITP, gastos de compra, plusvalía y la guía a partir de `base-calculadoras/` (ejecutar primero). |
 | `scripts/generar.py` | Genera las páginas de `src/`, el sitemap completo y `llms.txt` (ejecutar después). Define el menú, la lista de calculadoras (`CALCULADORAS`), los índices `/calculadoras` y `/guias`, AdSense y los datos del titular. |
 | `public/` | La web generada. `estilo.css` y `comun.js` son de las páginas de `src/`; `secciones.css` y `calc.js` de las de `secciones.py`; `cabecera.css` es común a todas. `tienda.html` se edita a mano. |
-| `worker/` | Entrega la plantilla en `/descarga` solo si Stripe confirma el pago. |
-| `producto/` | Plantilla `.xlsx`, portada y textos de venta. El `.xlsx` va dentro del Worker, nunca en `public/`. |
+| `worker/` | Entrega cada producto en `/descarga` solo si Stripe confirma el pago. El producto sale de `metadata.producto` del Payment Link (`kit`, `plantillas`, `pack`; sin dato, la plantilla de gestión). |
+| `producto/` | Plantilla `.xlsx`, portada y textos de venta. `producto/kit/` y `producto/plantillas/`: archivos del Kit del inversor y las Plantillas para caseros, copiados de `kit-inversor/` y `plantillas-caseros/` del repositorio precio-real-del-alquiler (se regeneran allí con sus scripts). Todo va dentro del Worker, nunca en `public/`. |
 | `scripts/plantilla.py` | Regenera la plantilla: `python3 scripts/plantilla.py producto/plantilla-gestion-alquileres.xlsx` (desde la raíz) |
 | `wrangler.jsonc` | Configuración de Cloudflare. |
 | `base-calculadoras/` | Lógica y textos de ITP, gastos de compra, plusvalía y la guía del seguro de impago (copia de `web-calculadoras/src` del repositorio youtube-autopilot, del 01/12/2026). Los tipos fiscales viven en `calc.js`. |
@@ -24,7 +24,16 @@ Desde la raíz del repositorio: `python3 scripts/secciones.py && python3 scripts
 
 1. El visitante pulsa «Descargar la plantilla · 9 €» y paga en un Payment Link de Stripe.
 2. Stripe le redirige a `https://TU-DOMINIO/descarga?session_id={CHECKOUT_SESSION_ID}`.
-3. El Worker pregunta a Stripe si esa sesión está pagada y, solo entonces, le deja descargar el archivo.
+3. El Worker pregunta a Stripe si esa sesión está pagada y, solo entonces, le deja descargar los archivos de ese producto.
+
+| Producto | Precio | Payment Link | Archivos |
+|---|---|---|---|
+| Plantilla de gestión de alquileres | 9 € | https://buy.stripe.com/9B6aEZeb4c475My1i85Ne00 | `plantilla-gestion-alquileres.xlsx` |
+| Kit del inversor | 24 € | https://buy.stripe.com/bJe3cx1oi1pt5Myf8Y5Ne01 | analizador y guía en PDF |
+| Plantillas para caseros | 9 € | https://buy.stripe.com/bJeeVf8QKecf3Eq8KA5Ne02 | contrato, inventario, recibo y control |
+| Pack completo | 29 € | https://buy.stripe.com/eVqeVfff82txa2Ogd25Ne03 | los seis archivos |
+
+Los tres enlaces nuevos se crearon el 13/12/2026 en pausa: hay que activarlos en Stripe (Payment Links → Activar) al publicar.
 
 ## Puesta en marcha
 

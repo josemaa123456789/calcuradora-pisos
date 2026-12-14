@@ -60,7 +60,7 @@ h3{font-weight:800;font-size:21px;line-height:1.2;margin:0}
 .card{background:var(--soft);padding:24px;display:flex;flex-direction:column;gap:8px}
 .card .price{font-weight:800;font-size:32px}.card .price small{font-weight:400;font-size:15px;color:var(--mut)}
 .card p{margin:0}
-.soon{font-weight:600;color:var(--mut)}
+.card .btn{align-self:flex-start;margin-top:auto;white-space:normal;text-align:center}.card.pack{margin-top:24px}.card .price s{font-weight:400;font-size:18px;color:var(--mut)}
 details{border-top:1px solid var(--line);padding:12px 0;max-width:760px}summary{font-weight:600;cursor:pointer}details p{margin:8px 0 0}
 footer{border-top:2px solid var(--ink);margin-top:48px;padding-block:24px 40px;font-size:14px;color:var(--mut)}
 footer .w{display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between}footer nav{display:flex;flex-wrap:wrap;gap:4px 16px}
@@ -105,14 +105,19 @@ footer .w{display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between
  </div>
 </section>
 
-<section class="w sec">
- <h2>Próximamente</h2>
+<section class="w sec" id="mas">
+ <h2>Más herramientas</h2>
  <div class="next">
   <article class="card"><h3>Kit del inversor</h3><div class="price">24 € <small>pago único</small></div>
-   <p>Un Excel que compara tres pisos antes de comprar (rentabilidad, cashflow, IRPF y seis escenarios) y una guía para comprar tu primer piso para alquilar.</p><span class="soon">En preparación</span></article>
+   <p>Un Excel que compara tres pisos antes de comprar (rentabilidad, cashflow, IRPF y seis escenarios) y una guía en PDF para comprar tu primer piso para alquilar.</p>
+   <a class="btn" href="https://buy.stripe.com/bJe3cx1oi1pt5Myf8Y5Ne01">Comprar el Kit · 24 €</a></article>
   <article class="card"><h3>Plantillas para caseros</h3><div class="price">9 € <small>pago único</small></div>
-   <p>Contrato de alquiler de vivienda, inventario con checklist de entrada y salida, recibo y control de gastos para la declaración.</p><span class="soon">En preparación</span></article>
+   <p>Contrato de alquiler de vivienda, inventario con checklist de entrada y salida y recibo en Word, y control de ingresos y gastos en Excel.</p>
+   <a class="btn" href="https://buy.stripe.com/bJeeVf8QKecf3Eq8KA5Ne02">Comprar las plantillas · 9 €</a></article>
  </div>
+ <article class="card pack"><h3>Pack completo: Kit + Plantillas</h3><div class="price"><s>33 €</s> 29 € <small>pago único</small></div>
+  <p>Todo lo que necesitas desde que ves el anuncio hasta que haces la renta.</p>
+  <a class="btn" href="https://buy.stripe.com/eVqeVfff82txa2Ogd25Ne03">Comprar el pack · 29 €</a></article>
 </section>
 
 <section class="w sec">
