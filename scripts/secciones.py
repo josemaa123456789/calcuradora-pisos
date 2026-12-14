@@ -32,7 +32,22 @@ PIE = ('<footer class="pie"><span>Herramientas orientativas: no son asesoramient
        '<span><a href="/guia-seguro-impago-alquiler">Guía del seguro de impago</a> · ' + gen.PIE_LEGAL + '</span></footer>')
 
 
+def og(htm):
+    """Etiquetas para redes (Open Graph y X) a partir del título, la descripción y la URL canónica de la página."""
+    t = re.search(r'<title>(.*?)</title>', htm, re.S); d = re.search(r'<meta name="description" content="([^"]*)"', htm)
+    c = re.search(r'<link rel="canonical" href="([^"]+)"', htm)
+    if 'og:title' in htm or not (t and d and c):
+        return ''
+    titulo = re.sub(r' \| [^|]+$', '', t.group(1))
+    return (f'<meta property="og:type" content="website"><meta property="og:url" content="{c.group(1)}"><meta property="og:title" content="{titulo}">'
+            f'<meta property="og:description" content="{d.group(1)}"><meta property="og:image" content="{m.DOMAIN}/img/portada.png">'
+            '<meta name="twitter:card" content="summary_large_image">')
+
+
 def adaptar(htm, slug):
+    # La marca al final del título solo si cabe: Google corta hacia los 60-65 caracteres.
+    htm = re.sub(r'<title>(.*?) \| ' + re.escape(m.SITE) + '</title>',
+                 lambda t: t.group(0) if len(t.group(0)) - 15 <= 65 else f'<title>{t.group(1)}</title>', htm, count=1)
     htm = re.sub(r'<header class="top">.*?</header>', cabecera('/' + slug), htm, count=1, flags=re.S)
     htm = re.sub(r'<footer[^>]*>.*?</footer>', PIE, htm, count=1, flags=re.S)
     for s in SLUGS:
@@ -40,7 +55,7 @@ def adaptar(htm, slug):
     htm = htm.replace('href="style.css"', 'href="/secciones.css?v=3"><link rel="stylesheet" href="/cabecera.css?v=2"').replace('src="calc.js"', 'src="/calc.js"')
     htm = htm.replace('<link rel="stylesheet"', '<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com">'
                       '<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet"', 1)
-    htm = htm.replace('</head>', gen.ADSENSE + '</head>', 1)
+    htm = htm.replace('</head>', og(htm) + gen.ADSENSE + '</head>', 1)
     assert '.html"' not in re.sub(r'href="https?://[^"]+"', '', htm), f'enlace sin adaptar en {slug}'
     return htm
 

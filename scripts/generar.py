@@ -162,6 +162,21 @@ def jsonld(m):
     return json.dumps({"@context": "https://schema.org", "@graph": grafo}, ensure_ascii=False)
 
 
+# Enlace a la web hermana con el precio oficial del alquiler por municipio (SERPAVI), solo donde ayuda al cálculo.
+PRECIO_REAL = "https://preciorealdelalquiler.com/"
+INDEXNOW_KEY = "c81f5e2a9b4d7360e1a8f3c5d9b2e74a"
+CON_PRECIO_REAL = {"", "calculadora-alquiler-por-habitaciones", "calculadora-comprar-o-alquilar", "calculadora-cuanto-alquiler-puedo-pagar",
+                   "calculadora-subida-alquiler", "calculadora-precio-maximo", "calculadora-reforma-alquiler", "calculadora-irpf-alquiler"}
+
+
+def precio_real(slug):
+    if slug not in CON_PRECIO_REAL:
+        return ""
+    return ('<section class="band"><div class="wrap"><h2 class="s">¿Cuánto se paga de alquiler en tu municipio?</h2>'
+            '<p class="lead">Para poner una renta realista, mira el precio de referencia de tu municipio, sacado de las fianzas '
+            f'declaradas (SERPAVI, Ministerio de Vivienda), en <a href="{PRECIO_REAL}">Precio Real del Alquiler</a>.</p></div></section>')
+
+
 def pagina(m, cuerpo, script):
     e = html.escape
     u = url(m["slug"])
@@ -179,6 +194,7 @@ def pagina(m, cuerpo, script):
 <meta property="og:title" content="{e(m['h1'])}">
 <meta property="og:description" content="{e(m['desc'])}">
 <meta property="og:image" content="{DOMINIO}/img/portada.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{ICONO}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
@@ -199,6 +215,7 @@ def pagina(m, cuerpo, script):
 {cuerpo}
 </div></section>
 {m.get('extra', '')}
+{precio_real(m['slug'])}
 {PLANTILLA}
 {faq_html(m['faq']) if m.get('faq') else ''}
 {otras(m['slug'])}
@@ -499,6 +516,8 @@ def main():
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"  <url><loc>{u}</loc><lastmod>{FECHA}</lastmod></url>\n" for u in urls)
         + "</urlset>\n", encoding="utf-8")
+    # IndexNow (Bing, Yandex…): fichero de clave público; scripts/indexnow.py avisa de las páginas nuevas.
+    (PUB / f"{INDEXNOW_KEY}.txt").write_text(INDEXNOW_KEY, encoding="utf-8")
 
 
 if __name__ == "__main__":
