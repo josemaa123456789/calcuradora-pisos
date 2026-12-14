@@ -29,6 +29,7 @@ CALCULADORAS = [
     ("gastos-compra-vivienda", "Gastos de compra", "Impuestos por comunidad, notaría, registro y gestoría."),
     ("calculadora-itp", "ITP", "Impuesto de Transmisiones Patrimoniales por comunidad."),
     ("calculadora-plusvalia-municipal", "Plusvalía municipal", "Lo que cobra el ayuntamiento al vender."),
+    ("calculadora-cuanto-alquiler-puedo-pagar", "Cuánto alquiler puedo pagar", "Renta máxima según tu sueldo y dinero para entrar a vivir."),
     ("calculadora-subida-alquiler", "Subida del alquiler", "Nueva renta tras la actualización anual del contrato."),
     ("calculadora-irpf-alquiler", "IRPF del alquiler", "Lo que pagarás a Hacienda por la renta de tu piso."),
     ("calculadora-venta-piso-hacienda", "Vender un piso: Hacienda", "Ganancia patrimonial e IRPF al vender una vivienda."),

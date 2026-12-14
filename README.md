@@ -6,7 +6,7 @@ Proyecto en producción: calculadoras gratuitas para propietarios de pisos de al
 
 | Carpeta | Qué es |
 |---|---|
-| `src/` | Calculadoras propias (rentabilidad, hipoteca, cuánto me presta el banco, amortización anticipada, comprar o alquilar, precio máximo, subida del alquiler). `src/guias/`: guías. `src/legal/`: páginas legales. |
+| `src/` | Calculadoras propias (rentabilidad, hipoteca, cuánto me presta el banco, amortización anticipada, comprar o alquilar, precio máximo, cuánto alquiler puedo pagar, subida del alquiler). `src/guias/`: guías. `src/legal/`: páginas legales. |
 | `scripts/secciones.py` | Genera ITP, gastos de compra, plusvalía y la guía a partir de `base-calculadoras/` (ejecutar primero). |
 | `scripts/generar.py` | Genera las páginas de `src/` y el sitemap completo (ejecutar después). Define el menú, la lista de calculadoras (`CALCULADORAS`), los índices `/calculadoras` y `/guias`, AdSense y los datos del titular. |
 | `public/` | La web generada. `estilo.css` y `comun.js` son de las páginas de `src/`; `secciones.css` y `calc.js` de las de `secciones.py`; `cabecera.css` es común a todas. `tienda.html` se edita a mano. |
