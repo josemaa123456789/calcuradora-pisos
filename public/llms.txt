@@ -5,6 +5,7 @@
 ## Calculadoras
 
 - [Rentabilidad de un alquiler](https://calculadorapisos.com/): Bruta, neta, cashflow y retorno sobre tu dinero.
+- [Comprar un piso, paso a paso](https://calculadorapisos.com/comprar-piso-paso-a-paso): Precio máximo, gastos e ITP, hipoteca y rentabilidad, encadenados.
 - [Hipoteca](https://calculadorapisos.com/calculadora-hipoteca): Cuota mensual, intereses totales y cuadro de amortización.
 - [Cuánto me presta el banco](https://calculadorapisos.com/calculadora-cuanto-me-presta-el-banco): Precio máximo de vivienda según tus ingresos y ahorros.
 - [Euríbor e hipoteca variable](https://calculadorapisos.com/calculadora-euribor-hipoteca): Cuánto sube o baja tu cuota en la próxima revisión.
