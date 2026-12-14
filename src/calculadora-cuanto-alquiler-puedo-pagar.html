@@ -38,6 +38,7 @@
 <div class="k">Alquiler máximo que te puedes permitir</div>
 <div class="big" id="max">–</div>
 <p class="sub" id="sub"></p>
+<p class="sub" id="ver" style="margin-top:8px"></p>
 <div class="kpis">
 <div>Ese piso se lleva de tus ingresos<strong id="pp">–</strong></div>
 <div>Con ese piso te queda para vivir<strong id="queda">–</strong></div>
@@ -69,15 +70,27 @@ const P = [
 {ing:3200,deu:250,sum:150,pmax:33,ren:850,fz:1,ga:1,adel:1,otr:1200},
 {ing:3600,deu:300,sum:200,pmax:30,ren:1100,fz:1,ga:2,adel:1,otr:1500}];
 function calc(){
-  const v = leer(ids, 'err', v => !(v.ing > 0) ? 'Pon los ingresos netos del hogar.' : !(v.pmax > 0 && v.pmax <= 100) ? 'El máximo para vivienda debe estar entre 1 y 100 %.' : !(v.ren > 0) ? 'Pon el alquiler que piden por el piso.' : '');
+  const v = leer(ids, 'err', v => !(v.ing > 0) ? 'Pon los ingresos netos del hogar.' : !(v.pmax >= 1 && v.pmax <= 100) ? 'El máximo para vivienda debe estar entre 1 y 100 %.' : !(v.ren > 0) ? 'Pon el alquiler que piden por el piso.' : '');
   if (!v) return;
-  const max = v.ing * v.pmax / 100 - v.sum;
+  // Tope: el % elegido menos suministros, y nunca más de lo que queda tras deudas y suministros.
+  const libre = Math.max(v.ing - v.sum - v.deu, 0);
+  const tope = x => Math.min(Math.max(v.ing * x / 100 - v.sum, 0), libre);
+  const max = tope(v.pmax), porDeudas = max < v.ing * v.pmax / 100 - v.sum;
   const quedaCon = r => v.ing - r - v.sum - v.deu;
+  const p = x => pct(x, Number.isInteger(x) ? 0 : 1);
   $('max').textContent = max > 0 ? eur(max) + '/mes' : '0 €';
   $('sub').textContent = max > 0
-    ? `Es el ${pct(v.pmax, 0)} de tus ingresos menos ${eur(v.sum)} de suministros. Con esa renta te quedarían ${eur(quedaCon(max))} al mes para todo lo demás.`
-    : 'Con este porcentaje, los suministros ya se comen todo el presupuesto de vivienda: sube el porcentaje o revisa los gastos.';
-  $('pp').textContent = pct(v.ren / v.ing * 100) + (v.ren > max ? ' · por encima' : ' · encaja');
+    ? (porDeudas
+      ? `Tu ${p(v.pmax)} daría para más, pero después de deudas y suministros no te queda más que eso: con esa renta no te sobraría nada para lo demás.`
+      : `Es el ${p(v.pmax)} de tus ingresos menos ${eur(v.sum)} de suministros. Con esa renta te quedarían ${eur(quedaCon(max))} al mes para todo lo demás.`)
+    : (libre > 0
+      ? 'Con este porcentaje, los suministros ya se comen todo el presupuesto de vivienda: sube el porcentaje o revisa los gastos.'
+      : 'Tus deudas y suministros ya se llevan todos tus ingresos: no queda margen para el alquiler.');
+  const conSum = p(Math.round((v.ren + v.sum) / v.ing * 1000) / 10);
+  $('ver').innerHTML = v.ren > max
+    ? `Con suministros, ese piso se lleva el ${conSum} de tus ingresos: queda <b class="neg">${eur(v.ren - max)} por encima</b> de tu máximo.`
+    : `Con suministros, ese piso se lleva el ${conSum} de tus ingresos: <b class="pos">encaja</b> en tu máximo.`;
+  $('pp').textContent = pct(v.ren / v.ing * 100);
   $('queda').textContent = eur(quedaCon(v.ren));
   $('ano').textContent = eur((v.ren + v.sum) * 12);
   const segs = [['Fianza', v.ren * v.fz, 'var(--ac)'], ['Garantía adicional', v.ren * v.ga, 'var(--g2)'], ['Alquiler al firmar', v.ren * v.adel, 'var(--ocre)'], ['Mudanza y otros', v.otr, 'var(--g3)']];
@@ -85,11 +98,11 @@ function calc(){
   $('ent').textContent = eur(tot);
   barra('bar', 'leg', segs, tot, 'Total al firmar');
   $('mini').innerHTML = `<span>Máximo ${eur(Math.max(max, 0))}/mes</span><span>Entrar: ${eur(tot)}</span>`;
-  const filas = [...new Set([20, 25, 30, 35, 40, Math.round(v.pmax)])].sort((a, b) => a - b);
-  $('tab').innerHTML = `<tr><th>Para vivienda</th><th class="n">Alquiler máximo</th><th class="n">Te queda al mes</th></tr>` + filas.map(x => {
-    const r = Math.max(v.ing * x / 100 - v.sum, 0), q = quedaCon(r);
-    const tu = x === Math.round(v.pmax) ? ' <b>(el tuyo)</b>' : '';
-    return `<tr><td>${x} % de tus ingresos${tu}</td><td class="n">${eur(r)}</td><td class="n ${q >= 0 ? 'pos' : 'neg'}">${eur(q)}</td></tr>`;
+  const filas = [...new Set([20, 25, 30, 35, 40, v.pmax])].sort((a, b) => a - b);
+  $('tab').innerHTML = `<tr><th>Para vivienda</th><th class="n">Alquiler máximo</th><th class="n">Te queda</th></tr>` + filas.map(x => {
+    const r = tope(x), q = quedaCon(r);
+    const tu = x === v.pmax ? ' <b>(el tuyo)</b>' : '';
+    return `<tr><td>${p(x)} de tus ingresos${tu}</td><td class="n">${eur(r)}</td><td class="n ${q >= 0 ? 'pos' : 'neg'}">${eur(q)}</td></tr>`;
   }).join('');
 }
 iniciar(ids, calc, P);
