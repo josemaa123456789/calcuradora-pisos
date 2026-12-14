@@ -1,0 +1,392 @@
+<!--meta {
+"slug": "comprar-piso-paso-a-paso",
+"title": "Comprar un piso paso a paso: precio máximo, gastos, hipoteca y rentabilidad",
+"h1": "Comprar un piso, de principio a fin",
+"desc": "Asistente gratuito para comprar un piso: cuánto puedes pagar, los gastos e impuestos de tu comunidad, la hipoteca que necesitas y lo que te cuesta vivir en él o lo que rinde si lo alquilas.",
+"lead": "Cuatro pasos encadenados: lo que puedes pagar, lo que cuesta el piso con sus impuestos, la hipoteca que necesitas y lo que te supone vivir en él o alquilarlo. Al final tienes un resumen para guardar, imprimir o compartir.",
+"faq": [
+["¿Cómo se calcula el precio máximo?", "Buscamos el precio más alto que cumple dos condiciones a la vez: que tus ahorros cubran la parte que no financia el banco más todos los gastos (impuestos, notaría, registro, tasación, gestoría y reforma), y que la cuota de la hipoteca, sumada a tus otras cuotas, no pase del porcentaje de tus ingresos que hayas puesto. Los gastos se calculan con el impuesto de tu comunidad, así que el precio máximo cambia si cambias de comunidad o pasas de vivienda usada a obra nueva."],
+["¿Qué impuestos se pagan al comprar un piso?", "En vivienda de segunda mano, el Impuesto de Transmisiones Patrimoniales (ITP) de tu comunidad. En obra nueva, IVA (en general, el 10 % en vivienda) y Actos Jurídicos Documentados (AJD), que también fija cada comunidad. En Canarias la obra nueva paga IGIC en lugar de IVA, y en Ceuta y Melilla, IPSI. El impuesto se paga sobre el mayor entre el precio de la escritura y el valor de referencia del Catastro."],
+["¿Cuánto financia el banco?", "Para vivienda habitual suele financiar hasta el 80 % del precio o de la tasación (el menor de los dos). Para una segunda vivienda o un piso para alquilar suele ser menos, en torno al 60–70 %. Ajusta la financiación en el primer paso."],
+["¿Por qué la rentabilidad no resta la hipoteca?", "La rentabilidad bruta y la neta miden el piso, se compre como se compre. La hipoteca aparece en el cashflow (lo que te queda cada mes después de pagar la cuota) y en la rentabilidad sobre tu dinero, que divide ese cashflow entre lo que pones de tu bolsillo. No incluye el IRPF del alquiler: calcúlalo en la calculadora de IRPF del alquiler."],
+["¿Qué lleva el enlace para compartir?", "Solo las cifras que has puesto en el asistente, dentro de la propia dirección de la página. No se guarda nada en ningún servidor: quien abra el enlace verá esas cifras y su navegador hará los cálculos de nuevo. Si no quieres que alguien vea tus ingresos o tus ahorros, no le pases el enlace."]
+]
+} -->
+<style>
+.pasos{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0 0 16px;padding:0}
+.pasos button{font:600 14px var(--body);border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:42px;cursor:pointer}
+.pasos button b{font-family:var(--head);margin-right:4px}
+.pasos button:hover{border-color:var(--ac);color:var(--ac)}
+.pasos button[aria-current=step]{background:var(--ac);border-color:var(--ac);color:#fff}
+.paso>h2{font:700 22px/1.2 var(--head);margin:0 0 12px}
+.mover{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:20px}
+.mover button,.acciones button{font:700 15px var(--body);border:1px solid var(--ac);background:var(--paper);color:var(--ac);border-radius:999px;padding:11px 20px;min-height:46px;cursor:pointer}
+.mover .sig,.acciones .pri{background:var(--ac);color:#fff}
+.mover button:hover,.acciones button:hover{border-color:var(--ocre)}
+.acciones{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
+.acciones [role=status]{font-size:14px;color:var(--pos);font-weight:600}
+.informe{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.informe .card h3{margin-bottom:8px}
+.informe table.t td.n{font-weight:600}
+.solo-imp{display:none}
+.ok{color:var(--pos);font-weight:600}
+@media(max-width:860px){.pasos{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.pasos li{flex:0 0 auto}.pasos button{white-space:nowrap}#p4 .side{order:0}.informe{grid-template-columns:minmax(0,1fr)}}
+@media print{
+body{background:#fff}
+body>*:not(.calc){display:none!important}
+.calc{padding:0!important}
+.pasos,.presets,.mover,.acciones,#err,.paso:not(#p5),ins,iframe,.adsbygoogle{display:none!important}
+#p5{display:block!important}
+.solo-imp{display:block}
+.card{break-inside:avoid;border-color:#bbb}
+.informe{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+<div class="presets" aria-label="Ejemplos">
+<button type="button" data-p="0">Primera vivienda en Madrid</button>
+<button type="button" data-p="1">Piso para alquilar en Valencia</button>
+<button type="button" data-p="2">Obra nueva en Andalucía</button>
+</div>
+<ol class="pasos" aria-label="Pasos" style="margin-top:14px">
+<li><button type="button" data-ir="1"><b>1</b> Lo que puedes pagar</button></li>
+<li><button type="button" data-ir="2"><b>2</b> El piso y sus gastos</button></li>
+<li><button type="button" data-ir="3"><b>3</b> La hipoteca</button></li>
+<li><button type="button" data-ir="4"><b>4</b> Vivir o alquilar</button></li>
+<li><button type="button" data-ir="5"><b>5</b> Resumen</button></li>
+</ol>
+<p class="err" id="err" role="alert"></p>
+<form id="f" autocomplete="off">
+
+<section class="paso" id="p1" aria-labelledby="t1">
+<h2 id="t1">1. Lo que puedes pagar</h2>
+<div class="top">
+<div style="display:grid;gap:16px">
+<fieldset><legend>Tu dinero</legend>
+<label>Ingresos netos del hogar<div class="in"><input id="ing" inputmode="decimal"><span>€/mes</span></div></label>
+<label>Otras cuotas que pagas<div class="in"><input id="deu" inputmode="decimal"><span>€/mes</span></div></label>
+<label>Ahorros para la compra<div class="in"><input id="aho" inputmode="decimal"><span>€</span></div></label>
+<label>Máximo de ingresos para cuotas<div class="in"><input id="esf" inputmode="decimal"><span>%</span></div></label>
+</fieldset>
+<fieldset><legend>La hipoteca que esperas</legend>
+<label>Tipo de interés (TIN)<div class="in"><input id="tin" inputmode="decimal"><span>%</span></div></label>
+<label>Plazo<div class="in"><input id="anos" inputmode="numeric"><span>años</span></div></label>
+<label>Financiación máxima<div class="in"><input id="fin" inputmode="decimal"><span>% del precio</span></div></label>
+</fieldset>
+<p class="note">En «ahorros» pon solo lo que destinarías a la compra, sin tu colchón para imprevistos. Muchos bancos piden que las cuotas no pasen del 30–35 % de los ingresos netos y financian hasta el 80 % en vivienda habitual (menos si es para alquilar). Los gastos se calculan con la comunidad y el tipo de vivienda del paso 2.</p>
+</div>
+<div class="side" aria-live="polite">
+<div class="res">
+<div class="k">Precio máximo que puedes pagar</div>
+<div class="big" id="pmax">–</div>
+<p class="sub" id="pmaxSub"></p>
+<div class="kpis">
+<div>Cuota máxima<strong id="cmax">–</strong></div>
+<div>Préstamo a ese precio<strong id="lmax">–</strong></div>
+<div>Gastos a ese precio<strong id="gmax">–</strong></div>
+<div>El piso del paso 2<strong id="cmp">–</strong></div>
+</div>
+</div>
+</div>
+</div>
+<div class="mover"><span></span><button type="button" class="sig" data-ir="2">Siguiente: el piso →</button></div>
+</section>
+
+<section class="paso" id="p2" aria-labelledby="t2" hidden>
+<h2 id="t2">2. El piso y sus gastos</h2>
+<div class="top">
+<div style="display:grid;gap:16px">
+<fieldset><legend>El piso</legend>
+<label>Precio del piso<div class="in"><input id="precio" inputmode="decimal"><span>€</span></div></label>
+<label>Comunidad autónoma<div class="in"><select id="cc"></select></div></label>
+<label>Tipo de vivienda<div class="in"><select id="tipo"><option value="usada">Segunda mano</option><option value="nueva">Obra nueva</option></select></div></label>
+<label id="lIva"><span id="lIvaT">IVA de la vivienda nueva</span><div class="in"><input id="iva" inputmode="decimal"><span>%</span></div></label>
+</fieldset>
+<fieldset><legend>Otros gastos</legend>
+<label>Tasación (si hay hipoteca)<div class="in"><input id="tas" inputmode="decimal"><span>€</span></div></label>
+<label>Gestoría<div class="in"><input id="ges" inputmode="decimal"><span>€</span></div></label>
+<label>Reforma y muebles<div class="in"><input id="ref" inputmode="decimal"><span>€</span></div></label>
+</fieldset>
+<p class="note">Impuesto con el tipo general de cada comunidad para personas físicas; puede haber tipos reducidos (jóvenes, familias numerosas, discapacidad…). Notaría y registro, estimados según el precio. <span id="ccLink"></span></p>
+<p class="warn" id="ccAviso" hidden></p>
+</div>
+<div class="side" aria-live="polite">
+<div class="res">
+<div class="k">Gastos de compra</div>
+<div class="big" id="gtot">–</div>
+<p class="sub" id="gSub"></p>
+<div class="kpis">
+<div id="kImp">Impuestos<strong id="gimp">–</strong></div>
+<div>Sobre el precio<strong id="gpct">–</strong></div>
+<div>Ahorro necesario<strong id="nec">–</strong></div>
+<div id="kFalta">Te sobra<strong id="falta">–</strong></div>
+</div>
+</div>
+<div class="card"><h3>En qué se va el dinero</h3><div class="bar" id="bar"></div><div class="leg" id="leg"></div></div>
+</div>
+</div>
+<div class="mover"><button type="button" data-ir="1">← Anterior</button><button type="button" class="sig" data-ir="3">Siguiente: la hipoteca →</button></div>
+</section>
+
+<section class="paso" id="p3" aria-labelledby="t3" hidden>
+<h2 id="t3">3. La hipoteca</h2>
+<div class="top">
+<div class="side" aria-live="polite" style="position:static">
+<div class="res">
+<div class="k">Cuota mensual</div>
+<div class="big" id="cuota">–</div>
+<p class="sub" id="hSub"></p>
+<div class="kpis">
+<div>Préstamo<strong id="prest">–</strong></div>
+<div>Financiación<strong id="ltv">–</strong></div>
+<div>Intereses totales<strong id="int">–</strong></div>
+<div>Cuotas sobre ingresos<strong id="esfR">–</strong></div>
+</div>
+</div>
+<p class="warn" id="hAviso" hidden></p>
+</div>
+<div class="card">
+<h3>Cómo baja la deuda</h3>
+<p id="hTp"></p>
+<div class="bar" id="bar2"></div><div class="leg" id="leg2"></div>
+<div class="scroll"><table class="t" id="tabH"></table></div>
+<p class="note" style="margin-top:12px">Cuota con el tipo del paso 1 durante todo el plazo. Si la hipoteca es variable o mixta, mira cuánto cambiaría en la <a href="/calculadora-euribor-hipoteca">calculadora del euríbor</a>. El préstamo es lo que falta después de usar tus ahorros.</p>
+</div>
+</div>
+<div class="mover"><button type="button" data-ir="2">← Anterior</button><button type="button" class="sig" data-ir="4">Siguiente: vivir o alquilar →</button></div>
+</section>
+
+<section class="paso" id="p4" aria-labelledby="t4" hidden>
+<h2 id="t4">4. Vivir o alquilar</h2>
+<div class="top">
+<div style="display:grid;gap:16px">
+<fieldset><legend>Qué harás con el piso</legend>
+<label>Uso<div class="in"><select id="uso"><option value="vivir">Vivir en él</option><option value="alquilar">Alquilarlo</option></select></div></label>
+<label>Comunidad de vecinos<div class="in"><input id="com" inputmode="decimal"><span>€/mes</span></div></label>
+<label>IBI<div class="in"><input id="ibi" inputmode="decimal"><span>€/año</span></div></label>
+<label>Seguros<div class="in"><input id="seg" inputmode="decimal"><span>€/año</span></div></label>
+</fieldset>
+<fieldset id="fsViv"><legend>Si vives en él</legend>
+<label>Alquiler que pagas ahora<div class="in"><input id="alq" inputmode="decimal"><span>€/mes</span></div></label>
+</fieldset>
+<fieldset id="fsAlq"><legend>Si lo alquilas</legend>
+<label>Renta mensual<div class="in"><input id="renta" inputmode="decimal"><span>€/mes</span></div></label>
+<label>Meses vacío al año<div class="in"><input id="vac" inputmode="decimal"><span>meses</span></div></label>
+<label>Mantenimiento e impago<div class="in"><input id="man" inputmode="decimal"><span>% renta</span></div></label>
+</fieldset>
+<p class="note" id="usoNota"></p>
+</div>
+<div class="side" aria-live="polite">
+<div class="res" id="rViv">
+<div class="k">Lo que te cuesta vivir en él</div>
+<div class="big" id="vCoste">–</div>
+<p class="sub" id="vSub"></p>
+<div class="kpis">
+<div>Cuota<strong id="vCuota">–</strong></div>
+<div>Gastos del piso<strong id="vGas">–</strong></div>
+<div>Capital que amortizas (año 1)<strong id="vCap">–</strong></div>
+<div>Frente a tu alquiler<strong id="vDif">–</strong></div>
+</div>
+</div>
+<div class="res" id="rAlq">
+<div class="k">Rentabilidad neta</div>
+<div class="big" id="aNeta">–</div>
+<p class="sub" id="aSub"></p>
+<div class="kpis">
+<div>Rentabilidad bruta<strong id="aBruta">–</strong></div>
+<div>Cashflow con hipoteca<strong id="aCf">–</strong></div>
+<div>Sobre tu dinero<strong id="aRoe">–</strong></div>
+<div>Beneficio antes de hipoteca<strong id="aNoi">–</strong></div>
+</div>
+</div>
+</div>
+</div>
+<div class="mover"><button type="button" data-ir="3">← Anterior</button><button type="button" class="sig" data-ir="5">Ver el resumen →</button></div>
+</section>
+
+<section class="paso" id="p5" aria-labelledby="t5" hidden>
+<h2 id="t5">Resumen de tu compra</h2>
+<p class="solo-imp note">calculadorapisos.com/comprar-piso-paso-a-paso · <span id="fecha"></span> · Cálculo orientativo: no es asesoramiento financiero ni fiscal.</p>
+<div class="acciones">
+<button type="button" class="pri" id="compartir">Copiar enlace con mis cifras</button>
+<button type="button" id="imprimir">Imprimir o guardar en PDF</button>
+<span role="status" id="estado"></span>
+</div>
+<div class="informe" id="informe"></div>
+<p class="note" style="margin-top:14px">El enlace lleva dentro las cifras que has puesto (también ingresos y ahorros); no se guardan en ningún servidor. Comprueba el impuesto vigente en la agencia tributaria de tu comunidad antes de firmar.</p>
+<div class="mover"><button type="button" data-ir="4">← Anterior</button><button type="button" data-ir="1">Volver al principio</button></div>
+</section>
+</form>
+<!--script-->
+const {$, eur, pct, cuota: cuotaF, leer} = CP;
+const F = __FISCAL__;
+const TR = {};
+for (const [ca, d] of Object.entries(F.itp)) TR[ca] = {t: d.t.map(x => [x[0] === null ? Infinity : x[0], x[1]]), nota: d.nota, dudoso: d.dudoso, slug: d.slug};
+const esc = (v, t) => { let c = 0, prev = 0; for (const [h, r] of t) { if (v > prev) c += (Math.min(v, h) - prev) * r / 100; prev = h; } return c; };
+const NUM = ['ing','deu','aho','esf','tin','anos','fin','precio','iva','tas','ges','ref','com','ibi','seg','alq','renta','vac','man'];
+const SEL = ['cc','tipo','uso'];
+const P = [
+{ing:3200,deu:0,aho:60000,esf:35,tin:2.8,anos:30,fin:80,precio:195000,cc:'Madrid',tipo:'usada',iva:10,tas:350,ges:350,ref:5000,uso:'vivir',com:70,ibi:450,seg:300,alq:1100,renta:1100,vac:0.5,man:8},
+{ing:3800,deu:200,aho:60000,esf:35,tin:3.1,anos:25,fin:70,precio:130000,cc:'Comunidad Valenciana',tipo:'usada',iva:10,tas:350,ges:350,ref:6000,uso:'alquilar',com:55,ibi:350,seg:250,alq:0,renta:850,vac:0.5,man:8},
+{ing:3500,deu:0,aho:65000,esf:33,tin:2.9,anos:30,fin:80,precio:185000,cc:'Andalucía',tipo:'nueva',iva:10,tas:400,ges:400,ref:3000,uso:'vivir',com:80,ibi:500,seg:300,alq:950,renta:1200,vac:0.5,man:8}];
+$('cc').innerHTML = Object.keys(TR).map(k => `<option>${k}</option>`).join('');
+const show = v => String(v).replace('.', ',');
+
+function gastos(p, v, s) {
+  const nueva = s.tipo === 'nueva';
+  const iva = nueva ? p * v.iva / 100 : 0, ajd = nueva ? p * F.ajd[s.cc] / 100 : 0, itp = nueva ? 0 : esc(p, TR[s.cc].t);
+  const not = Math.min(Math.max(p * 0.003, 600), 1500), reg = Math.min(Math.max(p * 0.0015, 400), 900), tas = v.fin > 0 ? v.tas : 0;
+  return {iva, ajd, itp, imp: iva + ajd + itp, not, reg, tas, ges: v.ges, tot: iva + ajd + itp + not + reg + tas + v.ges};
+}
+const pendiente = (L, tin, n, k) => { const r = tin / 1200, c = cuotaF(L, tin, n); return r > 0 ? L * Math.pow(1 + r, k) - c * (Math.pow(1 + r, k) - 1) / r : L - c * k; };
+
+let paso = 1;
+function ir(n, mover) {
+  paso = n;
+  document.querySelectorAll('.paso').forEach(s => { s.hidden = s.id !== 'p' + n; });
+  document.querySelectorAll('.pasos button').forEach(b => { if (+b.dataset.ir === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+  if (mover) { const t = document.querySelector('.pasos'); window.scrollTo({top: t.getBoundingClientRect().top + window.scrollY - 70, behavior: 'smooth'}); }
+  calc();
+}
+
+let R = null;
+function calc() {
+  const s = {cc: $('cc').value, tipo: $('tipo').value, uso: $('uso').value};
+  $('lIva').hidden = s.tipo !== 'nueva';
+  const IVA = {Canarias: 'IGIC', Ceuta: 'IPSI', Melilla: 'IPSI'}[s.cc] || 'IVA';
+  $('lIvaT').textContent = IVA + ' de la vivienda nueva';
+  $('fsViv').hidden = s.uso !== 'vivir'; $('fsAlq').hidden = s.uso !== 'alquilar';
+  $('rViv').hidden = s.uso !== 'vivir'; $('rAlq').hidden = s.uso !== 'alquilar';
+  const v = leer(NUM, 'err', v => !(v.ing > 0) ? 'Paso 1: pon los ingresos netos del hogar.' : !(v.anos >= 1 && v.anos <= 40) ? 'Paso 1: el plazo debe estar entre 1 y 40 años.' : v.fin >= 100 ? 'Paso 1: la financiación debe ser menor del 100 %.' : !(v.precio > 0) ? 'Paso 2: pon el precio del piso.' : v.vac > 12 ? 'Paso 4: los meses vacío no pueden pasar de 12.' : '');
+  if (!v) { R = null; return; }
+  const n = Math.round(v.anos * 12), f = v.fin / 100;
+
+  // 1. Precio máximo: el más alto que cubren a la vez los ahorros (entrada + gastos) y la cuota máxima.
+  const cMax = Math.max(0, v.ing * v.esf / 100 - v.deu);
+  const prestamoPara = p => Math.max(0, p + gastos(p, v, s).tot + v.ref - v.aho);
+  const cabeAho = p => prestamoPara(p) <= f * p + 0.5;
+  const cabeIng = p => cuotaF(prestamoPara(p), v.tin, n) <= cMax + 0.005;
+  let lo = 0, hi = 2e7;
+  if (!(cabeAho(1) && cabeIng(1))) hi = 0;
+  for (let i = 0; i < 80 && hi - lo > 1; i++) { const m = (lo + hi) / 2; if (cabeAho(m) && cabeIng(m)) lo = m; else hi = m; }
+  const pmax = hi === 0 ? 0 : Math.floor(lo / 100) * 100;
+  $('pmax').textContent = eur(pmax);
+  $('pmaxSub').textContent = pmax <= 0 ? 'Con estos datos no te llega: revisa ahorros, ingresos o la financiación.'
+    : !cabeAho(lo + 2000) ? 'Te limitan los ahorros: no cubrirían la entrada y los gastos de un piso más caro.'
+    : 'Te limitan los ingresos: la cuota llega al máximo que has puesto.';
+  $('cmax').textContent = eur(cMax) + '/mes';
+  $('lmax').textContent = eur(prestamoPara(pmax));
+  $('gmax').textContent = eur(gastos(pmax, v, s).tot);
+  const dentro = v.precio <= pmax;
+  $('cmp').innerHTML = `<span class="${dentro ? 'pos' : 'neg'}" style="color:${dentro ? '#9FE3BE' : '#FFC0B2'}">${dentro ? 'Dentro' : 'Por encima'}</span>`;
+
+  // 2. Gastos del piso elegido.
+  const g = gastos(v.precio, v, s), need = v.precio + g.tot + v.ref;
+  const nec = v.precio * (1 - f) + g.tot + v.ref, sobra = v.aho - nec;
+  $('gtot').textContent = eur(g.tot);
+  $('gSub').textContent = `Además de los ${eur(v.precio)} del precio${v.ref > 0 ? ` y los ${eur(v.ref)} de reforma` : ''}.`;
+  $('kImp').firstChild.textContent = s.tipo === 'nueva' ? IVA + ' y AJD' : 'ITP';
+  $('gimp').textContent = eur(g.imp);
+  $('gpct').textContent = pct(g.tot / v.precio * 100);
+  $('nec').textContent = eur(nec);
+  $('kFalta').firstChild.textContent = sobra >= 0 ? 'Te sobra' : 'Te falta';
+  $('falta').textContent = eur(Math.abs(sobra));
+  const cc = TR[s.cc];
+  $('ccLink').innerHTML = `Más detalle en <a href="/${cc.slug}">gastos de compra en ${s.cc}</a>.`;
+  const avisos = [];
+  if (s.tipo === 'usada' && cc.dudoso) avisos.push(`Las fuentes que hemos consultado no coinciden del todo sobre el ITP de ${s.cc}. Compruébalo en su agencia tributaria antes de firmar.`);
+  if (s.tipo === 'nueva' && ['Canarias', 'Ceuta', 'Melilla'].includes(s.cc)) avisos.push(`En ${s.cc} la obra nueva no paga IVA sino ${s.cc === 'Canarias' ? 'IGIC' : 'IPSI'}, con sus propios tipos: pon en el campo de arriba el tipo que te aplique.`);
+  $('ccAviso').hidden = !avisos.length; $('ccAviso').textContent = avisos.join(' ');
+  const segs = s.tipo === 'nueva' ? [[IVA, g.iva, 'var(--ac)'], ['AJD', g.ajd, 'var(--ocre)']] : [['ITP', g.itp, 'var(--ac)']];
+  CP.barra('bar', 'leg', [...segs, ['Notaría (estimado)', g.not, 'var(--g3)'], ['Registro (estimado)', g.reg, 'var(--g2)'], ['Tasación', g.tas, '#c9b8ae'], ['Gestoría', g.ges, 'var(--g1)']], g.tot, 'Total gastos');
+
+  // 3. Hipoteca: lo que falta tras usar los ahorros.
+  const L = Math.max(0, need - v.aho), c = cuotaF(L, v.tin, n), tot = c * n, intereses = tot - L;
+  const esf = (c + v.deu) / v.ing * 100, ltv = L / v.precio * 100;
+  $('cuota').textContent = L > 0 ? eur(c) : eur(0);
+  $('hSub').textContent = L > 0 ? `${v.anos} años al ${pct(v.tin, 2)} para un piso de ${eur(v.precio)}.` : 'Tus ahorros cubren el precio y los gastos: no necesitas hipoteca.';
+  $('prest').textContent = eur(L); $('ltv').textContent = pct(ltv, 0); $('int').textContent = eur(intereses); $('esfR').textContent = pct(esf, 0);
+  const hav = [];
+  if (L > f * v.precio + 0.5) hav.push(`Necesitas que te financien el ${pct(ltv, 0)} del precio y has puesto que el banco da como máximo el ${pct(v.fin, 0)}: te faltarían ${eur(L - f * v.precio)} de ahorro.`);
+  if (esf > v.esf + 0.05) hav.push(`Tus cuotas serían el ${pct(esf, 0)} de tus ingresos, por encima del ${pct(v.esf, 0)} que has puesto como máximo.`);
+  $('hAviso').hidden = !hav.length; $('hAviso').textContent = hav.join(' ');
+  $('hTp').textContent = L > 0 ? `Por un préstamo de ${eur(L)} devuelves ${eur(tot)}.` : 'Sin hipoteca no hay intereses.';
+  CP.barra('bar2', 'leg2', [['Capital prestado', L, 'var(--g3)'], ['Intereses', intereses, 'var(--ac)']], tot, 'Total devuelto');
+  const hitos = [1, 5, 10, 15, 20, 25, 30, 35, 40].filter(a => a < v.anos);
+  $('tabH').innerHTML = L > 0 ? '<tr><th>Al final del año</th><th class="n">Deuda pendiente</th></tr>' + hitos.map(a => `<tr><td>${a}</td><td class="n">${eur(Math.max(0, pendiente(L, v.tin, n, a * 12)))}</td></tr>`).join('') : '';
+
+  // 4. Vivir o alquilar.
+  const gf = v.com * 12 + v.ibi + v.seg, cap1 = L > 0 ? L - pendiente(L, v.tin, n, Math.min(12, n)) : 0;
+  const coste = c + gf / 12;
+  $('vCoste').textContent = eur(coste) + '/mes';
+  $('vSub').textContent = 'Cuota de la hipoteca más comunidad, IBI y seguros.';
+  $('vCuota').textContent = eur(c); $('vGas').textContent = eur(gf / 12) + '/mes'; $('vCap').textContent = eur(cap1 / 12) + '/mes';
+  $('vDif').textContent = v.alq > 0 ? (coste <= v.alq ? eur(v.alq - coste) + ' menos' : eur(coste - v.alq) + ' más') : '–';
+  const cobr = v.renta * (12 - v.vac), noi = cobr - gf - cobr * v.man / 100, propio = need - L, cfA = noi - c * 12;
+  const neta = noi / need * 100, bruta = v.renta * 12 / v.precio * 100, roe = propio > 0 ? cfA / propio * 100 : NaN;
+  $('aNeta').textContent = pct(neta); $('aBruta').textContent = pct(bruta);
+  $('aSub').textContent = `Sobre ${eur(need)} de inversión total (precio, gastos y reforma), sin IRPF.`;
+  $('aCf').innerHTML = `<span style="color:${cfA >= 0 ? '#9FE3BE' : '#FFC0B2'}">${eur(cfA / 12)}/mes</span>`;
+  $('aRoe').textContent = pct(roe); $('aNoi').textContent = eur(noi) + '/año';
+  $('usoNota').innerHTML = s.uso === 'vivir' ? 'De la cuota, la parte de capital no es un gasto: es deuda que dejas de deber. Para comparar con calma usa <a href="/calculadora-comprar-o-alquilar">¿comprar o alquilar?</a>.'
+    : 'En «mantenimiento e impago» suma una reserva para reparaciones y, si lo tienes, el seguro de impago. Para afinar (agencia, IRPF) usa la <a href="/">calculadora de rentabilidad</a> y la de <a href="/calculadora-irpf-alquiler">IRPF del alquiler</a>.';
+
+  const mini = {1: ['Máximo ' + eur(pmax), 'Cuota máx. ' + eur(cMax)], 2: ['Gastos ' + eur(g.tot), 'Ahorro ' + eur(nec)], 3: ['Cuota ' + eur(c) + '/mes', 'Préstamo ' + eur(L)],
+    4: s.uso === 'vivir' ? ['Coste ' + eur(coste) + '/mes', 'Cuota ' + eur(c)] : ['Neta ' + pct(neta), 'Cashflow ' + eur(cfA / 12) + '/mes'], 5: ['Precio ' + eur(v.precio), 'Cuota ' + eur(c) + '/mes']}[paso];
+  $('mini').innerHTML = mini.map(x => `<span>${x}</span>`).join('');
+
+  // 5. Resumen.
+  const fila = (a, b) => `<tr><td>${a}</td><td class="n">${b}</td></tr>`;
+  const caja = (t, filas) => `<div class="card"><h3>${t}</h3><table class="t">${filas.join('')}</table></div>`;
+  $('informe').innerHTML = [
+    caja('1. Lo que puedes pagar', [fila('Ingresos netos del hogar', eur(v.ing) + '/mes'), fila('Otras cuotas', eur(v.deu) + '/mes'), fila('Ahorros para la compra', eur(v.aho)),
+      fila('Hipoteca supuesta', `${pct(v.tin, 2)} · ${v.anos} años · hasta ${pct(v.fin, 0)}`), fila('<b>Precio máximo</b>', '<b>' + eur(pmax) + '</b>')]),
+    caja('2. El piso', [fila('Precio', eur(v.precio)), fila('Comunidad y tipo', `${s.cc} · ${s.tipo === 'nueva' ? 'obra nueva' : 'segunda mano'}`), fila(s.tipo === 'nueva' ? `${IVA} (${pct(v.iva, 1)}) y AJD (${pct(F.ajd[s.cc], 2)})` : 'ITP', eur(g.imp)),
+      fila('Notaría, registro, tasación y gestoría', eur(g.not + g.reg + g.tas + g.ges)), fila('Reforma y muebles', eur(v.ref)), fila('<b>Gastos de compra</b>', '<b>' + eur(g.tot) + '</b>'),
+      fila('Ahorro necesario', eur(nec)), fila(sobra >= 0 ? 'Te sobra' : 'Te falta', `<span class="${sobra >= 0 ? 'pos' : 'neg'}">${eur(Math.abs(sobra))}</span>`)]),
+    caja('3. La hipoteca', [fila('Préstamo', eur(L)), fila('Financiación sobre el precio', pct(ltv, 0)), fila('<b>Cuota mensual</b>', '<b>' + eur(c) + '</b>'), fila('Intereses totales', eur(intereses)), fila('Cuotas sobre ingresos', pct(esf, 0))]),
+    s.uso === 'vivir'
+      ? caja('4. Vivir en él', [fila('Gastos del piso', eur(gf / 12) + '/mes'), fila('<b>Coste mensual</b>', '<b>' + eur(coste) + '</b>'), fila('Capital que amortizas (año 1)', eur(cap1 / 12) + '/mes'), fila('Alquiler que pagas ahora', v.alq > 0 ? eur(v.alq) + '/mes' : '–')])
+      : caja('4. Alquilarlo', [fila('Renta', eur(v.renta) + '/mes'), fila('Rentabilidad bruta', pct(bruta)), fila('<b>Rentabilidad neta</b>', '<b>' + pct(neta) + '</b>'), fila('Cashflow con hipoteca', `<span class="${cfA >= 0 ? 'pos' : 'neg'}">${eur(cfA / 12)}/mes</span>`), fila('Rentabilidad sobre tu dinero', pct(roe))])
+  ].join('') + (hav.length || avisos.length ? `<p class="warn" style="grid-column:1/-1">${[...avisos, ...hav].join(' ')}</p>` : '');
+  R = {v, s};
+}
+
+function poner(p) {
+  NUM.forEach(k => { if (k in p) $(k).value = show(p[k]); });
+  SEL.forEach(k => { if (k in p && [...$(k).options].some(o => (o.value || o.text) === p[k])) $(k).value = p[k]; });
+}
+function enlace() {
+  const q = new URLSearchParams();
+  NUM.forEach(k => q.set(k, $(k).value.trim()));
+  SEL.forEach(k => q.set(k, $(k).value));
+  return location.origin + location.pathname + '?' + q.toString();
+}
+$('f').addEventListener('input', calc);
+$('f').addEventListener('change', calc);
+$('f').addEventListener('submit', e => e.preventDefault());
+document.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => { poner(P[+b.dataset.p]); calc(); }));
+document.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => ir(+b.dataset.ir, true)));
+$('compartir').addEventListener('click', async () => {
+  const u = enlace(), st = $('estado');
+  try {
+    if (navigator.share && matchMedia('(pointer:coarse)').matches) { await navigator.share({title: document.title, url: u}); st.textContent = ''; return; }
+    await navigator.clipboard.writeText(u); st.textContent = 'Enlace copiado.';
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    history.replaceState(null, '', u); st.textContent = 'Copia la dirección de la barra del navegador.';
+  }
+});
+$('imprimir').addEventListener('click', () => { ir(5); window.print(); });
+window.addEventListener('beforeprint', () => { if (paso !== 5) ir(5); });
+$('fecha').textContent = new Date().toLocaleDateString('es-ES', {day: 'numeric', month: 'long', year: 'numeric'});
+
+poner(P[0]);
+const q = new URLSearchParams(location.search);
+if (q.has('precio')) {
+  const p = {};
+  NUM.forEach(k => { const x = q.get(k); if (x !== null && /^[0-9.,]{0,15}$/.test(x)) p[k] = x; });
+  SEL.forEach(k => { const x = q.get(k); if (x !== null) p[k] = x; });
+  NUM.forEach(k => { if (k in p) $(k).value = p[k]; });
+  SEL.forEach(k => { if (k in p && [...$(k).options].some(o => (o.value || o.text) === p[k])) $(k).value = p[k]; });
+  ir(5);
+} else ir(1);

@@ -20,6 +20,7 @@ FECHA = "2026-12-01"
 # Las de src/ las genera este script; ITP, gastos de compra y plusvalía, scripts/secciones.py.
 CALCULADORAS = [
     ("", "Rentabilidad de un alquiler", "Bruta, neta, cashflow y retorno sobre tu dinero."),
+    ("comprar-piso-paso-a-paso", "Comprar un piso, paso a paso", "Precio máximo, gastos e ITP, hipoteca y rentabilidad, encadenados."),
     ("calculadora-hipoteca", "Hipoteca", "Cuota mensual, intereses totales y cuadro de amortización."),
     ("calculadora-cuanto-me-presta-el-banco", "Cuánto me presta el banco", "Precio máximo de vivienda según tus ingresos y ahorros."),
     ("calculadora-euribor-hipoteca", "Euríbor e hipoteca variable", "Cuánto sube o baja tu cuota en la próxima revisión."),
@@ -364,6 +365,17 @@ def datos_fiscales():
     return itp, ajd
 
 
+def fiscal_json():
+    """ITP y AJD de base-calculadoras/calc.js en JSON, para las calculadoras de src/ que los necesitan."""
+    itp, ajd = datos_fiscales()
+    datos = {"itp": {ca: {"t": [[None if h == float("inf") else h, t] for h, t in tramos],
+                          "nota": re.sub(r"\s*\(?verificar[^)]*\)?", "", nota).strip(),
+                          "dudoso": "verificar" in nota, "slug": slug_ca(ca)}
+                     for ca, (tramos, nota) in itp.items()},
+             "ajd": ajd}
+    return json.dumps(datos, ensure_ascii=False)
+
+
 def slug_ca(nombre):
     s = unicodedata.normalize("NFKD", nombre).encode("ascii", "ignore").decode().lower()
     return "gastos-comprar-piso-" + re.sub(r"[^a-z0-9]+", "-", s).strip("-")
@@ -572,6 +584,8 @@ def main():
             m["extra"] = extra.group(1)
             resto = resto.replace(extra.group(0), "")
         cuerpo, script = resto.split("<!--script-->", 1)
+        if "__FISCAL__" in script:
+            script = script.replace("__FISCAL__", fiscal_json())
         destino = PUB / ((m["slug"] or "index") + ".html")
         destino.parent.mkdir(parents=True, exist_ok=True)
         destino.write_text(pagina(m, cuerpo.strip(), script.strip()), encoding="utf-8")
