@@ -335,6 +335,13 @@ def pagina_texto(m, cuerpo, *, con_extras=True, fecha=True, esquema=None):
 """
 
 
+def lista_ld(m, items):
+    """ItemList de schema.org para las páginas índice: dice a los buscadores qué páginas agrupa."""
+    return {"@context": "https://schema.org", "@type": "CollectionPage", "name": m["h1"], "url": url(m["slug"]), "inLanguage": "es",
+            "mainEntity": {"@type": "ItemList", "numberOfItems": len(items), "itemListElement": [
+                {"@type": "ListItem", "position": i + 1, "name": n, "url": url(sl)} for i, (sl, n, *_) in enumerate(items)]}}
+
+
 def tarjetas(items):
     return '<div class="more">' + "".join(f'<a href="/{s}"><b>{n}</b><span>{d}</span></a>' for s, n, d in items) + "</div>"
 
@@ -343,12 +350,13 @@ def indices(guias):
     m = {"slug": "calculadoras", "title": "Calculadoras de vivienda y alquiler gratis", "h1": "Todas las calculadoras",
          "desc": "Calculadoras gratuitas para comprar, financiar y alquilar vivienda: rentabilidad, hipoteca, impuestos, gastos y subida del alquiler.",
          "lead": "Gratis, sin registro y con el cálculo hecho en tu navegador."}
-    (PUB / "calculadoras.html").write_text(pagina_texto(m, tarjetas(CALCULADORAS + [("gastos-compra-por-comunidad", "Gastos de compra por comunidad", "Una calculadora con el ITP de cada comunidad ya puesto.")]), con_extras=False, fecha=False), encoding="utf-8")
+    todas = CALCULADORAS + [("gastos-compra-por-comunidad", "Gastos de compra por comunidad", "Una calculadora con el ITP de cada comunidad ya puesto.")]
+    (PUB / "calculadoras.html").write_text(pagina_texto(m, tarjetas(todas), con_extras=False, fecha=False, esquema=lista_ld(m, todas)), encoding="utf-8")
     lista = [(s, t, d) for s, t, d, _, _ in guias] + GUIAS_EXTERNAS
     m = {"slug": "guias", "title": "Guías para propietarios e inquilinos", "h1": "Guías",
          "desc": "Guías claras sobre rentabilidad, impuestos, fianza y compra de pisos para alquilar.",
          "lead": "Lo que conviene saber antes de comprar, alquilar o hacer la declaración."}
-    (PUB / "guias.html").write_text(pagina_texto(m, tarjetas(lista), con_extras=False, fecha=False), encoding="utf-8")
+    (PUB / "guias.html").write_text(pagina_texto(m, tarjetas(lista), con_extras=False, fecha=False, esquema=lista_ld(m, lista)), encoding="utf-8")
     print("generadas public/calculadoras.html y public/guias.html")
 
 
@@ -530,11 +538,11 @@ iniciar(ids, calc, P);"""
         hechas.append((slug, ca, nota_publica))
     # índice por comunidad
     filas = "".join(f'<tr><td><a href="/{s}">{ca}</a></td><td>{n}</td></tr>' for s, ca, n in hechas)
-    m = {"slug": "gastos-compra-por-comunidad", "title": "Gastos de comprar un piso por comunidad autónoma", "h1": "Gastos de compra por comunidad",
-         "desc": "El ITP de cada comunidad autónoma y los gastos de comprar una vivienda usada en cada una, con calculadora.",
+    m = {"slug": "gastos-compra-por-comunidad", "title": "ITP por comunidad autónoma y gastos de comprar un piso", "h1": "Gastos de compra por comunidad",
+         "desc": "Tabla con el ITP de vivienda usada de cada comunidad autónoma y una calculadora de los gastos de compra (notaría, registro, gestoría) con su tipo ya puesto.",
          "lead": "Elige tu comunidad para ver su ITP, ejemplos de gastos y una calculadora con su tipo ya puesto."}
     cuerpo = f'<div class="scroll"><table class="t"><tr><th>Comunidad</th><th>ITP de vivienda usada (tipo general)</th></tr>{filas}</table></div><p class="note">Tipos generales para personas físicas. Comprueba el vigente y los reducidos en la agencia tributaria de tu comunidad.</p>'
-    (PUB / "gastos-compra-por-comunidad.html").write_text(pagina_texto(m, cuerpo), encoding="utf-8")
+    (PUB / "gastos-compra-por-comunidad.html").write_text(pagina_texto(m, cuerpo, esquema=lista_ld(m, [(sl, f"Gastos de comprar un piso en {ca}") for sl, ca, _ in hechas])), encoding="utf-8")
     print("generadas", len(hechas), "páginas por comunidad")
     return ["gastos-compra-por-comunidad"] + [s for s, *_ in hechas]
 
