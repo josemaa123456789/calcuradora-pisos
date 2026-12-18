@@ -167,15 +167,20 @@ def jsonld(m):
 PRECIO_REAL = "https://preciorealdelalquiler.com/"
 INDEXNOW_KEY = "c81f5e2a9b4d7360e1a8f3c5d9b2e74a"
 CON_PRECIO_REAL = {"", "calculadora-alquiler-por-habitaciones", "calculadora-comprar-o-alquilar", "calculadora-cuanto-alquiler-puedo-pagar",
-                   "calculadora-subida-alquiler", "calculadora-precio-maximo", "calculadora-reforma-alquiler", "calculadora-irpf-alquiler"}
+                   "calculadora-subida-alquiler", "calculadora-precio-maximo", "calculadora-reforma-alquiler", "calculadora-irpf-alquiler",
+                   # guías en las que hace falta saber la renta de la zona
+                   "guia-rentabilidad-alquiler", "guia-comprar-piso-para-alquilar", "guia-actualizacion-alquiler-ipc-irav"}
+# Última fecha en que cambió cada página, si no es FECHA (para que IndexNow avise solo de lo cambiado).
+CAMBIOS = {"guia-rentabilidad-alquiler": "2026-12-18", "guia-comprar-piso-para-alquilar": "2026-12-18", "guia-actualizacion-alquiler-ipc-irav": "2026-12-18",
+           "guia-duracion-contrato-alquiler": "2026-12-18", "guia-fianza-alquiler": "2026-12-18", "guia-gastos-deducibles-alquiler": "2026-12-18"}
 
 
 def precio_real(slug):
     if slug not in CON_PRECIO_REAL:
         return ""
     return ('<section class="band"><div class="wrap"><h2 class="s">¿Cuánto se paga de alquiler en tu municipio?</h2>'
-            '<p class="lead">Para poner una renta realista, mira el precio de referencia de tu municipio, sacado de las fianzas '
-            f'declaradas (SERPAVI, Ministerio de Vivienda), en <a href="{PRECIO_REAL}">Precio Real del Alquiler</a>.</p></div></section>')
+            '<p class="lead">Para poner una renta realista, mira el precio de referencia de tu municipio, sacado de los contratos '
+            f'declarados a Hacienda (SERPAVI, Ministerio de Vivienda), en <a href="{PRECIO_REAL}">Precio Real del Alquiler</a>.</p></div></section>')
 
 
 def pagina(m, cuerpo, script):
@@ -325,6 +330,7 @@ def pagina_texto(m, cuerpo, *, con_extras=True, fecha=True, esquema=None):
 {cuerpo}
 {'<p class="note" style="margin-top:28px">Revisado el 1 de diciembre de 2026. Información general: no sustituye al consejo de un profesional.</p>' if fecha else ''}
 </div></section>
+{precio_real(m['slug'])}
 {PLANTILLA if con_extras else ''}
 {faq_html(m['faq']) if m.get('faq') else ''}
 {otras(m['slug']) if con_extras else ''}
@@ -577,6 +583,10 @@ def main():
         esquema = {"@context": "https://schema.org", "@type": "Article", "headline": titulo, "description": desc,
                    "inLanguage": "es", "datePublished": FECHA, "dateModified": FECHA, "url": url(slug),
                    "author": {"@type": "Person", "name": TITULAR["nombre"]}}
+        if CAMBIOS.get(slug): esquema["dateModified"] = CAMBIOS[slug]
+        if m.get("faq"):  # la FAQ ya se ve en la página: se declara también como FAQPage
+            esquema = {"@context": "https://schema.org", "@graph": [{k: v for k, v in esquema.items() if k != "@context"}, {"@type": "FAQPage", "mainEntity": [
+                {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": re.sub("<[^>]+>", "", a)}} for q, a in m["faq"]]}]}
         (PUB / (slug + ".html")).write_text(pagina_texto(m, cuerpo, esquema=esquema), encoding="utf-8")
         print("generada", f"public/{slug}.html")
     indices(guias)
@@ -603,7 +613,7 @@ def main():
             + [url(s) for s, *_ in guias] + [url(s) for s in ccaa] + [url(s) for s in EXTRA_SITEMAP])
     (PUB / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        + "".join(f"  <url><loc>{u}</loc><lastmod>{FECHA}</lastmod></url>\n" for u in urls)
+        + "".join(f"  <url><loc>{u}</loc><lastmod>{CAMBIOS.get(u.replace(DOMINIO + '/', '').rstrip('/'), FECHA)}</lastmod></url>\n" for u in urls)
         + "</urlset>\n", encoding="utf-8")
     # IndexNow (Bing, Yandex…): fichero de clave público; scripts/indexnow.py avisa de las páginas nuevas.
     (PUB / f"{INDEXNOW_KEY}.txt").write_text(INDEXNOW_KEY, encoding="utf-8")
