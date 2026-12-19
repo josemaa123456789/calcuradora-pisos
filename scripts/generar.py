@@ -37,6 +37,7 @@ CALCULADORAS = [
     ("calculadora-rentabilidad-garaje-trastero", "Garaje o trastero", "Rentabilidad de comprar una plaza de garaje o un trastero para alquilar."),
     ("calculadora-alquiler-por-habitaciones", "Por habitaciones o entero", "Qué rinde más: alquilar el piso completo o por habitaciones."),
     ("calculadora-reforma-alquiler", "¿Compensa reformar?", "En cuánto tiempo recuperas una reforma con la subida de la renta."),
+    ("calculadora-alquiler-turistico-o-larga-duracion", "Turístico o larga duración", "Qué te deja más al año y a partir de qué ocupación compensa el turístico."),
 ]
 PAGINAS = [(s, n) for s, n, _ in CALCULADORAS]
 DESC_CORTA = {s: d for s, _, d in CALCULADORAS}
@@ -166,13 +167,14 @@ def jsonld(m):
 # Enlace a la web hermana con el precio oficial del alquiler por municipio (SERPAVI), solo donde ayuda al cálculo.
 PRECIO_REAL = "https://preciorealdelalquiler.com/"
 INDEXNOW_KEY = "c81f5e2a9b4d7360e1a8f3c5d9b2e74a"
-CON_PRECIO_REAL = {"", "calculadora-alquiler-por-habitaciones", "calculadora-comprar-o-alquilar", "calculadora-cuanto-alquiler-puedo-pagar",
+CON_PRECIO_REAL = {"", "calculadora-alquiler-turistico-o-larga-duracion", "calculadora-alquiler-por-habitaciones", "calculadora-comprar-o-alquilar", "calculadora-cuanto-alquiler-puedo-pagar",
                    "calculadora-subida-alquiler", "calculadora-precio-maximo", "calculadora-reforma-alquiler", "calculadora-irpf-alquiler",
                    # guías en las que hace falta saber la renta de la zona
                    "guia-rentabilidad-alquiler", "guia-comprar-piso-para-alquilar", "guia-actualizacion-alquiler-ipc-irav"}
 # Última fecha en que cambió cada página, si no es FECHA (para que IndexNow avise solo de lo cambiado).
 CAMBIOS = {"guia-rentabilidad-alquiler": "2026-12-18", "guia-comprar-piso-para-alquilar": "2026-12-18", "guia-actualizacion-alquiler-ipc-irav": "2026-12-18",
-           "guia-duracion-contrato-alquiler": "2026-12-18", "guia-fianza-alquiler": "2026-12-18", "guia-gastos-deducibles-alquiler": "2026-12-18"}
+           "guia-duracion-contrato-alquiler": "2026-12-18", "guia-fianza-alquiler": "2026-12-18", "guia-gastos-deducibles-alquiler": "2026-12-18",
+           "calculadora-alquiler-turistico-o-larga-duracion": "2026-12-19", "calculadoras": "2026-12-19"}
 
 
 def precio_real(slug):

@@ -1,0 +1,91 @@
+<!--meta {
+"slug": "calculadora-alquiler-turistico-o-larga-duracion",
+"title": "Alquiler turístico o larga duración: calculadora",
+"h1": "¿Alquiler turístico o de larga duración?",
+"desc": "Compara lo que te deja al año un piso en alquiler turístico o vacacional frente a un alquiler de larga duración, y la ocupación que necesitas para que compense.",
+"lead": "El alquiler turístico cobra más por noche, pero tiene comisiones, limpiezas, suministros y meses flojos. Pon tus números y mira qué te queda con cada opción y a partir de qué ocupación compensa.",
+"faq": [
+["¿Qué ocupación necesita un piso turístico para compensar?", "Depende del precio por noche y de los gastos. La calculadora te da la «ocupación de equilibrio»: el porcentaje de noches del año que tendrías que alquilar para ganar lo mismo que con un inquilino de larga duración. Si la ocupación real de tu zona está por debajo, el turístico no compensa."],
+["¿Qué gastos tiene un alquiler turístico que no tiene uno de larga duración?", "La comisión de la plataforma, la limpieza y la lavandería entre estancias, los suministros (luz, agua, gas e internet, que en larga duración suele pagar el inquilino), los consumibles, el mobiliario y, si no lo llevas tú, la empresa de gestión. Además, el desgaste del piso es mayor."],
+["¿Necesito permiso de la comunidad de vecinos?", "Sí. Desde el 3 de abril de 2025, con la reforma de la Ley de Propiedad Horizontal (Ley Orgánica 1/2025), para destinar un piso a alquiler turístico hace falta la aprobación expresa de la junta de propietarios por mayoría de tres quintos (<a href=\"https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/vivienda-agenda-urbana/Paginas/2025/010425-vecinos-pisos-turisticos.aspx\" rel=\"noopener\">Ministerio de Vivienda</a>). Antes de hacer números, mira también las normas de tu ayuntamiento y de tu comunidad autónoma, porque muchas limitan o prohíben las viviendas turísticas nuevas."],
+["¿Hay que registrar el piso?", "Sí. Desde el 1 de julio de 2025, los alquileres de corta duración necesitan un número de registro en el Registro Único de Arrendamientos (Real Decreto 1312/2024), además de la licencia o la inscripción que pida tu comunidad autónoma. Las plataformas no pueden anunciar pisos sin ese número."],
+["¿Y en el IRPF?", "Las dos rentas se declaran, pero la reducción por alquiler de vivienda (artículo 23.2 de la Ley del IRPF) solo se aplica cuando el piso es la vivienda habitual del inquilino, así que el turístico no la tiene. Calcula lo que pagarías por un alquiler de larga duración en la <a href=\"/calculadora-irpf-alquiler\">calculadora del IRPF del alquiler</a>."]
+]
+} -->
+<div class="top">
+<form id="f" autocomplete="off">
+<div class="presets" aria-label="Ejemplos">
+<button type="button" data-p="0">Piso en la costa</button>
+<button type="button" data-p="1">Piso en el centro de una ciudad</button>
+<button type="button" data-p="2">Casa rural</button>
+</div>
+<fieldset><legend>Alquiler turístico</legend>
+<label>Precio medio por noche<div class="in"><input id="noche" inputmode="decimal"><span>€</span></div></label>
+<label>Ocupación media del año<div class="in"><input id="ocu" inputmode="decimal"><span>%</span></div></label>
+<label>Estancia media<div class="in"><input id="est" inputmode="decimal"><span>noches</span></div></label>
+<label>Comisión de la plataforma<div class="in"><input id="com" inputmode="decimal"><span>%</span></div></label>
+<label>Empresa de gestión (0 si lo llevas tú)<div class="in"><input id="ges" inputmode="decimal"><span>%</span></div></label>
+<label>Limpieza y lavandería por estancia<div class="in"><input id="lim" inputmode="decimal"><span>€</span></div></label>
+<label>Luz, agua, gas e internet<div class="in"><input id="sum" inputmode="decimal"><span>€/mes</span></div></label>
+<label>Consumibles, reposición y otros<div class="in"><input id="otr" inputmode="decimal"><span>€/año</span></div></label>
+</fieldset>
+<fieldset><legend>Alquiler de larga duración</legend>
+<label>Renta mensual<div class="in"><input id="renta" inputmode="decimal"><span>€/mes</span></div></label>
+<label>Meses vacío al año<div class="in"><input id="vac" inputmode="decimal"><span>meses</span></div></label>
+<label>Seguro de impago y otros<div class="in"><input id="sim" inputmode="decimal"><span>€/año</span></div></label>
+</fieldset>
+<fieldset><legend>Gastos que tienes en los dos casos</legend>
+<label>Comunidad, IBI, seguro y mantenimiento<div class="in"><input id="fijo" inputmode="decimal"><span>€/año</span></div></label>
+</fieldset>
+<p class="note">Los ejemplos son orientativos: pon los precios y la ocupación reales de tu zona. Las cifras son antes del IRPF.</p>
+<p class="err" id="err" role="alert"></p>
+</form>
+<div class="side" aria-live="polite">
+<div class="res">
+<div class="k">Te compensa más</div>
+<div class="big" id="gana">–</div>
+<p class="sub" id="sub"></p>
+<div class="kpis">
+<div>Turístico, te queda al año<strong id="tur">–</strong></div>
+<div>Larga duración, te queda al año<strong id="lar">–</strong></div>
+<div>Ocupación de equilibrio<strong id="eq">–</strong></div>
+<div>Noches alquiladas al año<strong id="nn">–</strong></div>
+</div>
+</div>
+<div class="card">
+<h3>Adónde va lo que cobras en turístico</h3>
+<p id="tp"></p>
+<div class="bar" id="bar"></div>
+<div class="leg" id="leg"></div>
+</div>
+</div>
+</div>
+<!--script-->
+const {$, eur, pct, leer, iniciar, barra} = CP;
+const ids = ['noche','ocu','est','com','ges','lim','sum','otr','renta','vac','sim','fijo'];
+const P = [
+{noche:95,ocu:55,est:5,com:15,ges:0,lim:45,sum:120,otr:900,renta:850,vac:0.5,sim:300,fijo:1500},
+{noche:110,ocu:70,est:3,com:15,ges:20,lim:40,sum:110,otr:1000,renta:1100,vac:0.5,sim:350,fijo:1800},
+{noche:140,ocu:35,est:3,com:15,ges:0,lim:70,sum:150,otr:1200,renta:600,vac:1,sim:250,fijo:1200}];
+function calc(){
+  const v = leer(ids, 'err', v => !(v.noche > 0) ? 'Pon el precio por noche.' : v.ocu > 100 ? 'La ocupación no puede pasar del 100 %.' : !(v.est >= 1) ? 'La estancia media debe ser de una noche o más.' : v.com + v.ges >= 100 ? 'Las comisiones no pueden sumar el 100 %.' : v.vac > 12 ? 'Un año tiene 12 meses.' : '');
+  if (!v) return;
+  const noches = 365 * v.ocu / 100, estancias = noches / v.est, ing = noches * v.noche;
+  const comi = ing * v.com / 100, gest = ing * v.ges / 100, limp = estancias * v.lim, sumi = v.sum * 12;
+  const tur = ing - comi - gest - limp - sumi - v.otr - v.fijo;
+  const lar = v.renta * (12 - v.vac) - v.sim - v.fijo;
+  // neto por noche alquilada y gastos fijos propios del turístico
+  const porNoche = v.noche * (1 - (v.com + v.ges) / 100) - v.lim / v.est, fijosT = sumi + v.otr;
+  const eq = porNoche > 0 ? (lar + v.fijo + fijosT) / porNoche / 365 * 100 : Infinity;
+  const dif = tur - lar;
+  $('gana').textContent = Math.abs(dif) < 1 ? 'Igual' : dif > 0 ? 'Turístico' : 'Larga duración';
+  $('sub').textContent = Math.abs(dif) < 1 ? 'Con estos datos, las dos opciones dejan lo mismo.' : `Te deja ${eur(Math.abs(dif))} más al año (${eur(Math.abs(dif) / 12)} al mes), antes del IRPF.`;
+  $('tur').textContent = eur(tur);
+  $('lar').textContent = eur(lar);
+  $('eq').textContent = !isFinite(eq) ? 'Nunca' : eq > 100 ? 'Más del 100 %' : pct(eq, 0);
+  $('nn').textContent = Math.round(noches).toLocaleString('es-ES') + ' de 365';
+  $('mini').innerHTML = `<span>Turístico ${eur(tur)}</span><span>Larga ${eur(lar)}</span>`;
+  $('tp').textContent = `De ${eur(ing)} cobrados al año en ${Math.round(estancias).toLocaleString('es-ES')} estancias.`;
+  barra('bar', 'leg', [['Comisión de la plataforma', comi, 'var(--g1)'], ['Gestión', gest, 'var(--g2)'], ['Limpieza', limp, 'var(--g3)'], ['Suministros y otros', sumi + v.otr, '#c9b8ae'], ['Comunidad, IBI y mantenimiento', v.fijo, 'var(--ac)'], ['Te queda', Math.max(tur, 0), 'var(--pos)']], ing);
+}
+iniciar(ids, calc, P);

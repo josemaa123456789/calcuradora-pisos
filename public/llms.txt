@@ -22,6 +22,7 @@
 - [Garaje o trastero](https://calculadorapisos.com/calculadora-rentabilidad-garaje-trastero): Rentabilidad de comprar una plaza de garaje o un trastero para alquilar.
 - [Por habitaciones o entero](https://calculadorapisos.com/calculadora-alquiler-por-habitaciones): Qué rinde más: alquilar el piso completo o por habitaciones.
 - [¿Compensa reformar?](https://calculadorapisos.com/calculadora-reforma-alquiler): En cuánto tiempo recuperas una reforma con la subida de la renta.
+- [Turístico o larga duración](https://calculadorapisos.com/calculadora-alquiler-turistico-o-larga-duracion): Qué te deja más al año y a partir de qué ocupación compensa el turístico.
 
 ## ITP y gastos de compra por comunidad autónoma
 
