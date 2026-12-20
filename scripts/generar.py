@@ -25,6 +25,7 @@ CALCULADORAS = [
     ("calculadora-cuanto-me-presta-el-banco", "Cuánto me presta el banco", "Precio máximo de vivienda según tus ingresos y ahorros."),
     ("calculadora-euribor-hipoteca", "Euríbor e hipoteca variable", "Cuánto sube o baja tu cuota en la próxima revisión."),
     ("calculadora-amortizacion-anticipada", "Amortización anticipada", "Cuánto ahorras adelantando dinero: menos cuota o menos plazo."),
+    ("calculadora-cambiar-hipoteca-de-banco", "Cambiar la hipoteca de banco", "Si compensa la subrogación o la novación, con comisión, gastos y vinculaciones."),
     ("calculadora-comprar-o-alquilar", "¿Comprar o alquilar?", "Lo que te cuesta cada opción a lo largo de los años."),
     ("calculadora-precio-maximo", "Precio máximo para invertir", "Lo máximo que puedes pagar para lograr la rentabilidad que buscas."),
     ("gastos-compra-vivienda", "Gastos de compra", "Impuestos por comunidad, notaría, registro y gestoría."),
@@ -174,7 +175,8 @@ CON_PRECIO_REAL = {"", "calculadora-alquiler-turistico-o-larga-duracion", "calcu
 # Última fecha en que cambió cada página, si no es FECHA (para que IndexNow avise solo de lo cambiado).
 CAMBIOS = {"guia-rentabilidad-alquiler": "2026-12-18", "guia-comprar-piso-para-alquilar": "2026-12-18", "guia-actualizacion-alquiler-ipc-irav": "2026-12-18",
            "guia-duracion-contrato-alquiler": "2026-12-18", "guia-fianza-alquiler": "2026-12-18", "guia-gastos-deducibles-alquiler": "2026-12-18",
-           "calculadora-alquiler-turistico-o-larga-duracion": "2026-12-19", "calculadoras": "2026-12-19"}
+           "calculadora-alquiler-turistico-o-larga-duracion": "2026-12-19",
+           "calculadora-cambiar-hipoteca-de-banco": "2026-12-20", "calculadoras": "2026-12-20", "guia-hipoteca-fija-variable-mixta": "2026-12-20"}
 
 
 def precio_real(slug):
