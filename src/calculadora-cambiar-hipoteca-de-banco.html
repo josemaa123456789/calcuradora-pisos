@@ -1,0 +1,99 @@
+<!--meta {
+"slug": "calculadora-cambiar-hipoteca-de-banco",
+"title": "¿Compensa cambiar la hipoteca de banco? Calculadora",
+"h1": "¿Compensa cambiar la hipoteca de banco?",
+"desc": "Compara gratis tu hipoteca con la oferta de otro banco o con la mejora que te ofrece el tuyo: cuota, intereses que te quedan, productos vinculados y gastos del cambio.",
+"lead": "Otro banco te ofrece un tipo mejor, o el tuyo te propone rebajarlo. Pon lo que te queda por pagar, las dos condiciones y lo que cuesta el cambio, y mira cuánto ahorras de verdad y en cuánto tiempo lo recuperas.",
+"faq": [
+["¿Qué diferencia hay entre subrogación y novación?", "En la <b>subrogación</b> te llevas la hipoteca a otro banco, que paga la deuda al tuyo y se queda con el préstamo con las nuevas condiciones. En la <b>novación</b> te quedas en tu banco y cambiáis las condiciones del préstamo (el tipo, el plazo o las dos cosas). Muchas veces la oferta de otro banco sirve para negociar una novación con el tuyo, que suele ser más sencilla."],
+["¿Cuánto me cobra mi banco por irme?", "Lo dice tu escritura. La Ley 5/2019 de crédito inmobiliario limita la comisión por subrogación y por amortización, sobre todo al pasar de tipo variable a fijo. Mira la cifra en tu escritura o pídela a tu banco y ponla en la calculadora como porcentaje del capital pendiente."],
+["¿Por qué la cuota baja pero el ahorro total no?", "Si alargas el plazo, pagas menos al mes pero durante más años, y los intereses totales pueden subir. La calculadora compara los dos totales hasta el final de cada préstamo, así que lo ves enseguida. Si lo que buscas es pagar menos intereses, mantén el plazo o acórtalo."],
+["¿Cuentan los seguros y la cuenta que me piden?", "Sí. Las bonificaciones bajan el tipo a cambio de contratar productos (seguro de hogar, de vida, domiciliar la nómina…). Pon lo que te cuestan al año en cada banco: un tipo más bajo con seguros caros puede salir peor que un tipo algo más alto sin ellos. La FEIN que te entrega el banco antes de firmar recoge esos productos y la TAE."]
+]
+} -->
+<div class="top">
+<form id="f" autocomplete="off">
+<div class="presets" aria-label="Ejemplos">
+<button type="button" data-p="0">Mejor tipo, mismo plazo</button>
+<button type="button" data-p="1">De variable a fijo</button>
+<button type="button" data-p="2">Alargar el plazo</button>
+</div>
+<fieldset><legend>Tu hipoteca ahora</legend>
+<label>Capital pendiente<div class="in"><input id="cap" inputmode="decimal"><span>€</span></div></label>
+<label>Años que te quedan<div class="in"><input id="a0" inputmode="decimal"><span>años</span></div></label>
+<label>Tipo de interés actual (TIN)<div class="in"><input id="t0" inputmode="decimal"><span>%</span></div></label>
+<label>Seguros y productos vinculados<div class="in"><input id="p0" inputmode="decimal"><span>€/año</span></div></label>
+</fieldset>
+<fieldset><legend>La nueva oferta</legend>
+<label>Tipo de interés nuevo (TIN)<div class="in"><input id="t1" inputmode="decimal"><span>%</span></div></label>
+<label>Plazo nuevo<div class="in"><input id="a1" inputmode="decimal"><span>años</span></div></label>
+<label>Seguros y productos vinculados<div class="in"><input id="p1" inputmode="decimal"><span>€/año</span></div></label>
+</fieldset>
+<fieldset><legend>Lo que cuesta el cambio</legend>
+<label>Comisión de tu banco actual<div class="in"><input id="com" inputmode="decimal"><span>% capital</span></div></label>
+<label>Tasación, notaría y otros gastos que pagas tú<div class="in"><input id="gas" inputmode="decimal"><span>€</span></div></label>
+</fieldset>
+<p class="err" id="err" role="alert"></p>
+</form>
+<div class="side" aria-live="polite">
+<div class="res">
+<div class="k">Ahorro total con el cambio</div>
+<div class="big" id="aho">–</div>
+<p class="sub" id="sub"></p>
+<div class="kpis">
+<div>Pagas al mes ahora<strong id="m0">–</strong></div>
+<div>Pagarías al mes<strong id="m1">–</strong></div>
+<div>Diferencia al mes<strong id="dm">–</strong></div>
+<div>Recuperas los gastos en<strong id="rec">–</strong></div>
+</div>
+</div>
+<div class="card">
+<h3>Comparación hasta el final del préstamo</h3>
+<p>Cuotas, intereses y productos vinculados de los años que quedan en cada caso.</p>
+<div class="scroll"><table class="t" id="tab"></table></div>
+</div>
+</div>
+</div>
+<div class="card" style="margin-top:22px">
+<h3>Antes de decidir</h3>
+<p>Si dudas entre fijo y variable, lee la <a href="/guia-hipoteca-fija-variable-mixta">guía de hipoteca fija, variable o mixta</a>. Si tu hipoteca es variable, mira cuánto cambiará tu cuota en la próxima revisión con la <a href="/calculadora-euribor-hipoteca">calculadora del Euríbor</a>. Y si tienes ahorros, compara también con adelantar dinero en la <a href="/calculadora-amortizacion-anticipada">calculadora de amortización anticipada</a>.</p>
+</div>
+<!--script-->
+const {$, eur, pct, cuota, leer, iniciar} = CP;
+const ids = ['cap','a0','t0','p0','t1','a1','p1','com','gas'];
+const P = [
+{cap:150000,a0:20,t0:3.5,p0:450,t1:2.6,a1:20,p1:600,com:0.5,gas:400},
+{cap:120000,a0:22,t0:4.1,p0:300,t1:2.9,a1:22,p1:500,com:0.05,gas:400},
+{cap:180000,a0:18,t0:3.2,p0:500,t1:2.9,a1:28,p1:500,com:0,gas:300}];
+const plazo = a => a < 1 ? (m => m + (m === 1 ? ' mes' : ' meses'))(Math.max(1, Math.ceil(a * 12))) : a.toLocaleString('es-ES', {maximumFractionDigits: 1}) + ' años';
+function calc(){
+  const v = leer(ids, 'err', v => !(v.cap > 0) ? 'Pon el capital que te queda por pagar.' : !(v.a0 > 0 && v.a0 <= 40 && v.a1 > 0 && v.a1 <= 40) ? 'Los plazos deben estar entre 0 y 40 años.' : v.t0 > 20 || v.t1 > 20 ? 'Revisa los tipos de interés: parecen demasiado altos.' : v.com > 5 ? 'Revisa la comisión: parece demasiado alta.' : '');
+  if (!v) return;
+  const n0 = Math.round(v.a0 * 12), n1 = Math.round(v.a1 * 12);
+  const c0 = cuota(v.cap, v.t0, n0), c1 = cuota(v.cap, v.t1, n1);
+  const i0 = c0 * n0 - v.cap, i1 = c1 * n1 - v.cap;
+  const pv0 = v.p0 * n0 / 12, pv1 = v.p1 * n1 / 12;
+  const coste = v.cap * v.com / 100 + v.gas;
+  const tot0 = c0 * n0 + pv0, tot1 = c1 * n1 + pv1 + coste;
+  const aho = tot0 - tot1;
+  const m0 = c0 + v.p0 / 12, m1 = c1 + v.p1 / 12, dm = m0 - m1;
+  $('aho').textContent = eur(aho);
+  $('sub').textContent = aho > 0
+    ? (n1 > n0 ? `Ojo: alargas el plazo ${plazo((n1 - n0) / 12)}, así que pagarías durante más tiempo.` : `Ahorras ${eur(i0 - i1)} en intereses; los gastos del cambio son ${eur(coste)}.`)
+    : (dm > 0 ? `Pagarías ${eur(dm)} menos al mes, pero en total pagarías más: el plazo más largo o los gastos se comen el ahorro.` : 'Con estos datos no compensa: pagarías más en total.');
+  $('m0').textContent = eur(m0);
+  $('m1').textContent = eur(m1);
+  $('dm').textContent = eur(Math.abs(dm)) + (dm >= 0 ? ' menos' : ' más');
+  $('rec').textContent = dm > 0 ? (coste > 0 ? plazo(coste / dm / 12) : 'Sin gastos') : 'No se recuperan';
+  $('mini').innerHTML = `<span>Ahorro ${eur(aho)}</span><span>${eur(Math.abs(dm))}/mes ${dm >= 0 ? 'menos' : 'más'}</span>`;
+  const fila = (t, a, b, cls) => `<tr><td>${t}</td><td class="n">${a}</td><td class="n${cls ? ' ' + cls : ''}">${b}</td></tr>`;
+  $('tab').innerHTML = `<tr><th></th><th class="n">Ahora</th><th class="n">Con el cambio</th></tr>`
+    + fila('Tipo de interés', pct(v.t0, 2), pct(v.t1, 2))
+    + fila('Plazo', plazo(n0 / 12), plazo(n1 / 12))
+    + fila('Cuota del préstamo', eur(c0), eur(c1))
+    + fila('Intereses que quedan', eur(i0), eur(i1))
+    + fila('Productos vinculados', eur(pv0), eur(pv1))
+    + fila('Gastos del cambio', eur(0), eur(coste))
+    + fila('<b>Total que pagarás</b>', `<b>${eur(tot0)}</b>`, `<b>${eur(tot1)}</b>`, aho >= 0 ? 'pos' : 'neg');
+}
+iniciar(ids, calc, P);

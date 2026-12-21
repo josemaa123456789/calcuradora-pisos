@@ -10,6 +10,7 @@
 - [Cuánto me presta el banco](https://calculadorapisos.com/calculadora-cuanto-me-presta-el-banco): Precio máximo de vivienda según tus ingresos y ahorros.
 - [Euríbor e hipoteca variable](https://calculadorapisos.com/calculadora-euribor-hipoteca): Cuánto sube o baja tu cuota en la próxima revisión.
 - [Amortización anticipada](https://calculadorapisos.com/calculadora-amortizacion-anticipada): Cuánto ahorras adelantando dinero: menos cuota o menos plazo.
+- [Cambiar la hipoteca de banco](https://calculadorapisos.com/calculadora-cambiar-hipoteca-de-banco): Si compensa la oferta de otro banco o la rebaja del tuyo, con gastos y seguros.
 - [¿Comprar o alquilar?](https://calculadorapisos.com/calculadora-comprar-o-alquilar): Lo que te cuesta cada opción a lo largo de los años.
 - [Precio máximo para invertir](https://calculadorapisos.com/calculadora-precio-maximo): Lo máximo que puedes pagar para lograr la rentabilidad que buscas.
 - [Gastos de compra](https://calculadorapisos.com/gastos-compra-vivienda): Impuestos por comunidad, notaría, registro y gestoría.

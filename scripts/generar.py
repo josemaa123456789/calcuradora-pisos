@@ -25,6 +25,7 @@ CALCULADORAS = [
     ("calculadora-cuanto-me-presta-el-banco", "Cuánto me presta el banco", "Precio máximo de vivienda según tus ingresos y ahorros."),
     ("calculadora-euribor-hipoteca", "Euríbor e hipoteca variable", "Cuánto sube o baja tu cuota en la próxima revisión."),
     ("calculadora-amortizacion-anticipada", "Amortización anticipada", "Cuánto ahorras adelantando dinero: menos cuota o menos plazo."),
+    ("calculadora-cambiar-hipoteca-de-banco", "Cambiar la hipoteca de banco", "Si compensa la oferta de otro banco o la rebaja del tuyo, con gastos y seguros."),
     ("calculadora-comprar-o-alquilar", "¿Comprar o alquilar?", "Lo que te cuesta cada opción a lo largo de los años."),
     ("calculadora-precio-maximo", "Precio máximo para invertir", "Lo máximo que puedes pagar para lograr la rentabilidad que buscas."),
     ("gastos-compra-vivienda", "Gastos de compra", "Impuestos por comunidad, notaría, registro y gestoría."),

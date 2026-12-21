@@ -19,6 +19,7 @@ Propuesto el 14/12/2026 por el chat principal de Jose (coordinador) y ajustado e
 
 - 14/12/2026, trabajo de visitas de Titus (PR 5, 6 y 7): «Calculadora de ITP en [comunidad] 2026» en 19 comunidades, subida del alquiler 2027, rentabilidad con hipoteca, `llms.txt`, etiquetas para redes e IndexNow.
 - 14/12/2026: «¿Cuánto alquiler puedo pagar?» publicada (PR 4).
+- 21/12/2026: «¿Compensa cambiar la hipoteca de banco?» (subrogación y novación, bloque 4), en `/calculadora-cambiar-hipoteca-de-banco`.
 - La tienda con Stripe (PR 3) la lleva otra tarea del chat principal: no tocarla desde este plan.
 - La calculadora nueva de los lunes puede salir de los bloques 3 y 4; la revisión de los jueves sigue igual.
 
