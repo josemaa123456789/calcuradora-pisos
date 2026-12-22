@@ -8,6 +8,7 @@ Repositorio exclusivo de la web https://calculadorapisos.com: calculadoras gratu
 - `base-calculadoras/`: ITP, gastos de compra, plusvalía y la guía del seguro de impago. Los tipos fiscales (ITP y AJD por comunidad) están en `base-calculadoras/calc.js`; las páginas por comunidad también los leen de ahí.
 - `scripts/secciones.py` y luego `scripts/generar.py` regeneran `public/`. Nunca edites a mano los HTML de `public/` que salen de los scripts (todos menos `tienda.html`).
 - `scripts/generar.py` define el menú, la lista `CALCULADORAS`, los datos del titular, el código de AdSense y el sitemap.
+- `scripts/indices.py` descarga del INE el IRAV y el IPC a `data/indices.json` (lo lanza cada mes `.github/workflows/indices.yml`, que regenera y publica solo si hay un mes nuevo). En `src/`, las marcas `[[MES]]`, `[[IRAV]]`, `[[IPC]]`, `[[TABLA_ANO]]` y `[[TABLA_TODA]]` se rellenan con esos datos: no escribas esas cifras a mano.
 - `worker/`: entrega la plantilla en `/descarga` solo si Stripe confirma el pago. `producto/`: la plantilla (`scripts/plantilla.py` la regenera).
 - Diseño: calle residencial española (verde persiana, fachada ocre, cielo), Bitter + Figtree, siempre en claro. Lo pidió el propietario el 01/12/2026: ni todo blanco ni todo oscuro.
 

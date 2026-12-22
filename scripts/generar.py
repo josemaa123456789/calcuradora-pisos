@@ -412,7 +412,7 @@ def leer_guias():
     """Guías de src/guias/: lista de (slug, título, descripción, meta, cuerpo)."""
     out = []
     for f in sorted((SRC / "guias").glob("*.html")):
-        txt = f.read_text(encoding="utf-8")
+        txt = con_indices(f.read_text(encoding="utf-8"))
         mm = re.match(r"\s*<!--meta\s*(\{.*?\})\s*-->", txt, re.S)
         m = json.loads(mm.group(1))
         out.append((m["slug"], m["h1"], m["desc"], m, txt[mm.end():].strip()))
@@ -420,6 +420,36 @@ def leer_guias():
 
 
 MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
+
+
+INDICES = json.loads((RAIZ / "data" / "indices.json").read_text(encoding="utf-8"))  # IRAV e IPC del INE: scripts/indices.py
+CON_INDICES = {"calculadora-subida-alquiler", "guia-actualizacion-alquiler-ipc-irav"}
+
+
+def mes_largo(k):
+    return f"{MESES[int(k[5:]) - 1]} de {k[:4]}"
+
+
+def tabla_indices(n=None):
+    """Tabla mes a mes del IRAV y el IPC, del más reciente al más antiguo."""
+    dec = lambda v, d: f"{v:.{d}f}".replace(".", ",")
+    filas = "".join(
+        f'<tr><td>{mes_largo(k).capitalize()}</td><td class="n">{dec(INDICES["irav"][k], 2)} %</td><td class="n">{dec(INDICES["ipc"][k], 1)} %</td>'
+        f'<td class="n">{dec(1000 + INDICES["irav"][k] * 10, 2).replace("1", "1.", 1)} €</td></tr>'
+        for k in sorted(INDICES["irav"], reverse=True)[:n])
+    return ('<div class="scroll"><table class="t"><tr><th>Mes</th><th class="n">IRAV</th><th class="n">IPC</th><th class="n">1.000 € con el IRAV</th></tr>'
+            + filas + '</table></div><p class="note">Fuente: <a href="https://www.ine.es" rel="noopener">INE</a>, variación anual de cada mes. '
+            'La última columna no aplica el tope del 2 %.</p>')
+
+
+def con_indices(txt):
+    """Rellena las marcas [[...]] con el último IRAV e IPC publicados."""
+    k = max(INDICES["irav"])
+    for marca, valor in {"[[MES]]": mes_largo(k), "[[IRAV]]": f'{INDICES["irav"][k]:.2f} %'.replace(".", ","), "[[IPC]]": f'{INDICES["ipc"][k]:.1f} %'.replace(".", ","),
+                         "[[TABLA_ANO]]": tabla_indices(13), "[[TABLA_TODA]]": tabla_indices(),
+                         "__INDICES__": json.dumps({"irav": INDICES["irav"], "ipc": INDICES["ipc"]}, separators=(",", ":"))}.items():
+        txt = txt.replace(marca, valor)
+    return txt
 
 
 def fecha_larga(iso):
@@ -807,7 +837,7 @@ def main():
         esquema = {"@context": "https://schema.org", "@type": "Article", "headline": titulo, "description": desc,
                    "inLanguage": "es", "datePublished": m.get("publicada", FECHA), "dateModified": m.get("revisada", FECHA), "url": url(slug),
                    "author": {"@type": "Person", "name": TITULAR["nombre"]}}
-        esquema["dateModified"] = max(esquema["dateModified"], CAMBIOS.get(slug, FECHA))
+        esquema["dateModified"] = max(esquema["dateModified"], CAMBIOS.get(slug, FECHA), INDICES["actualizado"] if slug in CON_INDICES else FECHA)
         if m.get("faq"):  # la FAQ ya se ve en la página: se declara también como FAQPage
             esquema = {"@context": "https://schema.org", "@graph": [{k: v for k, v in esquema.items() if k != "@context"}, {"@type": "FAQPage", "mainEntity": [
                 {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": re.sub("<[^>]+>", "", a)}} for q, a in m["faq"]]}]}
@@ -817,7 +847,7 @@ def main():
     llms_txt(guias, ccaa)
     para_insertar = []
     for f in sorted(SRC.glob("*.html")):
-        txt = f.read_text(encoding="utf-8")
+        txt = con_indices(f.read_text(encoding="utf-8"))
         mm = re.match(r"\s*<!--meta\s*(\{.*?\})\s*-->", txt, re.S)
         m = json.loads(mm.group(1))
         resto = txt[mm.end():]
@@ -841,6 +871,8 @@ def main():
     lastmod = {u.replace(DOMINIO + "/", ""): CAMBIOS.get(u.replace(DOMINIO + "/", ""), FECHA) for u in urls}
     for s, _, _, m, _ in guias:
         lastmod[s] = max(lastmod[s], m.get("revisada", FECHA))
+    for s in CON_INDICES:
+        lastmod[s] = max(lastmod[s], INDICES["actualizado"])
     (PUB / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"  <url><loc>{u}</loc><lastmod>{lastmod[u.replace(DOMINIO + '/', '')]}</lastmod></url>\n" for u in urls)

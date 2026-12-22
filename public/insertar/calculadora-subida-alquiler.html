@@ -22,12 +22,14 @@
 </div>
 <fieldset><legend>Contrato</legend>
 <label>Renta actual<div class="in"><input id="renta" inputmode="decimal"><span>€/mes</span></div></label>
-<label>Actualización este año<div class="in"><input id="sube" inputmode="decimal"><span>%</span></div></label>
-<label>Tope legal<div class="in"><select id="tope"><option value="2">2 % (vivienda, sin nuevo acuerdo)</option><option value="0">0 % (la renta supera el índice de referencia)</option><option value="">Sin tope (hay acuerdo, o no es vivienda)</option></select></div></label>
+<label>Índice de tu contrato<div class="in"><select id="ind"><option value="irav">IRAV</option><option value="ipc">IPC</option><option value="">Otro porcentaje</option></select></div></label>
+<label>Mes del índice<div class="in"><select id="mes"></select></div></label>
+<label>Porcentaje de subida<div class="in"><input id="sube" inputmode="decimal"><span>%</span></div></label>
+<label>Tope legal<div class="in"><select id="tope"><option value="2">2 % (sin nuevo acuerdo)</option><option value="0">0 % (renta ya sobre el índice)</option><option value="irav">IRAV (con nuevo acuerdo)</option><option value="">Sin tope (no es vivienda)</option></select></div></label>
 <label>Para proyectar: subida media anual<div class="in"><input id="media" inputmode="decimal"><span>%</span></div></label>
 <label>Años de proyección<div class="in"><input id="anos" inputmode="numeric"><span>años</span></div></label>
 </fieldset>
-<p class="note">El porcentaje lo marca tu contrato y el índice oficial del mes de actualización (IRAV o IPC), que publica el INE en <a href="https://www.ine.es" rel="noopener">ine.es</a>. Los ejemplos usan porcentajes ilustrativos: pon el que te corresponda.</p>
+<p class="note">IRAV e IPC: variación anual que publica el <a href="https://www.ine.es" rel="noopener">INE</a>, hasta noviembre de 2026. «Renta ya sobre el índice» se refiere al <a href="https://preciorealdelalquiler.com/guia-serpavi-indice-referencia-alquiler">índice de precios de referencia (SERPAVI)</a> de tu vivienda.</p>
 <p class="err" id="err" role="alert"></p>
 </form>
 <div class="side" aria-live="polite">
@@ -36,7 +38,7 @@
 <div class="big" id="nueva">–</div>
 <p class="sub" id="sub"></p>
 <div class="kpis">
-<div>Sube al mes<strong id="mes">–</strong></div>
+<div>Sube al mes<strong id="almes">–</strong></div>
 <div>Sube al año<strong id="ano">–</strong></div>
 <div id="kFin">Renta al final<strong id="fin">–</strong></div>
 <div>Pagado en el periodo<strong id="tot">–</strong></div>
@@ -57,13 +59,26 @@
 const {$, eur, pct, leer, iniciar} = CP;
 const ids = ['renta','sube','media','anos'];
 const P = [
-{renta:850,sube:2.5,media:2.5,anos:5},
-{renta:1200,sube:2,media:2.5,anos:5},
-{renta:400,sube:3,media:3,anos:3}];
+{renta:850,media:2,anos:5},
+{renta:1200,media:2,anos:5},
+{renta:400,media:2,anos:3}];
+const IND = {"irav":{"2024-11":2.2,"2024-12":2.28,"2025-01":2.19,"2025-02":2.08,"2025-03":1.98,"2025-04":2.09,"2025-05":1.99,"2025-06":2.1,"2025-07":2.15,"2025-08":2.19,"2025-09":2.22,"2025-10":2.25,"2025-11":2.29,"2025-12":2.32,"2026-01":2.14,"2026-02":2.16,"2026-03":2.47,"2026-04":2.4,"2026-05":2.48,"2026-06":2.44,"2026-07":2.49,"2026-08":2.47,"2026-09":2.54,"2026-10":2.57,"2026-11":2.32},"ipc":{"2024-11":2.4,"2024-12":2.8,"2025-01":2.9,"2025-02":3.0,"2025-03":2.3,"2025-04":2.2,"2025-05":2.0,"2025-06":2.3,"2025-07":2.7,"2025-08":2.7,"2025-09":3.0,"2025-10":3.1,"2025-11":3.0,"2025-12":2.9,"2026-01":2.3,"2026-02":2.3,"2026-03":3.4,"2026-04":3.2,"2026-05":3.2,"2026-06":3.2,"2026-07":3.6,"2026-08":4.3,"2026-09":4.9,"2026-10":4.9,"2026-11":4.0}}, MES = 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' ');
+const mesLargo = k => MES[+k.slice(5) - 1] + ' de ' + k.slice(0, 4);
+// Del más antiguo al más nuevo: así los enlaces compartidos, que guardan la posición, siguen valiendo cuando se añade un mes.
+const meses = Object.keys(IND.irav).sort();
+$('mes').innerHTML = meses.map(k => `<option value="${k}">${mesLargo(k)}</option>`).join('');
+$('mes').value = meses[meses.length - 1];
+const poner = () => { const s = IND[$('ind').value]; if (s) $('sube').value = String(s[$('mes').value]).replace('.', ','); };
+// En los dos sucesos: el cálculo salta con el primero (input) y un enlace compartido solo lanza change.
+['ind', 'mes'].forEach(k => ['input', 'change'].forEach(ev => $(k).addEventListener(ev, poner)));
+poner();
 function calc(){
   const v = leer(ids, 'err', v => !(v.renta > 0) ? 'Pon una renta mayor que cero.' : v.sube > 50 || v.media > 50 ? 'Revisa el porcentaje: parece demasiado alto.' : !(v.anos >= 1 && v.anos <= 20) ? 'Proyecta entre 1 y 20 años.' : '');
   if (!v) return;
-  const lim = $('tope').value === '' ? Infinity : +$('tope').value, sube = Math.min(v.sube, lim);
+  // Si se escribe otro porcentaje (o llega en un enlace), ya no es el del índice elegido.
+  if ($('ind').value && v.sube !== IND[$('ind').value][$('mes').value]) $('ind').value = '';
+  const mes = $('mes').value, t = $('tope').value, irav = IND.irav[mes];
+  const lim = t === '' ? Infinity : t === 'irav' ? irav : Math.min(+t, irav), sube = Math.min(v.sube, lim);
   const nueva = v.renta * (1 + sube / 100), dif = nueva - v.renta;
   const anos = Math.round(v.anos);
   let r = nueva, tot = 0, filas = `<tr><th>Año</th><th class="n">Renta al mes</th><th class="n">Al año</th><th class="n">Más que hoy</th></tr>`;
@@ -73,8 +88,9 @@ function calc(){
     filas += `<tr><td>${a === 1 ? 'Año 1 (esta subida)' : 'Año ' + a}</td><td class="n">${eur(r, 2)}</td><td class="n">${eur(r * 12)}</td><td class="n">${eur((r - v.renta) * 12)}</td></tr>`;
   }
   $('nueva').textContent = eur(nueva, 2);
-  $('sub').textContent = `Antes ${eur(v.renta, 2)} al mes, con una actualización del ${pct(sube, 2)}.` + (sube < v.sube ? ` Tu índice da un ${pct(v.sube, 2)}, pero se aplica el tope legal.` : '');
-  $('mes').textContent = '+' + eur(dif, 2);
+  $('sub').textContent = `Antes ${eur(v.renta, 2)} al mes, con una actualización del ${pct(sube, 2)}.` + (sube < v.sube ? ` El ${{irav: 'IRAV', ipc: 'IPC'}[$('ind').value] || 'porcentaje'}${$('ind').value ? ' de ' + mesLargo(mes) : ' que has puesto'} es del ${pct(v.sube, 2)}, pero se aplica el tope legal.` : '')
+    + (t !== '' && t !== 'irav' && mes < '2026-09' ? ' Ojo: este tope solo vale para actualizaciones desde el 8 de octubre de 2026.' : '');
+  $('almes').textContent = '+' + eur(dif, 2);
   $('ano').textContent = '+' + eur(dif * 12);
   $('fin').textContent = eur(r, 2);
   $('tot').textContent = eur(tot);

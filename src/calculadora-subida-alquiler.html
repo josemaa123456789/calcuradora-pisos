@@ -2,12 +2,13 @@
 "slug": "calculadora-subida-alquiler",
 "title": "Calculadora de la subida del alquiler 2027 (IRAV e IPC)",
 "h1": "Calculadora de la subida del alquiler en 2027",
-"desc": "Calcula la subida del alquiler en 2027 con el tope del 2 % y el IRAV o el IPC de tu mes: nueva renta, cuánto sube al mes y al año y si te la pueden aplicar.",
-"lead": "Pon la renta actual y el porcentaje del índice que fija tu contrato (IRAV, IPC u otro) para el mes en que se actualiza. Aplicamos el tope legal del 2 % y ves la nueva renta, cuánto sube y cómo evolucionaría en los próximos años.",
+"desc": "Calcula la subida del alquiler con el IRAV y el IPC oficiales ya puestos, mes a mes, y el tope del 2 %. Último IRAV: [[IRAV]] ([[MES]]).",
+"lead": "Pon la renta y elige el índice de tu contrato y el mes: el IRAV y el IPC del INE ya están puestos. Aplicamos el tope legal del 2 % y ves la nueva renta, cuánto sube y cómo evolucionaría.",
 "faq": [
+["¿Cuál es el último IRAV publicado?", "El de [[MES]]: [[IRAV]]. Ese mismo mes el IPC fue del [[IPC]]. Aunque el índice sea mayor, hasta el 31 de diciembre de 2027 la subida de un alquiler de vivienda no puede pasar del 2 % si no hay un nuevo acuerdo."],
 ["¿Cuánto puede subir el alquiler en 2027?", "Como máximo un 2 % si no hay un nuevo acuerdo entre propietario e inquilino. Es el tope que fija el Real Decreto-ley 29/2026 para las actualizaciones que toquen entre el 8 de octubre de 2026 y el 31 de diciembre de 2027. Si el índice de tu contrato da menos, se aplica el índice. Si la renta ya supera el índice de precios de referencia de la vivienda, no sube."],
 ["¿Cuánto puede subir el alquiler cada año?", "Lo que diga el contrato. Si no dice nada, la renta no se actualiza. En vivienda habitual, la Ley de Arrendamientos Urbanos solo permite actualizarla una vez al año, en la fecha en que se cumple cada año de contrato."],
-["¿Qué es el IRAV?", "Es el Índice de Referencia para la Actualización de Arrendamientos de Vivienda que publica el INE cada mes desde 2025. Es el límite de la subida anual en los alquileres de vivienda. Consulta el valor del mes que te toque en la web del INE (ine.es)."],
+["¿Qué es el IRAV?", "Es el Índice de Referencia para la Actualización de Arrendamientos de Vivienda que publica el INE cada mes desde 2025. Es el límite de la subida anual en los alquileres de vivienda. En esta página tienes la tabla con el valor de cada mes."],
 ["¿Y si mi contrato dice que se actualiza con el IPC?", "Se aplica el IPC, pero la subida no puede pasar del IRAV. Desde octubre de 2026 ese límite vale también para los contratos anteriores a mayo de 2023. Y hasta el 31 de diciembre de 2027, sin un nuevo acuerdo, tampoco puede pasar del 2 %."],
 ["¿Tiene que avisar el propietario?", "Sí. La actualización se hace previa notificación por escrito de la parte interesada, indicando el porcentaje aplicado y, si se pide, el certificado del índice del INE."]
 ]
@@ -21,12 +22,14 @@
 </div>
 <fieldset><legend>Contrato</legend>
 <label>Renta actual<div class="in"><input id="renta" inputmode="decimal"><span>€/mes</span></div></label>
-<label>Actualización este año<div class="in"><input id="sube" inputmode="decimal"><span>%</span></div></label>
-<label>Tope legal<div class="in"><select id="tope"><option value="2">2 % (vivienda, sin nuevo acuerdo)</option><option value="0">0 % (la renta supera el índice de referencia)</option><option value="">Sin tope (hay acuerdo, o no es vivienda)</option></select></div></label>
+<label>Índice de tu contrato<div class="in"><select id="ind"><option value="irav">IRAV</option><option value="ipc">IPC</option><option value="">Otro porcentaje</option></select></div></label>
+<label>Mes del índice<div class="in"><select id="mes"></select></div></label>
+<label>Porcentaje de subida<div class="in"><input id="sube" inputmode="decimal"><span>%</span></div></label>
+<label>Tope legal<div class="in"><select id="tope"><option value="2">2 % (sin nuevo acuerdo)</option><option value="0">0 % (renta ya sobre el índice)</option><option value="irav">IRAV (con nuevo acuerdo)</option><option value="">Sin tope (no es vivienda)</option></select></div></label>
 <label>Para proyectar: subida media anual<div class="in"><input id="media" inputmode="decimal"><span>%</span></div></label>
 <label>Años de proyección<div class="in"><input id="anos" inputmode="numeric"><span>años</span></div></label>
 </fieldset>
-<p class="note">El porcentaje lo marca tu contrato y el índice oficial del mes de actualización (IRAV o IPC), que publica el INE en <a href="https://www.ine.es" rel="noopener">ine.es</a>. Los ejemplos usan porcentajes ilustrativos: pon el que te corresponda.</p>
+<p class="note">IRAV e IPC: variación anual que publica el <a href="https://www.ine.es" rel="noopener">INE</a>, hasta [[MES]]. «Renta ya sobre el índice» se refiere al <a href="https://preciorealdelalquiler.com/guia-serpavi-indice-referencia-alquiler">índice de precios de referencia (SERPAVI)</a> de tu vivienda.</p>
 <p class="err" id="err" role="alert"></p>
 </form>
 <div class="side" aria-live="polite">
@@ -35,7 +38,7 @@
 <div class="big" id="nueva">–</div>
 <p class="sub" id="sub"></p>
 <div class="kpis">
-<div>Sube al mes<strong id="mes">–</strong></div>
+<div>Sube al mes<strong id="almes">–</strong></div>
 <div>Sube al año<strong id="ano">–</strong></div>
 <div id="kFin">Renta al final<strong id="fin">–</strong></div>
 <div>Pagado en el periodo<strong id="tot">–</strong></div>
@@ -49,6 +52,11 @@
 </div>
 </div>
 <!--extra-->
+<section class="band" id="irav"><div class="wrap">
+<h2 class="s">IRAV e IPC mes a mes para actualizar el alquiler</h2>
+<p class="lead">El último IRAV publicado es el de [[MES]]: <b>[[IRAV]]</b>. El IPC de ese mes fue del [[IPC]]. Los meses anteriores están en la <a href="/guia-actualizacion-alquiler-ipc-irav#tabla">tabla completa</a>.</p>
+[[TABLA_ANO]]
+</div></section>
 <section class="band alt"><div class="wrap cols">
 <div>
 <h2 class="s">La subida del alquiler en 2027</h2>
@@ -63,7 +71,7 @@
 <div>
 <h2 class="s">Qué mes se toma</h2>
 <p>Lo habitual es tomar el último valor del índice publicado en la fecha en que se cumple cada año de contrato, normalmente el del mes anterior. Si tu contrato fija otro mes o un índice distinto, manda el contrato.</p>
-<p>Los valores del IRAV y del IPC se consultan en <a href="https://www.ine.es" rel="noopener">ine.es</a>. Para entender cada índice y qué te toca, lee la <a href="/guia-actualizacion-alquiler-ipc-irav">guía de la actualización del alquiler (IPC e IRAV)</a>.</p>
+<p>Para entender cada índice y qué te toca, lee la <a href="/guia-actualizacion-alquiler-ipc-irav">guía de la actualización del alquiler (IPC e IRAV)</a>.</p>
 </div>
 </div></section>
 <!--/extra-->
@@ -71,13 +79,26 @@
 const {$, eur, pct, leer, iniciar} = CP;
 const ids = ['renta','sube','media','anos'];
 const P = [
-{renta:850,sube:2.5,media:2.5,anos:5},
-{renta:1200,sube:2,media:2.5,anos:5},
-{renta:400,sube:3,media:3,anos:3}];
+{renta:850,media:2,anos:5},
+{renta:1200,media:2,anos:5},
+{renta:400,media:2,anos:3}];
+const IND = __INDICES__, MES = 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' ');
+const mesLargo = k => MES[+k.slice(5) - 1] + ' de ' + k.slice(0, 4);
+// Del más antiguo al más nuevo: así los enlaces compartidos, que guardan la posición, siguen valiendo cuando se añade un mes.
+const meses = Object.keys(IND.irav).sort();
+$('mes').innerHTML = meses.map(k => `<option value="${k}">${mesLargo(k)}</option>`).join('');
+$('mes').value = meses[meses.length - 1];
+const poner = () => { const s = IND[$('ind').value]; if (s) $('sube').value = String(s[$('mes').value]).replace('.', ','); };
+// En los dos sucesos: el cálculo salta con el primero (input) y un enlace compartido solo lanza change.
+['ind', 'mes'].forEach(k => ['input', 'change'].forEach(ev => $(k).addEventListener(ev, poner)));
+poner();
 function calc(){
   const v = leer(ids, 'err', v => !(v.renta > 0) ? 'Pon una renta mayor que cero.' : v.sube > 50 || v.media > 50 ? 'Revisa el porcentaje: parece demasiado alto.' : !(v.anos >= 1 && v.anos <= 20) ? 'Proyecta entre 1 y 20 años.' : '');
   if (!v) return;
-  const lim = $('tope').value === '' ? Infinity : +$('tope').value, sube = Math.min(v.sube, lim);
+  // Si se escribe otro porcentaje (o llega en un enlace), ya no es el del índice elegido.
+  if ($('ind').value && v.sube !== IND[$('ind').value][$('mes').value]) $('ind').value = '';
+  const mes = $('mes').value, t = $('tope').value, irav = IND.irav[mes];
+  const lim = t === '' ? Infinity : t === 'irav' ? irav : Math.min(+t, irav), sube = Math.min(v.sube, lim);
   const nueva = v.renta * (1 + sube / 100), dif = nueva - v.renta;
   const anos = Math.round(v.anos);
   let r = nueva, tot = 0, filas = `<tr><th>Año</th><th class="n">Renta al mes</th><th class="n">Al año</th><th class="n">Más que hoy</th></tr>`;
@@ -87,8 +108,9 @@ function calc(){
     filas += `<tr><td>${a === 1 ? 'Año 1 (esta subida)' : 'Año ' + a}</td><td class="n">${eur(r, 2)}</td><td class="n">${eur(r * 12)}</td><td class="n">${eur((r - v.renta) * 12)}</td></tr>`;
   }
   $('nueva').textContent = eur(nueva, 2);
-  $('sub').textContent = `Antes ${eur(v.renta, 2)} al mes, con una actualización del ${pct(sube, 2)}.` + (sube < v.sube ? ` Tu índice da un ${pct(v.sube, 2)}, pero se aplica el tope legal.` : '');
-  $('mes').textContent = '+' + eur(dif, 2);
+  $('sub').textContent = `Antes ${eur(v.renta, 2)} al mes, con una actualización del ${pct(sube, 2)}.` + (sube < v.sube ? ` El ${{irav: 'IRAV', ipc: 'IPC'}[$('ind').value] || 'porcentaje'}${$('ind').value ? ' de ' + mesLargo(mes) : ' que has puesto'} es del ${pct(v.sube, 2)}, pero se aplica el tope legal.` : '')
+    + (t !== '' && t !== 'irav' && mes < '2026-09' ? ' Ojo: este tope solo vale para actualizaciones desde el 8 de octubre de 2026.' : '');
+  $('almes').textContent = '+' + eur(dif, 2);
   $('ano').textContent = '+' + eur(dif * 12);
   $('fin').textContent = eur(r, 2);
   $('tot').textContent = eur(tot);
