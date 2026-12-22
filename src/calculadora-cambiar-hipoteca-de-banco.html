@@ -8,8 +8,9 @@
 ["¿Qué es la subrogación de hipoteca?", "Es llevar tu hipoteca a otro banco que te ofrece mejores condiciones: el banco nuevo paga la deuda al antiguo y pasa a ser tu acreedor. Si en lugar de irte renegocias con tu propio banco, se llama novación. En los dos casos sigues con la misma hipoteca sobre la vivienda, sin firmar una nueva."],
 ["¿Cuánto me puede cobrar mi banco si me voy?", "Lo que diga tu escritura, con los límites de la Ley 5/2019 de crédito inmobiliario. Si pasas de tipo variable a fijo por subrogación o novación, la compensación no puede superar el 0,15 % del capital durante los tres primeros años de la hipoteca, y después no te pueden cobrar nada. En los demás casos rigen los límites generales del reembolso anticipado: en las fijas, el 2 % los diez primeros años y el 1,5 % después; en las variables, el 0,25 % los tres primeros años o el 0,15 % los cinco primeros, según lo pactado. Nunca más que la pérdida real del banco."],
 ["¿Mi banco puede igualar la oferta?", "Sí. Cuando el banco nuevo le notifica la oferta, el tuyo tiene un plazo para mejorarla. Si la iguala, la operación se queda en una novación con tu banco. Por eso conviene llevar la oferta por escrito: es tu mejor argumento para negociar."],
-["¿Qué gastos tiene cambiar de banco?", "Depende de la operación y de la entidad: suele haber una tasación nueva y los costes de notaría, registro y gestoría de la escritura de subrogación o novación. Pide el desglose por escrito, junto con la FEIN de la oferta, y ponlo en la casilla de gastos. Si la oferta te obliga a contratar seguros u otros productos, mete su coste en vinculaciones."],
-["¿Cómo sé si me compensa?", "Mira el ahorro neto: lo que dejas de pagar en intereses menos la comisión, los gastos y lo que te cuestan los productos vinculados durante los años que quedan. Si sale positivo y lo recuperas en pocos meses, compensa. Si te queda poco plazo o poco capital, el ahorro suele ser pequeño."]
+["¿Qué gastos tiene cambiar de banco?", "Depende de la operación y de la entidad: suele haber una tasación nueva y los costes de notaría, registro y gestoría de la escritura de subrogación o novación. Pide el desglose por escrito, junto con la FEIN de la oferta, y ponlo en la casilla de gastos. Si tu hipoteca o la oferta te obligan a contratar seguros u otros productos, pon lo que cuestan al año en la casilla de productos vinculados de cada una."],
+["¿Cómo sé si me compensa?", "Mira el ahorro neto: lo que pagarías en total hasta el final con tu hipoteca de hoy, frente a lo que pagarías con la oferta sumando la comisión, los gastos y los productos vinculados de cada una. Si sale positivo y lo recuperas en pocos meses, compensa. Si te queda poco plazo o poco capital, el ahorro suele ser pequeño."],
+["¿Y si alargo el plazo al cambiar?", "La cuota baja, pero pagas durante más años y casi siempre más intereses en total. Por eso la calculadora compara lo que pagas hasta el final, no solo la cuota, y te avisa cuando el plazo nuevo es más largo."]
 ]
 } -->
 <div class="top">
@@ -18,29 +19,32 @@
 <button type="button" data-p="0">Bajar 1 punto</button>
 <button type="button" data-p="1">De variable a fija</button>
 <button type="button" data-p="2">Poco plazo</button>
+<button type="button" data-p="3">Alargar el plazo</button>
 </div>
 <fieldset><legend>Tu hipoteca hoy</legend>
 <label>Capital pendiente<div class="in"><input id="cap" inputmode="decimal"><span>€</span></div></label>
 <label>Años que te quedan<div class="in"><input id="anos" inputmode="decimal"><span>años</span></div></label>
 <label>Interés actual<div class="in"><input id="t0" inputmode="decimal"><span>%</span></div></label>
+<label>Seguros y productos vinculados<div class="in"><input id="p0" inputmode="decimal"><span>€/año</span></div></label>
 </fieldset>
 <fieldset><legend>La oferta nueva</legend>
 <label>Interés de la oferta<div class="in"><input id="t1" inputmode="decimal"><span>%</span></div></label>
+<label>Plazo de la oferta<div class="in"><input id="a1" inputmode="decimal"><span>años</span></div></label>
+<label>Seguros y productos vinculados<div class="in"><input id="p1" inputmode="decimal"><span>€/año</span></div></label>
 <label>Comisión de tu banco por irte<div class="in"><input id="com" inputmode="decimal"><span>%</span></div></label>
 <label>Gastos (tasación, notaría, registro, gestoría)<div class="in"><input id="gas" inputmode="decimal"><span>€</span></div></label>
-<label>Vinculaciones nuevas al año<div class="in"><input id="vin" inputmode="decimal"><span>€/año</span></div></label>
 </fieldset>
-<p class="note">Cálculo con los dos intereses fijos durante el resto del préstamo y el mismo plazo. Si alguna es variable, pon el interés que pagarías hoy (euríbor más diferencial). Los gastos son los que te den por escrito: aquí no se presupone ninguno.</p>
+<p class="note">Cálculo con los dos intereses fijos durante el resto del préstamo. Si alguna es variable, pon el interés que pagarías hoy (euríbor más diferencial). Si no cambias el plazo, pon en la oferta los mismos años que te quedan. Los gastos son los que te den por escrito: aquí no se presupone ninguno.</p>
 <p class="err" id="err" role="alert"></p>
 </form>
 <div class="side" aria-live="polite">
 <div class="res">
-<div class="k">Ahorro neto en lo que te queda de hipoteca</div>
+<div class="k">Ahorro neto hasta el final de la hipoteca</div>
 <div class="big" id="neto">–</div>
 <p class="sub" id="sub"></p>
 <div class="kpis">
-<div>Cuota actual<strong id="c0">–</strong></div>
-<div>Cuota con la oferta<strong id="c1">–</strong></div>
+<div>Pagas al mes ahora<strong id="c0">–</strong></div>
+<div>Pagarías al mes<strong id="c1">–</strong></div>
 <div>Lo que pagas al entrar<strong id="coste">–</strong></div>
 <div>Lo recuperas en<strong id="rec">–</strong></div>
 </div>
@@ -54,34 +58,43 @@
 </div>
 <!--script-->
 const {$, eur, cuota: cuotaF, leer, iniciar} = CP;
-const ids = ['cap','anos','t0','t1','com','gas','vin'];
+const ids = ['cap','anos','t0','p0','t1','a1','p1','com','gas'];
 const P = [
-{cap:150000,anos:22,t0:3.5,t1:2.5,com:0,gas:600,vin:0},
-{cap:180000,anos:27,t0:3.6,t1:2.9,com:0.15,gas:900,vin:250},
-{cap:60000,anos:8,t0:3,t1:2.4,com:0.25,gas:900,vin:300}];
+{cap:150000,anos:22,t0:3.5,p0:0,t1:2.5,a1:22,p1:0,com:0,gas:600},
+{cap:180000,anos:27,t0:3.6,p0:0,t1:2.9,a1:27,p1:250,com:0.15,gas:900},
+{cap:60000,anos:8,t0:3,p0:0,t1:2.4,a1:8,p1:300,com:0.25,gas:900},
+{cap:180000,anos:18,t0:3.2,p0:500,t1:2.9,a1:28,p1:500,com:0,gas:300}];
 const meses = m => { const a = Math.floor(m / 12), r = m % 12; return (a ? a + (a === 1 ? ' año' : ' años') : '') + (a && r ? ' y ' : '') + (r ? r + (r === 1 ? ' mes' : ' meses') : '') || '0 meses'; };
+const anos = n => meses(n);
 function calc(){
-  const v = leer(ids, 'err', v => !(v.cap > 0) ? 'Pon el capital pendiente.' : !(v.anos > 0 && v.anos <= 40) ? 'Los años que quedan deben estar entre 0 y 40.' : v.t0 > 20 || v.t1 > 20 ? 'Revisa los intereses: parecen demasiado altos.' : v.com > 5 ? 'Revisa la comisión: parece demasiado alta.' : '');
+  const v = leer(ids, 'err', v => !(v.cap > 0) ? 'Pon el capital pendiente.' : !(v.anos > 0 && v.anos <= 40) ? 'Los años que quedan deben estar entre 0 y 40.' : !(v.a1 > 0 && v.a1 <= 40) ? 'El plazo de la oferta debe estar entre 0 y 40 años.' : v.t0 > 20 || v.t1 > 20 ? 'Revisa los intereses: parecen demasiado altos.' : v.com > 5 ? 'Revisa la comisión: parece demasiado alta.' : '');
   if (!v) return;
-  const n = Math.round(v.anos * 12);
-  const c0 = cuotaF(v.cap, v.t0, n), c1 = cuotaF(v.cap, v.t1, n);
-  const I0 = c0 * n - v.cap, I1 = c1 * n - v.cap;
-  const comision = v.cap * (v.com || 0) / 100, entrada = comision + (v.gas || 0), vinc = (v.vin || 0) / 12;
-  const ahMes = c0 - c1 - vinc, neto = I0 - I1 - entrada - vinc * n;
+  const n0 = Math.round(v.anos * 12), n1 = Math.round(v.a1 * 12);
+  const c0 = cuotaF(v.cap, v.t0, n0), c1 = cuotaF(v.cap, v.t1, n1);
+  const I0 = c0 * n0 - v.cap, I1 = c1 * n1 - v.cap;
+  const v0 = (v.p0 || 0) / 12, v1 = (v.p1 || 0) / 12;
+  const comision = v.cap * (v.com || 0) / 100, entrada = comision + (v.gas || 0);
+  const tot0 = c0 * n0 + v0 * n0, tot1 = c1 * n1 + v1 * n1 + entrada;
+  const m0 = c0 + v0, m1 = c1 + v1, ahMes = m0 - m1, neto = tot0 - tot1;
+  const largo = n1 > n0;
   $('neto').textContent = eur(neto);
-  $('c0').textContent = eur(c0) + '/mes';
-  $('c1').textContent = eur(c1) + '/mes';
+  $('c0').textContent = eur(m0) + '/mes';
+  $('c1').textContent = eur(m1) + '/mes';
   $('coste').textContent = eur(entrada);
-  $('rec').textContent = ahMes <= 0 ? 'nunca' : entrada <= 0 ? 'desde el primer mes' : Math.ceil(entrada / ahMes) > n ? 'no da tiempo' : meses(Math.ceil(entrada / ahMes));
-  $('sub').textContent = neto > 0 ? `Pagas ${eur(c0 - c1)} menos de cuota al mes${vinc > 0 ? ' y ' + eur(vinc) + ' al mes en vinculaciones' : ''}. Ya descontados la comisión y los gastos.` : 'Con estos datos no compensa: la comisión, los gastos o las vinculaciones se comen el ahorro de intereses.';
-  $('mini').innerHTML = `<span>Ahorro neto: ${eur(neto)}</span><span>Cuota: ${eur(c1)}</span>`;
-  $('tp').textContent = neto > 0 ? `Si tu banco te iguala la oferta sin gastos, el ahorro sería de ${eur(I0 - I1)}: llévale la oferta por escrito antes de firmar.` : 'Prueba a negociar con tu propio banco (novación) o a pedir menos vinculaciones.';
+  $('rec').textContent = ahMes <= 0 ? 'nunca' : neto <= 0 ? 'no compensa' : entrada <= 0 ? 'desde el primer mes' : Math.ceil(entrada / ahMes) > n1 ? 'no da tiempo' : meses(Math.ceil(entrada / ahMes));
+  const aviso = largo ? ` Ojo: alargas el plazo ${anos(n1 - n0)}, así que pagarías durante más tiempo.` : '';
+  $('sub').textContent = neto > 0
+    ? `Pagas ${eur(ahMes)} menos al mes, contando cuota y productos vinculados. Ya descontados la comisión y los gastos.` + aviso
+    : (ahMes > 0 ? `Pagarías ${eur(ahMes)} menos al mes, pero en total pagarías más: ${largo ? 'el plazo más largo, ' : ''}la comisión, los gastos o los productos vinculados se comen el ahorro.` : 'Con estos datos no compensa: pagarías más al mes y más en total.') + (neto > 0 ? '' : aviso);
+  $('mini').innerHTML = `<span>Ahorro neto: ${eur(neto)}</span><span>Al mes: ${eur(m1)}</span>`;
+  $('tp').textContent = neto > 0 ? `Si tu banco te iguala la oferta sin gastos, el ahorro sería de ${eur(neto + entrada)}: llévale la oferta por escrito antes de firmar.` : 'Prueba a negociar con tu propio banco (novación), a pedir menos productos vinculados o a no alargar el plazo.';
   $('tab').innerHTML = `<tr><th></th><th class="n">Seguir igual</th><th class="n">Con la oferta</th></tr>
+<tr><td>Plazo</td><td class="n">${anos(n0)}</td><td class="n">${anos(n1)}</td></tr>
 <tr><td>Cuota</td><td class="n">${eur(c0)}</td><td class="n">${eur(c1)}</td></tr>
 <tr><td>Intereses que quedan</td><td class="n">${eur(I0)}</td><td class="n">${eur(I1)}</td></tr>
+<tr><td>Productos vinculados hasta el final</td><td class="n">${eur(v0 * n0)}</td><td class="n">${eur(v1 * n1)}</td></tr>
 <tr><td>Comisión de tu banco</td><td class="n">–</td><td class="n">${eur(comision)}</td></tr>
 <tr><td>Gastos de la operación</td><td class="n">–</td><td class="n">${eur(v.gas || 0)}</td></tr>
-<tr><td>Vinculaciones hasta el final</td><td class="n">–</td><td class="n">${eur(vinc * n)}</td></tr>
-<tr><td><b>Total que pagas</b></td><td class="n"><b>${eur(c0 * n)}</b></td><td class="n"><b>${eur(c1 * n + entrada + vinc * n)}</b></td></tr>`;
+<tr><td><b>Total que pagas</b></td><td class="n"><b>${eur(tot0)}</b></td><td class="n"><b>${eur(tot1)}</b></td></tr>`;
 }
 iniciar(ids, calc, P);
