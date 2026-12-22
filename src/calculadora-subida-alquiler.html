@@ -1,14 +1,14 @@
 <!--meta {
 "slug": "calculadora-subida-alquiler",
-"title": "Calculadora de la subida del alquiler 2027 (IRAV e IPC)",
+"title": "Calculadora subida alquiler 2027: tope del 2 %, IRAV e IPC",
 "h1": "Calculadora de la subida del alquiler en 2027",
-"desc": "Calcula la subida del alquiler en 2027 con el IRAV o el IPC que publique el INE para tu mes de actualización: nueva renta, subida al mes y al año.",
-"lead": "Pon la renta actual y el porcentaje del índice que fija tu contrato (IRAV, IPC u otro) para el mes en que se actualiza. Ves la nueva renta, cuánto sube y cómo evolucionaría en los próximos años.",
+"desc": "Calcula cuánto te pueden subir el alquiler en 2027 con el tope legal del 2 % (RDL 29/2026), el IRAV o el IPC: nueva renta, subida al mes y al año.",
+"lead": "Pon la renta actual y el índice que fija tu contrato (IRAV, IPC u otro). La calculadora aplica el tope legal del 2 %, vigente hasta el 31 de diciembre de 2027, y te dice la nueva renta y cuánto sube.",
 "faq": [
-["¿Cuánto subirá el alquiler en 2027?", "Aún no se sabe. A fecha de diciembre de 2026 el INE no ha publicado ningún valor del IRAV ni del IPC de 2027. Cada contrato se actualiza con el índice del mes que le corresponde (lo habitual es el último publicado en la fecha de actualización, normalmente el del mes anterior), así que la subida de enero no tiene por qué coincidir con la de junio. Cuando el INE publique el de tu mes, ponlo en la calculadora."],
-["¿Cuánto puede subir el alquiler cada año?", "Lo que diga el contrato. Si no dice nada, la renta no se actualiza. En vivienda habitual, la Ley de Arrendamientos Urbanos solo permite actualizarla una vez al año, en la fecha en que se cumple cada año de contrato."],
-["¿Qué es el IRAV?", "Es el Índice de Referencia para la Actualización de Arrendamientos de Vivienda que publica el INE cada mes desde 2025, creado por la Ley 12/2023 por el derecho a la vivienda. En los contratos de vivienda habitual firmados desde el 26 de mayo de 2023 que se actualizan por un índice, sirve de límite a la subida. Consulta el valor del mes que te toque en la web del INE (ine.es)."],
-["¿Y si mi contrato dice que se actualiza con el IPC?", "En contratos anteriores al 26 de mayo de 2023 se aplica lo que se pactó, normalmente la variación anual del IPC del mes anterior a la actualización. Puedes consultarla en el INE. Si tienes dudas sobre qué índice te corresponde, revisa el contrato o pregunta a una asociación de consumidores o inquilinos."],
+["¿Cuánto subirá el alquiler en 2027?", "Como mucho un 2 %, salvo que casero e inquilino pacten otra cosa. Es el tope del Real Decreto-ley 29/2026 para las actualizaciones que toquen entre el 8 de octubre de 2026 y el 31 de diciembre de 2027. Si el índice de tu contrato es más bajo, se aplica el índice. Y si tu renta ya supera el máximo del sistema de índices de referencia del Ministerio de Vivienda, no puede subir."],
+["¿Cuánto puede subir el alquiler cada año?", "Lo que diga el contrato, con los topes legales. Si no prevé la actualización, la renta no sube. En vivienda habitual, la Ley de Arrendamientos Urbanos solo permite actualizarla una vez al año, en la fecha en que se cumple cada año de contrato."],
+["¿Qué es el IRAV?", "Es el Índice de Referencia para la Actualización de Arrendamientos de Vivienda que publica el INE cada mes desde 2025, creado por la Ley 12/2023 por el derecho a la vivienda. La Ley de Arrendamientos Urbanos lo fija como máximo de la actualización anual; hasta el 31 de diciembre de 2027, además, sin un nuevo pacto la subida no puede pasar del 2 %. Consulta el valor del mes que te toque en la web del INE (ine.es)."],
+["¿Y si mi contrato dice que se actualiza con el IPC?", "El tope del 2 % también vale para esos contratos: la norma no distingue por fecha de firma. Aunque el IPC sea más alto, sin un nuevo pacto entre las partes la subida no puede pasar del 2 % hasta el 31 de diciembre de 2027. Si tienes dudas, revisa el contrato o pregunta a una asociación de consumidores o inquilinos."],
 ["¿Tiene que avisar el propietario?", "Sí. La actualización se hace previa notificación por escrito de la parte interesada, indicando el porcentaje aplicado y, si se pide, el certificado del índice del INE."]
 ]
 } -->
@@ -21,11 +21,12 @@
 </div>
 <fieldset><legend>Contrato</legend>
 <label>Renta actual<div class="in"><input id="renta" inputmode="decimal"><span>€/mes</span></div></label>
-<label>Actualización este año<div class="in"><input id="sube" inputmode="decimal"><span>%</span></div></label>
+<label>Índice de tu contrato<div class="in"><input id="sube" inputmode="decimal"><span>%</span></div></label>
+<label>¿Qué caso es el tuyo?<div class="in"><select id="caso"><option value="tope">No hemos pactado otra subida (tope del 2 %)</option><option value="pacto">Hemos pactado otra subida</option><option value="cero">Mi renta supera el índice de referencia</option><option value="libre">Se actualiza a partir de 2028</option></select></div></label>
 <label>Para proyectar: subida media anual<div class="in"><input id="media" inputmode="decimal"><span>%</span></div></label>
 <label>Años de proyección<div class="in"><input id="anos" inputmode="numeric"><span>años</span></div></label>
 </fieldset>
-<p class="note">El porcentaje lo marca tu contrato y el índice oficial del mes de actualización (IRAV o IPC), que publica el INE en <a href="https://www.ine.es" rel="noopener">ine.es</a>. Los ejemplos usan porcentajes ilustrativos: pon el que te corresponda.</p>
+<p class="note">El porcentaje lo marca tu contrato y el índice oficial del mes de actualización (IRAV o IPC), que publica el INE en <a href="https://www.ine.es" rel="noopener">ine.es</a>. Los ejemplos usan porcentajes ilustrativos: pon el que te corresponda. Si habéis pactado otra subida, escribe la pactada, que no puede pasar del IRAV.</p>
 <p class="err" id="err" role="alert"></p>
 </form>
 <div class="side" aria-live="polite">
@@ -51,10 +52,11 @@
 <section class="band alt"><div class="wrap cols">
 <div>
 <h2 class="s">La subida del alquiler en 2027</h2>
-<p>En diciembre de 2026 todavía no hay ningún índice de 2027 publicado. Esta calculadora no da por hecho ninguna cifra: <b>usa el índice del mes de actualización que publique el INE</b> y pon tú el porcentaje cuando salga.</p>
+<p>El <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2026-20823" rel="noopener">Real Decreto-ley 29/2026</a> (disposición final sexta) limita las subidas de los contratos de vivienda cuya actualización anual toque <b>entre el 8 de octubre de 2026 y el 31 de diciembre de 2027</b>. El Congreso lo convalidó en noviembre de 2026.</p>
 <ul>
-<li><b>Contratos de vivienda habitual firmados desde el 26 de mayo de 2023</b> que se actualizan por un índice: la subida no puede pasar del IRAV del mes que corresponda.</li>
-<li><b>Contratos anteriores</b>: se aplica lo pactado, normalmente la variación anual del IPC.</li>
+<li><b>Sin un nuevo pacto</b> entre casero e inquilino: la subida no puede pasar del <b>2 %</b>, aunque el índice del contrato sea mayor.</li>
+<li><b>Con un nuevo pacto</b>: la que acordéis, sin superar el IRAV del mes.</li>
+<li><b>Si la renta ya supera el máximo</b> del sistema de índices de referencia del Ministerio de Vivienda: no puede subir.</li>
 <li><b>Si el contrato no prevé actualización</b>, la renta no sube.</li>
 </ul>
 </div>
@@ -67,15 +69,17 @@
 <!--/extra-->
 <!--script-->
 const {$, eur, pct, leer, iniciar} = CP;
+const TOPE = 2; // RDL 29/2026, disp. final 6.ª: actualizaciones del 08/10/2026 al 31/12/2027
 const ids = ['renta','sube','media','anos'];
 const P = [
-{renta:850,sube:2.5,media:2.5,anos:5},
-{renta:1200,sube:2,media:2.5,anos:5},
-{renta:400,sube:3,media:3,anos:3}];
+{renta:850,sube:2.5,media:2,anos:5},
+{renta:1200,sube:1.8,media:2,anos:5},
+{renta:400,sube:3,media:2,anos:3}];
 function calc(){
   const v = leer(ids, 'err', v => !(v.renta > 0) ? 'Pon una renta mayor que cero.' : v.sube > 50 || v.media > 50 ? 'Revisa el porcentaje: parece demasiado alto.' : !(v.anos >= 1 && v.anos <= 20) ? 'Proyecta entre 1 y 20 años.' : '');
   if (!v) return;
-  const nueva = v.renta * (1 + v.sube / 100), dif = nueva - v.renta;
+  const caso = $('caso').value, aplica = caso === 'cero' ? 0 : caso === 'tope' ? Math.min(v.sube, TOPE) : v.sube;
+  const nueva = v.renta * (1 + aplica / 100), dif = nueva - v.renta;
   const anos = Math.round(v.anos);
   let r = nueva, tot = 0, filas = `<tr><th>Año</th><th class="n">Renta al mes</th><th class="n">Al año</th><th class="n">Más que hoy</th></tr>`;
   for (let a = 1; a <= anos; a++) {
@@ -84,7 +88,7 @@ function calc(){
     filas += `<tr><td>${a === 1 ? 'Año 1 (esta subida)' : 'Año ' + a}</td><td class="n">${eur(r, 2)}</td><td class="n">${eur(r * 12)}</td><td class="n">${eur((r - v.renta) * 12)}</td></tr>`;
   }
   $('nueva').textContent = eur(nueva, 2);
-  $('sub').textContent = `Antes ${eur(v.renta, 2)} al mes, con una actualización del ${pct(v.sube, 2)}.`;
+  $('sub').textContent = `Antes ${eur(v.renta, 2)} al mes, con una actualización del ${pct(aplica, 2)}.` + (caso === 'cero' ? ' Si supera el máximo del índice de referencia, la renta no puede subir.' : aplica < v.sube ? ` Tu índice es el ${pct(v.sube, 2)}, pero sin un nuevo pacto se aplica el tope legal del 2 %.` : '');
   $('mes').textContent = '+' + eur(dif, 2);
   $('ano').textContent = '+' + eur(dif * 12);
   $('fin').textContent = eur(r, 2);

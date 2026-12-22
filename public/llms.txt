@@ -50,7 +50,7 @@
 
 ## Guías
 
-- [Cómo se actualiza el alquiler: IPC e IRAV](https://calculadorapisos.com/guia-actualizacion-alquiler-ipc-irav): Cuándo puede subir el alquiler, qué índice se aplica (IPC o IRAV), cómo se calcula la nueva renta con un ejemplo y cómo debe comunicarse.
+- [Cómo se actualiza el alquiler: IPC e IRAV](https://calculadorapisos.com/guia-actualizacion-alquiler-ipc-irav): Cuánto puede subir el alquiler hasta el 31 de diciembre de 2027: el tope del 2 %, cuándo se aplica el IRAV o el IPC, un ejemplo y cómo se comunica.
 - [Qué revisar antes de comprar un piso para alquilar](https://calculadorapisos.com/guia-comprar-piso-para-alquilar): Lista de comprobación para invertir en un piso de alquiler: números, papeles del registro y la comunidad, estado del edificio, zona y riesgos.
 - [Duración del contrato de alquiler de vivienda](https://calculadorapisos.com/guia-duracion-contrato-alquiler): Cuánto dura un alquiler de vivienda, cuándo se prorroga solo, con cuánta antelación hay que avisar para irse o no renovar y qué pasa si se vende el piso.
 - [La fianza del alquiler de vivienda](https://calculadorapisos.com/guia-fianza-alquiler): Cuánto puede pedirse de fianza y de garantías adicionales, dónde se deposita, cuándo se actualiza y en qué plazo hay que devolverla.

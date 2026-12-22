@@ -173,8 +173,8 @@ CON_PRECIO_REAL = {"", "calculadora-alquiler-turistico-o-larga-duracion", "calcu
                    # guías en las que hace falta saber la renta de la zona
                    "guia-rentabilidad-alquiler", "guia-comprar-piso-para-alquilar", "guia-actualizacion-alquiler-ipc-irav"}
 # Última fecha en que cambió cada página, si no es FECHA (para que IndexNow avise solo de lo cambiado).
-CAMBIOS = {"guia-rentabilidad-alquiler": "2026-12-18", "guia-comprar-piso-para-alquilar": "2026-12-18", "guia-actualizacion-alquiler-ipc-irav": "2026-12-18",
-           "guia-duracion-contrato-alquiler": "2026-12-18", "guia-fianza-alquiler": "2026-12-18", "guia-gastos-deducibles-alquiler": "2026-12-18",
+CAMBIOS = {"guia-rentabilidad-alquiler": "2026-12-18", "guia-comprar-piso-para-alquilar": "2026-12-18", "guia-actualizacion-alquiler-ipc-irav": "2026-12-22", "calculadora-subida-alquiler": "2026-12-22", "calculadora-irpf-alquiler": "2026-12-22",
+           "guia-duracion-contrato-alquiler": "2026-12-22", "guia-fianza-alquiler": "2026-12-18", "guia-gastos-deducibles-alquiler": "2026-12-22",
            "calculadora-alquiler-turistico-o-larga-duracion": "2026-12-19",
            "calculadora-cambiar-hipoteca-de-banco": "2026-12-22", "calculadoras": "2026-12-20",
            "guia-hipoteca-fija-variable-mixta": "2026-12-21", "guia-glosario-hipotecario": "2026-12-21", "guias": "2026-12-21"}
