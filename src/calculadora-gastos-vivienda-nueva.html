@@ -1,0 +1,88 @@
+<!--meta {
+"slug": "calculadora-gastos-vivienda-nueva",
+"title": "Gastos de comprar vivienda nueva: calculadora de IVA y AJD",
+"h1": "Gastos e impuestos de una vivienda nueva",
+"desc": "Calcula el IVA y el AJD de comprar una vivienda de obra nueva en tu comunidad, con notaría, registro y tasación, y el ahorro total que necesitas.",
+"lead": "En obra nueva no pagas ITP: pagas IVA y Actos Jurídicos Documentados. Elige tu comunidad y mira cuánto suman con el resto de gastos.",
+"faq": [
+["¿Cuánto IVA paga una vivienda nueva?", "El 10 % del precio. Incluye hasta dos plazas de garaje y los anexos, como el trastero, si se compran a la vez. Las viviendas de protección oficial de régimen especial o de promoción pública pagan el 4 %."],
+["¿Qué es el AJD?", "El impuesto de Actos Jurídicos Documentados se paga por la escritura. El tipo lo fija cada comunidad. El de la hipoteca lo paga el banco."],
+["¿Cuándo se paga el IVA?", "Con cada pago al promotor. Si compras sobre plano, cada cantidad a cuenta lleva su IVA. El AJD se paga después de firmar la escritura."],
+["¿Qué cuenta como vivienda nueva?", "En general, la primera venta que hace el promotor una vez terminada. Si el promotor la vende a quien ya la ocupaba, o tras usarla dos años o más, puede haber matices. Las siguientes ventas pagan ITP."],
+["¿Qué se paga en Canarias, Ceuta y Melilla?", "En Canarias se paga IGIC y en Ceuta y Melilla IPSI, en lugar de IVA y con tipos propios. Pregunta el tuyo al promotor o a la administración tributaria y escríbelo en la calculadora."]
+]
+} -->
+<div class="top">
+<form id="f" autocomplete="off">
+<div class="presets" aria-label="Ejemplos">
+<button type="button" data-p="0">Piso nuevo, 240.000 €</button>
+<button type="button" data-p="1">Protección oficial, 150.000 €</button>
+<button type="button" data-p="2">Sin hipoteca, 300.000 €</button>
+</div>
+<fieldset><legend>La vivienda</legend>
+<label>Precio sin impuestos<div class="in"><input id="precio" inputmode="decimal"><span>€</span></div></label>
+<label>Comunidad<div class="in"><select id="cc"></select></div></label>
+<label><span id="ivaT">IVA</span><div class="in"><input id="iva" inputmode="decimal"><span>%</span></div></label>
+<label>AJD de la comunidad<div class="in"><input id="ajd" inputmode="decimal"><span>%</span></div></label>
+</fieldset>
+<fieldset><legend>Hipoteca y otros gastos</legend>
+<label>Financiación del banco<div class="in"><input id="fin" inputmode="decimal"><span>%</span></div></label>
+<label>Tasación<div class="in"><input id="tas" inputmode="decimal"><span>€</span></div></label>
+<label>Gestoría<div class="in"><input id="ges" inputmode="decimal"><span>€</span></div></label>
+<label>Muebles y cocina<div class="in"><input id="mue" inputmode="decimal"><span>€</span></div></label>
+</fieldset>
+<p class="note">El AJD se rellena con el tipo general al elegir comunidad y puedes cambiarlo: hay tipos reducidos para algunos compradores. Notaría y registro, estimados. <span id="isla"></span></p>
+<p class="err" id="err" role="alert"></p>
+</form>
+<div class="side" aria-live="polite">
+<div class="res">
+<div class="k">Impuestos y gastos de compra</div>
+<div class="big" id="tot">–</div>
+<p class="sub" id="sub"></p>
+<div class="kpis">
+<div><span id="ivaK">IVA</span><strong id="civa">–</strong></div>
+<div>AJD<strong id="cajd">–</strong></div>
+<div>Precio con impuestos<strong id="pci">–</strong></div>
+<div>Necesitas ahorrado<strong id="nec">–</strong></div>
+</div>
+</div>
+<div class="card"><h3>En qué se van los gastos</h3><div class="bar" id="bar"></div><div class="leg" id="leg"></div></div>
+</div>
+</div>
+<!--extra-->
+<section class="band alt"><div class="wrap cols">
+<div><h2 class="s">Nueva o de segunda mano</h2>
+<p>La vivienda usada paga ITP, que según la comunidad va del 3 % al 13 %. La nueva paga un 10 % de IVA más el AJD, así que en muchas comunidades sale más cara en impuestos. Compara con la <a href="/calculadora-itp">calculadora de ITP</a>.</p></div>
+<div><h2 class="s">Si compras sobre plano</h2>
+<p>Pide que las cantidades que entregas a cuenta estén garantizadas con un aval o un seguro, como exige la ley. Pregunta también qué incluye el precio: garaje, trastero, cocina y altas de suministros.</p>
+<p>Para el resto de pasos, usa el <a href="/comprar-piso-paso-a-paso">asistente para comprar un piso</a>.</p></div>
+</div></section>
+<!--/extra-->
+<!--script-->
+const {$, eur, pct, leer, iniciar, barra} = CP;
+const F = __FISCAL__;
+const ids = ['precio','iva','ajd','fin','tas','ges','mue'];
+const P = [
+{precio:240000,iva:10,fin:80,tas:350,ges:350,mue:6000,cc:'Madrid'},
+{precio:150000,iva:4,fin:80,tas:350,ges:350,mue:5000,cc:'Andalucía'},
+{precio:300000,iva:10,fin:0,tas:0,ges:350,mue:8000,cc:'Comunidad Valenciana'}];
+$('cc').innerHTML = Object.keys(F.ajd).map(k => `<option${k === 'Madrid' ? ' selected' : ''}>${k}</option>`).join('');
+const NOM = {Canarias: 'IGIC', Ceuta: 'IPSI', Melilla: 'IPSI'};
+const tipoAjd = () => { $('ajd').value = String(F.ajd[$('cc').value]).replace('.', ','); };
+$('cc').addEventListener('change', tipoAjd);
+tipoAjd();
+document.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => { $('cc').value = P[+b.dataset.p].cc; tipoAjd(); }, true));
+function calc(){
+  const cc = $('cc').value, n = NOM[cc] || 'IVA';
+  $('ivaT').textContent = n + ' de la vivienda'; $('ivaK').textContent = n;
+  $('isla').textContent = NOM[cc] ? `En ${cc} no se paga IVA sino ${n}: pon arriba el tipo que te aplique.` : '';
+  const v = leer(ids, 'err', v => !(v.precio > 0) ? 'Pon el precio de la vivienda.' : v.fin > 100 ? 'La financiación no puede pasar del 100 %.' : v.iva > 25 || v.ajd > 5 ? 'Revisa los porcentajes de impuestos.' : '');
+  if (!v) return;
+  const p = v.precio, iva = p * v.iva / 100, ajd = p * v.ajd / 100, not = Math.min(Math.max(p * 0.003, 600), 1500), reg = Math.min(Math.max(p * 0.0015, 400), 900), tas = v.fin > 0 ? v.tas : 0;
+  const tot = iva + ajd + not + reg + tas + v.ges, nec = p * (1 - v.fin / 100) + tot + v.mue;
+  $('tot').textContent = eur(tot); $('sub').textContent = `Es el ${pct(tot / p * 100)} del precio, además de los ${eur(p)} de la vivienda.`;
+  $('civa').textContent = eur(iva); $('cajd').textContent = eur(ajd); $('pci').textContent = eur(p + iva + ajd); $('nec').textContent = eur(nec);
+  $('mini').innerHTML = `<span>Gastos ${eur(tot)}</span><span>Ahorro ${eur(nec)}</span>`;
+  barra('bar', 'leg', [[n, iva, 'var(--ac)'], ['AJD', ajd, 'var(--ocre)'], ['Notaría y registro (estimado)', not + reg, 'var(--g3)'], ['Tasación', tas, 'var(--g2)'], ['Gestoría', v.ges, 'var(--g1)']], tot, 'Total gastos');
+}
+iniciar(ids, calc, P);

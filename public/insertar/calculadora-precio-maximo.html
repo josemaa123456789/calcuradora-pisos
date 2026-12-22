@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>¿Cuánto pagar como máximo por un piso para alquilar?</title>
+<base target="_blank">
+<link rel="preload" href="/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/bitter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/estilo.css?v=708397ad">
+<link rel="stylesheet" href="/cabecera.css?v=b1f280a5">
+</head>
+<body class="insertada">
+<main>
+<h1>¿Cuánto pagar como máximo por un piso para alquilar?</h1>
+<div class="top">
+<form id="f" autocomplete="off">
+<div class="presets" aria-label="Ejemplos">
+<button type="button" data-p="0">Piso de 2 dormitorios</button>
+<button type="button" data-p="1">Estudio céntrico</button>
+<button type="button" data-p="2">Piso para reformar</button>
+</div>
+<fieldset><legend>El alquiler</legend>
+<label>Renta mensual que cobrarías<div class="in"><input id="renta" inputmode="decimal"><span>€/mes</span></div></label>
+<label>Meses vacío al año<div class="in"><input id="vac" inputmode="decimal"><span>meses</span></div></label>
+<label>Gastos del piso al año<div class="in"><input id="gp" inputmode="decimal"><span>€/año</span></div></label>
+<label>Rentabilidad neta que buscas<div class="in"><input id="obj" inputmode="decimal"><span>%</span></div></label>
+</fieldset>
+<fieldset><legend>La compra</legend>
+<label>ITP o IVA de la compra<div class="in"><input id="itp" inputmode="decimal"><span>%</span></div></label>
+<label>Notaría, registro, gestoría<div class="in"><input id="otros" inputmode="decimal"><span>€</span></div></label>
+<label>Reforma y muebles<div class="in"><input id="ref" inputmode="decimal"><span>€</span></div></label>
+</fieldset>
+<p class="note">En «gastos del piso» suma comunidad, IBI, seguros y una reserva para reparaciones. El ITP de cada comunidad está en la <a href="/calculadora-itp">calculadora de ITP</a>.</p>
+<p class="err" id="err" role="alert"></p>
+</form>
+<div class="side" aria-live="polite">
+<div class="res">
+<div class="k">Precio máximo que puedes pagar</div>
+<div class="big" id="pmax">–</div>
+<p class="sub" id="sub"></p>
+<div class="kpis">
+<div>Inversión total máxima<strong id="inv">–</strong></div>
+<div>Beneficio anual<strong id="noi">–</strong></div>
+<div>Rentabilidad bruta a ese precio<strong id="bruta">–</strong></div>
+<div>Impuestos de compra<strong id="imp">–</strong></div>
+</div>
+</div>
+<div class="card">
+<h3>Según la rentabilidad que busques</h3>
+<p>Precio máximo para distintas rentabilidades netas, con la misma renta y los mismos gastos.</p>
+<div class="scroll"><table class="t" id="tab"></table></div>
+</div>
+</div>
+</div>
+<p class="note">Cálculo orientativo de <a href="https://calculadorapisos.com/calculadora-precio-maximo">calculadorapisos.com</a>.</p>
+</main>
+<div id="mini" hidden></div>
+<script src="/comun.js?v=74d3efed"></script>
+<script>{
+const {$, eur, pct, leer, iniciar} = CP;
+const ids = ['renta','vac','gp','obj','itp','otros','ref'];
+const P = [
+{renta:900,vac:0.5,gp:1600,obj:5,itp:8,otros:2500,ref:3000},
+{renta:700,vac:0.5,gp:1100,obj:4.5,itp:8,otros:2000,ref:2000},
+{renta:800,vac:1,gp:1500,obj:6,itp:8,otros:2300,ref:25000}];
+const precioPara = (v, noi, obj) => (noi / (obj / 100) - v.otros - v.ref) / (1 + v.itp / 100);
+function calc(){
+  const v = leer(ids, 'err', v => !(v.renta > 0) ? 'Pon la renta mensual.' : !(v.obj > 0) ? 'Pon una rentabilidad objetivo mayor que cero.' : '');
+  if (!v) return;
+  const noi = v.renta * (12 - Math.min(v.vac, 12)) - v.gp;
+  if (noi <= 0) { $('err').textContent = 'Con esa renta y esos gastos el piso no da beneficio: revisa los datos.'; return; }
+  const p = precioPara(v, noi, v.obj);
+  if (p <= 0) { $('err').textContent = 'La reforma y los gastos ya superan lo que justifica esa renta.'; return; }
+  $('pmax').textContent = eur(p);
+  $('sub').textContent = `Para ganar un ${pct(v.obj)} neto cobrando ${eur(v.renta)} al mes.`;
+  $('inv').textContent = eur(noi / (v.obj / 100));
+  $('noi').textContent = eur(noi);
+  $('bruta').textContent = pct(v.renta * 12 / p * 100);
+  $('imp').textContent = eur(p * v.itp / 100);
+  $('mini').innerHTML = `<span>Máximo ${eur(p)}</span><span>Neta ${pct(v.obj)}</span>`;
+  $('tab').innerHTML = `<tr><th>Rentabilidad neta</th><th class="n">Precio máximo</th><th class="n">Bruta</th></tr>` +
+    [3, 4, 5, 6, 7, 8].map(o => { const q = precioPara(v, noi, o); return `<tr${o === v.obj ? ' style="font-weight:700"' : ''}><td>${pct(o, 0)}</td><td class="n">${q > 0 ? eur(q) : '–'}</td><td class="n">${q > 0 ? pct(v.renta * 12 / q * 100) : '–'}</td></tr>`; }).join('');
+}
+iniciar(ids, calc, P);
+}</script>
+</body>
+</html>

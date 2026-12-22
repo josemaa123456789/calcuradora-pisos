@@ -1,0 +1,98 @@
+<!--meta {
+"slug": "calculadora-cuanto-me-queda-al-vender-piso",
+"title": "¿Cuánto me queda al vender mi piso? Calculadora de gastos",
+"h1": "¿Cuánto me queda limpio al vender mi piso?",
+"desc": "Calcula lo que te queda al vender un piso: inmobiliaria, hipoteca, cancelación registral, plusvalía municipal e IRPF, con exención por reinversión.",
+"lead": "Del precio de venta hay que restar la agencia, la hipoteca, la plusvalía y Hacienda. Pon tus números y mira cuánto dinero te llega de verdad.",
+"faq": [
+["¿Qué gastos paga el vendedor de un piso?", "La comisión de la inmobiliaria con su IVA, el certificado energético, la cancelación de la hipoteca en el Registro si la hay, la plusvalía municipal y el IRPF por la ganancia. La notaría se reparte según lo que pactéis."],
+["¿Tengo que cancelar la hipoteca para vender?", "Lo normal es cancelarla el mismo día de la venta con el dinero que paga el comprador. Después hay que borrarla del Registro de la Propiedad con una escritura de cancelación, que tiene su propio coste."],
+["¿Cuándo no se paga IRPF?", "Si vendes con pérdidas, si tienes más de 65 años y es tu vivienda habitual, o si reinviertes el dinero en otra vivienda habitual en un plazo de dos años. Si reinviertes solo una parte, queda exenta esa proporción de la ganancia."],
+["¿Cuándo se pagan los impuestos de la venta?", "La plusvalía municipal, en los 30 días hábiles siguientes a la firma. El IRPF, en la declaración de la renta del año siguiente: guarda ese dinero."]
+]
+} -->
+<div class="top">
+<form id="f" autocomplete="off">
+<div class="presets" aria-label="Ejemplos">
+<button type="button" data-p="0">Con hipoteca y agencia</button>
+<button type="button" data-p="1">Sin agencia, piso pagado</button>
+<button type="button" data-p="2">Vivienda habitual y compro otra</button>
+</div>
+<fieldset><legend>La venta</legend>
+<label>Precio de venta<div class="in"><input id="pv" inputmode="decimal"><span>€</span></div></label>
+<label>Comisión de la inmobiliaria (sin IVA)<div class="in"><input id="com" inputmode="decimal"><span>%</span></div></label>
+<label>Hipoteca pendiente<div class="in"><input id="hip" inputmode="decimal"><span>€</span></div></label>
+<label>Cancelar la hipoteca en el Registro<div class="in"><input id="can" inputmode="decimal"><span>€</span></div></label>
+<label>Certificado energético y otros<div class="in"><input id="otr" inputmode="decimal"><span>€</span></div></label>
+<label>Plusvalía municipal<div class="in"><input id="plu" inputmode="decimal"><span>€</span></div></label>
+</fieldset>
+<fieldset><legend>Lo que te costó</legend>
+<label>Precio de compra<div class="in"><input id="pc" inputmode="decimal"><span>€</span></div></label>
+<label>Impuestos y gastos de la compra<div class="in"><input id="gc" inputmode="decimal"><span>€</span></div></label>
+<label>Reformas y mejoras con factura<div class="in"><input id="mej" inputmode="decimal"><span>€</span></div></label>
+<label>Amortizaciones deducidas (si lo alquilaste)<div class="in"><input id="amo" inputmode="decimal"><span>€</span></div></label>
+</fieldset>
+<fieldset><legend>¿Era tu vivienda habitual?</legend>
+<label>Exención del IRPF<div class="in"><select id="exe"><option value="no">Ninguna</option><option value="65">Sí, y tengo más de 65 años</option><option value="re">Sí, y compro otra para vivir</option></select></div></label>
+<label id="lre" hidden>Dinero que pones en la nueva<div class="in"><input id="rei" inputmode="decimal"><span>€</span></div></label>
+</fieldset>
+<p class="note">Calcula tu plusvalía en la <a href="/calculadora-plusvalia-municipal">calculadora de plusvalía municipal</a>. El coste de cancelar la hipoteca es un ejemplo: pide presupuesto. A la comisión le sumamos el 21 % de IVA.</p>
+<p class="err" id="err" role="alert"></p>
+</form>
+<div class="side" aria-live="polite">
+<div class="res">
+<div class="k">Te queda limpio</div>
+<div class="big" id="neto">–</div>
+<p class="sub" id="sub"></p>
+<div class="kpis">
+<div>El día de la firma<strong id="dia">–</strong></div>
+<div>IRPF, al año siguiente<strong id="irpf">–</strong></div>
+<div>Gastos de vender<strong id="gas">–</strong></div>
+<div>Ganancia<strong id="gan">–</strong></div>
+</div>
+</div>
+<div class="card"><h3>Adónde va el precio de venta</h3><div class="bar" id="bar"></div><div class="leg" id="leg"></div></div>
+</div>
+</div>
+<!--extra-->
+<section class="band alt"><div class="wrap cols">
+<div><h2 class="s">Cómo se calcula</h2>
+<p><b>Lo que te queda</b> = precio de venta − gastos de vender − hipoteca pendiente − IRPF.</p>
+<p><b>La ganancia</b> es la diferencia entre lo que sacas, ya restados los gastos y la plusvalía municipal, y lo que te costó, con sus impuestos, gastos y mejoras. Sobre ella se aplica la escala del ahorro: 19 % hasta 6.000 €, 21 % hasta 50.000 €, 23 % hasta 200.000 €, 27 % hasta 300.000 € y 30 % por encima.</p></div>
+<div><h2 class="s">Antes de vender</h2>
+<ul><li>Mira los papeles que te van a pedir en la <a href="/guia-vender-piso-documentos-gastos">guía para vender un piso</a>.</li>
+<li>Si era tu casa, revisa los plazos de la <a href="/guia-exencion-reinversion-vivienda">exención por reinversión</a>.</li>
+<li>Si cancelas la hipoteca antes de tiempo, el banco puede cobrar una comisión. Súmala en «otros».</li></ul>
+<p class="note">Es una estimación. Se calcula como si esta fuera tu única ganancia del ahorro en el año.</p></div>
+</div></section>
+<!--/extra-->
+<!--script-->
+const {$, eur, pct, leer, iniciar, barra} = CP;
+const ids = ['pv','com','hip','can','otr','plu','pc','gc','mej','amo','rei'];
+const P = [
+{pv:240000,com:4,hip:70000,can:900,otr:150,plu:2200,pc:150000,gc:15000,mej:8000,amo:0,rei:0,exe:'no'},
+{pv:180000,com:0,hip:0,can:0,otr:200,plu:1500,pc:130000,gc:13000,mej:0,amo:0,rei:0,exe:'no'},
+{pv:250000,com:3,hip:50000,can:900,otr:150,plu:2000,pc:150000,gc:15000,mej:5000,amo:0,rei:150000,exe:'re'}];
+document.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => { $('exe').value = P[+b.dataset.p].exe; }, true));
+const TR = [[6000,19],[50000,21],[200000,23],[300000,27],[Infinity,30]];
+const cuota = b => { let c = 0, prev = 0; for (const [h, t] of TR) { if (b > prev) c += (Math.min(b, h) - prev) * t / 100; prev = h; } return c; };
+function calc(){
+  $('lre').hidden = $('exe').value !== 're';
+  const v = leer(ids, 'err', v => !(v.pv > 0 && v.pc > 0) ? 'Pon el precio de venta y el de compra.' : v.com > 30 ? 'Revisa la comisión: parece demasiado alta.' : '');
+  if (!v) return;
+  const age = v.pv * v.com / 100 * 1.21, gastos = age + v.can + v.otr + v.plu;
+  const vt = v.pv - gastos, gan = vt - (v.pc + v.gc + v.mej - v.amo);
+  const exe = $('exe').value, aReinv = Math.max(vt - v.hip, 0);
+  const parte = exe === '65' ? 1 : exe === 're' ? (aReinv > 0 ? Math.min(v.rei / aReinv, 1) : 0) : 0;
+  const irpf = gan > 0 ? cuota(gan * (1 - parte)) : 0, dia = v.pv - gastos - v.hip, neto = dia - irpf;
+  $('neto').textContent = eur(neto);
+  $('sub').textContent = neto < 0 ? 'El precio no cubre la hipoteca, los gastos y los impuestos: tendrías que poner dinero.' :
+    gan <= 0 ? 'Vendes sin ganancia, así que no pagas IRPF.' :
+    exe === '65' ? 'Por tener más de 65 años y ser tu vivienda habitual, no pagas IRPF.' :
+    exe === 're' ? `Tendrías que reinvertir ${eur(aReinv)} para no pagar IRPF. Con lo que pones queda exento el ${pct(parte * 100, 0)} de la ganancia.` :
+    `Es el ${pct(neto / v.pv * 100, 0)} del precio de venta.`;
+  $('dia').textContent = eur(dia); $('irpf').textContent = eur(irpf); $('gas').textContent = eur(gastos); $('gan').textContent = eur(gan);
+  $('mini').innerHTML = `<span>Te queda ${eur(neto)}</span><span>IRPF ${eur(irpf)}</span>`;
+  barra('bar', 'leg', [['Te queda', Math.max(neto, 0), 'var(--pos)'], ['Hipoteca pendiente', v.hip, 'var(--g3)'], ['Inmobiliaria con IVA', age, 'var(--g2)'], ['Plusvalía municipal', v.plu, 'var(--ocre)'], ['IRPF', irpf, 'var(--neg)'], ['Cancelación, certificado y otros', v.can + v.otr, 'var(--g1)']], v.pv, 'Precio de venta');
+}
+iniciar(ids, calc, P);

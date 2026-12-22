@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Calculadora de la subida del alquiler en 2027</title>
+<base target="_blank">
+<link rel="preload" href="/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/bitter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/estilo.css?v=708397ad">
+<link rel="stylesheet" href="/cabecera.css?v=b1f280a5">
+</head>
+<body class="insertada">
+<main>
+<h1>Calculadora de la subida del alquiler en 2027</h1>
+<div class="top">
+<form id="f" autocomplete="off">
+<div class="presets" aria-label="Ejemplos">
+<button type="button" data-p="0">Piso de 850 €</button>
+<button type="button" data-p="1">Piso de 1.200 €</button>
+<button type="button" data-p="2">Habitación de 400 €</button>
+</div>
+<fieldset><legend>Contrato</legend>
+<label>Renta actual<div class="in"><input id="renta" inputmode="decimal"><span>€/mes</span></div></label>
+<label>Actualización este año<div class="in"><input id="sube" inputmode="decimal"><span>%</span></div></label>
+<label>Tope legal<div class="in"><select id="tope"><option value="2">2 % (vivienda, sin nuevo acuerdo)</option><option value="0">0 % (la renta supera el índice de referencia)</option><option value="">Sin tope (hay acuerdo, o no es vivienda)</option></select></div></label>
+<label>Para proyectar: subida media anual<div class="in"><input id="media" inputmode="decimal"><span>%</span></div></label>
+<label>Años de proyección<div class="in"><input id="anos" inputmode="numeric"><span>años</span></div></label>
+</fieldset>
+<p class="note">El porcentaje lo marca tu contrato y el índice oficial del mes de actualización (IRAV o IPC), que publica el INE en <a href="https://www.ine.es" rel="noopener">ine.es</a>. Los ejemplos usan porcentajes ilustrativos: pon el que te corresponda.</p>
+<p class="err" id="err" role="alert"></p>
+</form>
+<div class="side" aria-live="polite">
+<div class="res">
+<div class="k">Nueva renta mensual</div>
+<div class="big" id="nueva">–</div>
+<p class="sub" id="sub"></p>
+<div class="kpis">
+<div>Sube al mes<strong id="mes">–</strong></div>
+<div>Sube al año<strong id="ano">–</strong></div>
+<div id="kFin">Renta al final<strong id="fin">–</strong></div>
+<div>Pagado en el periodo<strong id="tot">–</strong></div>
+</div>
+</div>
+<div class="card">
+<h3 id="ph">Cómo evoluciona la renta</h3>
+<p id="pp"></p>
+<div class="scroll"><table class="t" id="tab"></table></div>
+</div>
+</div>
+</div>
+<p class="note">Cálculo orientativo de <a href="https://calculadorapisos.com/calculadora-subida-alquiler">calculadorapisos.com</a>.</p>
+</main>
+<div id="mini" hidden></div>
+<script src="/comun.js?v=74d3efed"></script>
+<script>{
+const {$, eur, pct, leer, iniciar} = CP;
+const ids = ['renta','sube','media','anos'];
+const P = [
+{renta:850,sube:2.5,media:2.5,anos:5},
+{renta:1200,sube:2,media:2.5,anos:5},
+{renta:400,sube:3,media:3,anos:3}];
+function calc(){
+  const v = leer(ids, 'err', v => !(v.renta > 0) ? 'Pon una renta mayor que cero.' : v.sube > 50 || v.media > 50 ? 'Revisa el porcentaje: parece demasiado alto.' : !(v.anos >= 1 && v.anos <= 20) ? 'Proyecta entre 1 y 20 años.' : '');
+  if (!v) return;
+  const lim = $('tope').value === '' ? Infinity : +$('tope').value, sube = Math.min(v.sube, lim);
+  const nueva = v.renta * (1 + sube / 100), dif = nueva - v.renta;
+  const anos = Math.round(v.anos);
+  let r = nueva, tot = 0, filas = `<tr><th>Año</th><th class="n">Renta al mes</th><th class="n">Al año</th><th class="n">Más que hoy</th></tr>`;
+  for (let a = 1; a <= anos; a++) {
+    if (a > 1) r = r * (1 + v.media / 100);
+    tot += r * 12;
+    filas += `<tr><td>${a === 1 ? 'Año 1 (esta subida)' : 'Año ' + a}</td><td class="n">${eur(r, 2)}</td><td class="n">${eur(r * 12)}</td><td class="n">${eur((r - v.renta) * 12)}</td></tr>`;
+  }
+  $('nueva').textContent = eur(nueva, 2);
+  $('sub').textContent = `Antes ${eur(v.renta, 2)} al mes, con una actualización del ${pct(sube, 2)}.` + (sube < v.sube ? ` Tu índice da un ${pct(v.sube, 2)}, pero se aplica el tope legal.` : '');
+  $('mes').textContent = '+' + eur(dif, 2);
+  $('ano').textContent = '+' + eur(dif * 12);
+  $('fin').textContent = eur(r, 2);
+  $('tot').textContent = eur(tot);
+  $('mini').innerHTML = `<span>Nueva renta ${eur(nueva, 2)}</span><span>+${eur(dif, 2)}/mes</span>`;
+  $('pp').textContent = anos > 1 ? `Si cada año siguiente subiera de media un ${pct(v.media)}, en ${anos} años pagarías ${eur(r, 2)} al mes. Es una proyección, no una previsión.` : 'Pon más de un año para ver la proyección.';
+  $('tab').innerHTML = filas;
+}
+iniciar(ids, calc, P);
+}</script>
+</body>
+</html>

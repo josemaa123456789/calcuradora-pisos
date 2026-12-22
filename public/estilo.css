@@ -125,3 +125,40 @@ footer a{color:#fff}
 .legal table.t td{vertical-align:top}
 .legal .more{margin-top:0}
 .legal .more a{background:var(--paper)}
+
+/* portada: qué quieres hacer */
+.temas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px clamp(20px,3vw,40px);margin-top:18px}
+.tema{border-top:4px solid var(--ac);padding-top:12px}
+.tema h3{font:700 19px/1.25 var(--head);margin:0 0 4px}
+.tema h3 a{color:var(--ink);text-decoration:none}
+.tema h3 a:hover{color:var(--ac);text-decoration:underline}
+.tema p{margin:0 0 8px;color:var(--mut);font-size:15px}
+.tema ul{list-style:none;margin:0;padding:0}
+.tema li a{display:block;padding:6px 0;font-size:15px}
+@media(max-width:860px){.temas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.temas{grid-template-columns:minmax(0,1fr)}}
+
+/* compartir el cálculo */
+.compartir{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:20px;font-size:14px}
+.compartir b{margin-right:4px}
+.compartir button,.compartir #cp-wa{font:600 14px var(--body);border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.compartir button:hover,.compartir #cp-wa:hover{border-color:var(--ac);color:var(--ac)}
+.compartir>a:not([id]){padding:10px 4px}
+#cp-ok{color:var(--pos);font-weight:600}
+
+/* índice de calculadoras y guías */
+.saltos{display:flex;flex-wrap:wrap;gap:8px;max-width:none!important}
+.saltos a{border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-weight:600;font-size:14px;text-decoration:none;background:var(--bg)}
+.saltos a:hover{border-color:var(--ac)}
+.legal h2[id]{scroll-margin-top:16px}
+.legal h2+.more{margin-top:12px}
+
+/* carta modelo de las guías */
+.carta{margin:14px 0;border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:8px 20px}
+
+/* calculadoras insertadas en otras webs */
+.in textarea{border:0;background:transparent;color:var(--ink);font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:11px;width:100%;resize:vertical}
+.insertada{background:var(--paper)}
+.insertada main{padding:16px;max-width:1180px;margin:0 auto}
+.insertada h1{font-size:clamp(24px,3.4vw,34px);max-width:none}
+.insertada .side{position:static}

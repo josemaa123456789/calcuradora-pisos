@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>¿Cuánto dinero necesito ahorrado para comprar un piso?</title>
+<base target="_blank">
+<link rel="preload" href="/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/bitter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/estilo.css?v=708397ad">
+<link rel="stylesheet" href="/cabecera.css?v=b1f280a5">
+</head>
+<body class="insertada">
+<main>
+<h1>¿Cuánto dinero necesito ahorrado para comprar un piso?</h1>
+<div class="top">
+<form id="f" autocomplete="off">
+<div class="presets" aria-label="Ejemplos">
+<button type="button" data-p="0">Primer piso, 180.000 €</button>
+<button type="button" data-p="1">Piso de 250.000 €</button>
+<button type="button" data-p="2">Con financiación del 90 %</button>
+</div>
+<fieldset><legend>El piso</legend>
+<label>Precio<div class="in"><input id="precio" inputmode="decimal"><span>€</span></div></label>
+<label>Comunidad<div class="in"><select id="cc"></select></div></label>
+<label>Financiación del banco<div class="in"><input id="fin" inputmode="decimal"><span>%</span></div></label>
+<label>Tasación y gestoría<div class="in"><input id="tas" inputmode="decimal"><span>€</span></div></label>
+<label>Reforma y muebles<div class="in"><input id="ref" inputmode="decimal"><span>€</span></div></label>
+<label>Colchón que quieres conservar<div class="in"><input id="col" inputmode="decimal"><span>€</span></div></label>
+</fieldset>
+<fieldset><legend>Tu ahorro</legend>
+<label>Ya tienes ahorrado<div class="in"><input id="aho" inputmode="decimal"><span>€</span></div></label>
+<label>Ahorras cada mes<div class="in"><input id="mes" inputmode="decimal"><span>€/mes</span></div></label>
+<label>Interés de tus ahorros<div class="in"><input id="int" inputmode="decimal"><span>% anual</span></div></label>
+<label>Subida anual del precio<div class="in"><input id="sub1" inputmode="decimal"><span>%</span></div></label>
+</fieldset>
+<p class="note">Vivienda usada, con el tipo general de ITP de la comunidad. Si eres joven, familia numerosa o tienes discapacidad, puede haber un tipo más bajo. Notaría y registro, estimados. Para un piso a estrenar usa la <a href="/calculadora-gastos-vivienda-nueva">calculadora de vivienda nueva</a>.</p>
+<p class="err" id="err" role="alert"></p>
+</form>
+<div class="side" aria-live="polite">
+<div class="res">
+<div class="k">Necesitas ahorrado</div>
+<div class="big" id="nec">–</div>
+<p class="sub" id="sub"></p>
+<div class="kpis">
+<div>Entrada<strong id="ent">–</strong></div>
+<div>Impuestos y gastos<strong id="gas">–</strong></div>
+<div>Te falta<strong id="fal">–</strong></div>
+<div>Lo tendrás en<strong id="cuando">–</strong></div>
+</div>
+</div>
+<div class="card"><h3>En qué se va ese dinero</h3><div class="bar" id="bar"></div><div class="leg" id="leg"></div></div>
+<div class="card"><h3>Si ahorras más al mes</h3><div class="scroll"><table class="t" id="tab"></table></div></div>
+</div>
+</div>
+<p class="note">Cálculo orientativo de <a href="https://calculadorapisos.com/calculadora-ahorro-comprar-piso">calculadorapisos.com</a>.</p>
+</main>
+<div id="mini" hidden></div>
+<script src="/comun.js?v=74d3efed"></script>
+<script>{
+const {$, eur, pct, leer, iniciar, barra} = CP;
+const F = {"itp": {"Andalucía": {"t": [[null, 7]], "nota": "7 % general; 3,5 % o 6 % en casos concretos", "dudoso": false, "slug": "gastos-comprar-piso-andalucia"}, "Aragón": {"t": [[400000, 8], [450000, 8.5], [500000, 9], [750000, 9.5], [null, 10]], "nota": "Escala progresiva 8 a 10 %", "dudoso": false, "slug": "gastos-comprar-piso-aragon"}, "Asturias": {"t": [[300000, 8], [500000, 9], [null, 10]], "nota": "Escala progresiva 8 a 10 %", "dudoso": false, "slug": "gastos-comprar-piso-asturias"}, "Baleares": {"t": [[400000, 8], [600000, 9], [1000000, 10], [2000000, 12], [null, 13]], "nota": "Escala progresiva 8 a 13 %", "dudoso": false, "slug": "gastos-comprar-piso-baleares"}, "Canarias": {"t": [[null, 6.5]], "nota": "6,5 %", "dudoso": false, "slug": "gastos-comprar-piso-canarias"}, "Cantabria": {"t": [[null, 9]], "nota": "9 %", "dudoso": true, "slug": "gastos-comprar-piso-cantabria"}, "Castilla-La Mancha": {"t": [[null, 9]], "nota": "9 %", "dudoso": false, "slug": "gastos-comprar-piso-castilla-la-mancha"}, "Castilla y León": {"t": [[250000, 8], [null, 10]], "nota": "8 % hasta 250.000 €, 10 % el exceso", "dudoso": false, "slug": "gastos-comprar-piso-castilla-y-leon"}, "Cataluña": {"t": [[1000000, 10], [null, 11]], "nota": "10 % (11 % por encima de 1 M €; 20 % grandes tenedores)", "dudoso": false, "slug": "gastos-comprar-piso-cataluna"}, "Comunidad Valenciana": {"t": [[1000000, 9], [null, 11]], "nota": "9 % desde el 1 de junio de 2026 (antes 10 %)", "dudoso": false, "slug": "gastos-comprar-piso-comunidad-valenciana"}, "Extremadura": {"t": [[360000, 8], [600000, 10], [null, 11]], "nota": "Escala progresiva 8 a 11 %", "dudoso": false, "slug": "gastos-comprar-piso-extremadura"}, "Galicia": {"t": [[null, 8]], "nota": "8 %", "dudoso": true, "slug": "gastos-comprar-piso-galicia"}, "La Rioja": {"t": [[null, 7]], "nota": "7 %", "dudoso": false, "slug": "gastos-comprar-piso-la-rioja"}, "Madrid": {"t": [[null, 6]], "nota": "6 %", "dudoso": false, "slug": "gastos-comprar-piso-madrid"}, "Murcia": {"t": [[null, 7.75]], "nota": "7,75 %", "dudoso": true, "slug": "gastos-comprar-piso-murcia"}, "Navarra": {"t": [[null, 6]], "nota": "6 %", "dudoso": false, "slug": "gastos-comprar-piso-navarra"}, "País Vasco": {"t": [[null, 4]], "nota": "4 % en vivienda", "dudoso": false, "slug": "gastos-comprar-piso-pais-vasco"}, "Ceuta": {"t": [[null, 3]], "nota": "6 % con bonificación del 50 %", "dudoso": false, "slug": "gastos-comprar-piso-ceuta"}, "Melilla": {"t": [[null, 3]], "nota": "6 % con bonificación del 50 %", "dudoso": false, "slug": "gastos-comprar-piso-melilla"}}, "ajd": {"Andalucía": 1.2, "Aragón": 1.5, "Asturias": 1.2, "Baleares": 1.2, "Canarias": 0.75, "Cantabria": 1.5, "Castilla-La Mancha": 1.25, "Castilla y León": 1.5, "Cataluña": 1.5, "Comunidad Valenciana": 1.5, "Extremadura": 1.5, "Galicia": 1.5, "La Rioja": 1, "Madrid": 0.75, "Murcia": 1.5, "Navarra": 0.5, "País Vasco": 0.5, "Ceuta": 0.5, "Melilla": 0.5}};
+const ids = ['precio','fin','tas','ref','col','aho','mes','int','sub1'];
+const P = [
+{precio:180000,fin:80,tas:700,ref:4000,col:3000,aho:20000,mes:600,int:1.5,sub1:0},
+{precio:250000,fin:80,tas:750,ref:6000,col:5000,aho:35000,mes:900,int:1.5,sub1:2},
+{precio:180000,fin:90,tas:700,ref:2000,col:3000,aho:15000,mes:500,int:1.5,sub1:0}];
+$('cc').innerHTML = Object.keys(F.itp).map(k => `<option${k === 'Madrid' ? ' selected' : ''}>${k}</option>`).join('');
+const itp = p => { let c = 0, prev = 0; for (const [h, r] of F.itp[$('cc').value].t) { const H = h === null ? Infinity : h; if (p > prev) c += (Math.min(p, H) - prev) * r / 100; prev = H; } return c; };
+const meta = (p, v) => { const i = itp(p), n = Math.min(Math.max(p * 0.003, 600), 1500), r = Math.min(Math.max(p * 0.0015, 400), 900), e = p * (1 - v.fin / 100); return {i, n, r, e, gas: i + n + r + v.tas, tot: e + i + n + r + v.tas + v.ref + v.col}; };
+function meses(v, ahorro) {
+  let a = v.aho;
+  for (let m = 0; m <= 600; m++) {
+    if (a >= meta(v.precio * Math.pow(1 + v.sub1 / 100, m / 12), v).tot) return m;
+    a = a * (1 + v.int / 1200) + ahorro;
+  }
+  return Infinity;
+}
+const txt = m => m === 0 ? 'Ya lo tienes' : m === Infinity ? 'Más de 50 años' : m < 12 ? `${m} ${m === 1 ? 'mes' : 'meses'}` : `${Math.floor(m / 12)} ${m < 24 ? 'año' : 'años'}${m % 12 ? ` y ${m % 12} m` : ''}`;
+function calc(){
+  const v = leer(ids, 'err', v => !(v.precio > 0) ? 'Pon el precio del piso.' : v.fin > 100 ? 'La financiación no puede pasar del 100 %.' : v.int > 20 || v.sub1 > 20 ? 'Revisa los porcentajes anuales: parecen demasiado altos.' : '');
+  if (!v) return;
+  const g = meta(v.precio, v), m = meses(v, v.mes);
+  $('nec').textContent = eur(g.tot);
+  $('sub').textContent = `El ${pct(g.tot / v.precio * 100, 0)} del precio del piso.` + (F.itp[$('cc').value].dudoso ? ' Hay fuentes que dan otro ITP en esta comunidad: compruébalo.' : '');
+  $('ent').textContent = eur(g.e); $('gas').textContent = eur(g.gas); $('fal').textContent = eur(Math.max(g.tot - v.aho, 0)); $('cuando').textContent = txt(m);
+  $('mini').innerHTML = `<span>Necesitas ${eur(g.tot)}</span><span>${txt(m)}</span>`;
+  barra('bar', 'leg', [['Entrada', g.e, 'var(--ac)'], ['ITP', g.i, 'var(--ocre)'], ['Notaría y registro (estimado)', g.n + g.r, 'var(--g3)'], ['Tasación y gestoría', v.tas, 'var(--g2)'], ['Reforma y muebles', v.ref, 'var(--g1)'], ['Colchón', v.col, '#BFDCE6']], g.tot, 'Total');
+  $('tab').innerHTML = '<tr><th>Ahorro al mes</th><th class="n">Lo tendrás en</th></tr>' + [0, 100, 200, 400].map(x => `<tr><td>${eur(v.mes + x)}</td><td class="n">${txt(meses(v, v.mes + x))}</td></tr>`).join('');
+}
+iniciar(ids, calc, P);
+}</script>
+</body>
+</html>
