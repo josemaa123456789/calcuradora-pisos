@@ -1,3 +1,6 @@
+/* Tipos de letra propios (SIL OFL, ver fonts/LICENCIA.txt): sin conexión con Google Fonts. */
+@font-face{font-family:Bitter;src:url(/fonts/bitter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Figtree;src:url(/fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
 /* Cabecera y pie comunes a todas las páginas de calculadorapisos.com.
    Selectores con .hdr delante para que no choquen con los estilos de secciones.css y tienda.html. */
 .hdr{background:#1F5F4A;padding:env(safe-area-inset-top,0px) max(5vw,16px,env(safe-area-inset-right,0px)) 0 max(5vw,16px,env(safe-area-inset-left,0px));font-family:Figtree,system-ui,sans-serif}
@@ -15,3 +18,8 @@
 @media(max-width:760px){.hdr .wrap{gap:0}.hdr .nav{margin-left:0;width:100%;margin-inline:calc(-1*max(5vw,16px));padding-inline:max(5vw,16px)}}
 .pie{background:#174A3A;margin-top:40px;padding:24px max(5vw,16px);font:13px/1.6 Figtree,system-ui,sans-serif;color:#CFE3DB;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
 .pie a{color:#fff}
+/* Ruta de navegación */
+.migas{display:flex;flex-wrap:wrap;gap:2px 8px;font:600 14px/1.5 Figtree,system-ui,sans-serif;margin:0 0 10px;color:#3B3420}
+.migas a{color:inherit;padding-block:4px}
+.migas span{padding-block:4px;font-weight:400}
+.migas i{font-style:normal;padding-block:4px;opacity:.6}

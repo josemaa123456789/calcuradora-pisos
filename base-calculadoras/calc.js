@@ -34,7 +34,11 @@ const ITP={
 // AJD en obra nueva (verificar cada comunidad antes de publicar)
 const AJD={"Andalucía":1.2,"Aragón":1.5,"Asturias":1.2,"Baleares":1.2,"Canarias":0.75,"Cantabria":1.5,"Castilla-La Mancha":1.25,"Castilla y León":1.5,"Cataluña":1.5,"Comunidad Valenciana":1.5,"Extremadura":1.5,"Galicia":1.5,"La Rioja":1,"Madrid":0.75,"Murcia":1.5,"Navarra":0.5,"País Vasco":0.5,"Ceuta":0.5,"Melilla":0.5};
 const fillCCAA=id=>{const s=$(id);if(!s)return;s.innerHTML=Object.keys(ITP).map(k=>`<option${k==='Madrid'?' selected':''}>${k}</option>`).join('')};
-const impuestoCompra=(cc,precio,nueva)=>nueva?{n:`IVA 10 % + AJD ${pct(AJD[cc])}`,v:precio*0.10+precio*AJD[cc]/100,
+// En Canarias (IGIC), Ceuta y Melilla (IPSI) no hay IVA y sus tipos no están aquí: solo se calcula el AJD y se avisa.
+const SIN_IVA={"Canarias":"IGIC","Ceuta":"IPSI","Melilla":"IPSI"};
+const impuestoCompra=(cc,precio,nueva)=>nueva&&SIN_IVA[cc]?{n:`AJD ${pct(AJD[cc])}`,v:precio*AJD[cc]/100,falta:SIN_IVA[cc],
+  rows:[[`${SIN_IVA[cc]}: pregunta tu tipo`,"No incluido"],[`AJD (${pct(AJD[cc])})`,eur(precio*AJD[cc]/100)]]}
+ :nueva?{n:`IVA 10 % + AJD ${pct(AJD[cc])}`,v:precio*0.10+precio*AJD[cc]/100,
   rows:[["IVA (10 %)",eur(precio*0.10)],[`AJD (${pct(AJD[cc])})`,eur(precio*AJD[cc]/100)]]}
  :{n:ITP[cc][1],v:escala(precio,ITP[cc][0]),rows:[[`ITP · ${ITP[cc][1]}`,eur(escala(precio,ITP[cc][0]))]]};
 
@@ -55,7 +59,7 @@ hipoteca(){
 },
 itp(){
  const cc=$('ccaa').value,p=num('precio'),nueva=$('tipo').value==='nueva',r=impuestoCompra(cc,p,nueva);
- out([...r.rows,["Tipo efectivo",pct(r.v/p*100)]],[nueva?"IVA + AJD a pagar":"ITP a pagar",eur(r.v)]);
+ out([...r.rows,["Tipo efectivo",pct(r.v/p*100)]],[r.falta?`AJD a pagar, sin el ${r.falta}`:nueva?"IVA + AJD a pagar":"ITP a pagar",eur(r.v)]);
 },
 gastos(){
  const cc=$('ccaa').value,p=num('precio'),nueva=$('tipo').value==='nueva',hip=$('hipoteca').checked,r=impuestoCompra(cc,p,nueva);
@@ -63,20 +67,21 @@ gastos(){
  const tot=r.v+notaria+registro+tasacion;
  out([...r.rows,["Notaría (estimado)",eur(notaria)],["Registro de la Propiedad (estimado)",eur(registro)],
   ["Tasación (con hipoteca)",eur(tasacion)],
-  ["Total gastos",eur(tot),1],["Gastos sobre el precio",pct(tot/p*100)],["Dinero necesario con hipoteca al 80 %",eur(p*0.2+tot),1]],["Gastos de compra",eur(tot)]);
+  ["Total gastos",eur(tot),1],["Gastos sobre el precio",pct(tot/p*100)],["Dinero necesario con hipoteca al 80 %",eur(p*0.2+tot),1]],[r.falta?`Gastos de compra, sin el ${r.falta}`:"Gastos de compra",eur(tot)]);
 },
 plusvalia(){
- // Coeficientes máximos método objetivo (art. 107.4 TRLRHL), actualizables cada año: verificar los vigentes.
- const K=[0.15,0.15,0.14,0.15,0.17,0.18,0.19,0.20,0.19,0.15,0.12,0.10,0.09,0.09,0.09,0.10,0.13,0.17,0.23,0.29,0.45];
+ // Coeficientes máximos del método objetivo (art. 107.4 TRLRHL), vigentes desde el 1/12/2026 (Real Decreto-ley 29/2026, art. 10; BOE-A-2026-20823).
+ // El primero es para menos de un año y se prorratea por meses completos; el último, para 20 años o más.
+ const K=[0.17,0.16,0.16,0.17,0.17,0.19,0.21,0.23,0.24,0.25,0.22,0.18,0.14,0.12,0.11,0.11,0.11,0.11,0.13,0.20,0.30];
  const a=Math.min(Math.floor(num('anos')),20),vc=num('vcsuelo'),tipo=num('tipom')/100,comp=num('compra'),vent=num('venta');
  if(vent<=comp){out([["Precio de venta menor o igual al de compra","No hay incremento de valor: no se paga plusvalía (puedes acreditarlo ante el ayuntamiento)"]],["Plusvalía a pagar",eur(0)]);return}
- const coef=num('coef')||K[a];const obj=vc*coef*tipo;
+ const meses=Math.floor(num('anos')*12+1e-6);const coef=(num('coef')||K[a])*(a<1?meses/12:1);const obj=vc*coef*tipo;
  const pSuelo=num('vctotal')?vc/num('vctotal'):0,real=(vent-comp)*pSuelo*tipo;
  const best=pSuelo?Math.min(obj,real):obj;
- out([["Método objetivo (catastral × coeficiente)",eur(obj)+` · coef. ${coef}`],
+ out([["Método objetivo (catastral × coeficiente)",eur(obj)+` · coef. ${coef.toLocaleString('es-ES',{maximumFractionDigits:4})}`],
   ["Método real (ganancia × % suelo)",pSuelo?eur(real)+` · suelo ${pct(pSuelo*100)}`:"Indica el valor catastral total"],
   ["Se aplica el más favorable",pSuelo?(obj<=real?"Objetivo":"Real"):"Objetivo"]],["Plusvalía a pagar",eur(best)]);
- if(!num('coef'))$('coef').placeholder=String(K[a]);
+ if(!num('coef'))$('coef').placeholder=String(K[a]).replace('.',',');
 },
 sueldo(){
  const b=num('bruto'),pagas=+$('pagas').value,maxBase=5101.20*12; // base máxima cotización 2026 aprox.

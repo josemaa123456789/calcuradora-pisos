@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>¿Cuánto alquiler puedo pagar?</title>
+<base target="_blank">
+<link rel="preload" href="/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/bitter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/estilo.css?v=708397ad">
+<link rel="stylesheet" href="/cabecera.css?v=b1f280a5">
+</head>
+<body class="insertada">
+<main>
+<h1>¿Cuánto alquiler puedo pagar?</h1>
+<div class="top">
+<form id="f" autocomplete="off">
+<div class="presets" aria-label="Ejemplos">
+<button type="button" data-p="0">Una persona</button>
+<button type="button" data-p="1">Pareja con dos sueldos</button>
+<button type="button" data-p="2">Familia con hijos</button>
+</div>
+<fieldset><legend>Tus ingresos y gastos</legend>
+<label>Ingresos netos del hogar<div class="in"><input id="ing" inputmode="decimal"><span>€/mes</span></div></label>
+<label>Préstamos y deudas que pagas<div class="in"><input id="deu" inputmode="decimal"><span>€/mes</span></div></label>
+<label>Suministros (luz, agua, gas, internet)<div class="in"><input id="sum" inputmode="decimal"><span>€/mes</span></div></label>
+<label>Máximo para vivienda (alquiler y suministros)<div class="in"><input id="pmax" inputmode="decimal"><span>% ingresos</span></div></label>
+</fieldset>
+<fieldset><legend>El piso que te interesa</legend>
+<label>Alquiler que piden<div class="in"><input id="ren" inputmode="decimal"><span>€/mes</span></div></label>
+<label>Fianza<div class="in"><input id="fz" inputmode="decimal"><span>meses</span></div></label>
+<label>Garantía adicional (depósito o aval)<div class="in"><input id="ga" inputmode="decimal"><span>meses</span></div></label>
+<label>Meses que se pagan al firmar<div class="in"><input id="adel" inputmode="decimal"><span>meses</span></div></label>
+<label>Mudanza, muebles y altas<div class="in"><input id="otr" inputmode="decimal"><span>€</span></div></label>
+</fieldset>
+<p class="err" id="err" role="alert"></p>
+</form>
+<div class="side" aria-live="polite">
+<div class="res">
+<div class="k">Alquiler máximo que te puedes permitir</div>
+<div class="big" id="max">–</div>
+<p class="sub" id="sub"></p>
+<p class="sub" id="ver" style="margin-top:8px"></p>
+<div class="kpis">
+<div>Ese piso se lleva de tus ingresos<strong id="pp">–</strong></div>
+<div>Con ese piso te queda para vivir<strong id="queda">–</strong></div>
+<div>Dinero para entrar a vivir<strong id="ent">–</strong></div>
+<div>Alquiler más suministros al año<strong id="ano">–</strong></div>
+</div>
+</div>
+<div class="card">
+<h3>Qué necesitas el día de la firma</h3>
+<div class="bar" id="bar"></div>
+<div class="leg" id="leg"></div>
+</div>
+<div class="card">
+<h3>Según la parte del sueldo que dediques</h3>
+<p>Alquiler máximo y lo que te queda al mes después de vivienda y deudas.</p>
+<div class="scroll"><table class="t" id="tab"></table></div>
+</div>
+</div>
+</div>
+<div class="card" style="margin-top:22px">
+<h3>Antes de firmar</h3>
+<p>La renta solo sube una vez al año y si el contrato lo prevé: mira cómo en la <a href="/guia-actualizacion-alquiler-ipc-irav">guía de actualización del alquiler</a> y calcula la subida con la <a href="/calculadora-subida-alquiler">calculadora de subida del alquiler</a>. Para los plazos y preavisos, lee la <a href="/guia-duracion-contrato-alquiler">guía de la duración del contrato</a>. Si te planteas comprar, compara con la <a href="/calculadora-comprar-o-alquilar">calculadora de comprar o alquilar</a>.</p>
+</div>
+<p class="note">Cálculo orientativo de <a href="https://calculadorapisos.com/calculadora-cuanto-alquiler-puedo-pagar">calculadorapisos.com</a>.</p>
+</main>
+<div id="mini" hidden></div>
+<script src="/comun.js?v=74d3efed"></script>
+<script>{
+const {$, eur, pct, leer, iniciar, barra} = CP;
+const ids = ['ing','deu','sum','pmax','ren','fz','ga','adel','otr'];
+const P = [
+{ing:1900,deu:0,sum:100,pmax:35,ren:550,fz:1,ga:0,adel:1,otr:600},
+{ing:3200,deu:250,sum:150,pmax:33,ren:850,fz:1,ga:1,adel:1,otr:1200},
+{ing:3600,deu:300,sum:200,pmax:30,ren:1100,fz:1,ga:2,adel:1,otr:1500}];
+function calc(){
+  const v = leer(ids, 'err', v => !(v.ing > 0) ? 'Pon los ingresos netos del hogar.' : !(v.pmax >= 1 && v.pmax <= 100) ? 'El máximo para vivienda debe estar entre 1 y 100 %.' : !(v.ren > 0) ? 'Pon el alquiler que piden por el piso.' : '');
+  if (!v) return;
+  // Tope: el % elegido menos suministros, y nunca más de lo que queda tras deudas y suministros.
+  const libre = Math.max(v.ing - v.sum - v.deu, 0);
+  const tope = x => Math.min(Math.max(v.ing * x / 100 - v.sum, 0), libre);
+  const max = tope(v.pmax), porDeudas = max < v.ing * v.pmax / 100 - v.sum;
+  const quedaCon = r => v.ing - r - v.sum - v.deu;
+  const p = x => pct(x, Number.isInteger(x) ? 0 : 1);
+  $('max').textContent = max > 0 ? eur(max) + '/mes' : '0 €';
+  $('sub').textContent = max > 0
+    ? (porDeudas
+      ? `Tu ${p(v.pmax)} daría para más, pero después de deudas y suministros no te queda más que eso: con esa renta no te sobraría nada para lo demás.`
+      : `Es el ${p(v.pmax)} de tus ingresos menos ${eur(v.sum)} de suministros. Con esa renta te quedarían ${eur(quedaCon(max))} al mes para todo lo demás.`)
+    : (libre > 0
+      ? 'Con este porcentaje, los suministros ya se comen todo el presupuesto de vivienda: sube el porcentaje o revisa los gastos.'
+      : 'Tus deudas y suministros ya se llevan todos tus ingresos: no queda margen para el alquiler.');
+  const conSum = p(Math.round((v.ren + v.sum) / v.ing * 1000) / 10);
+  $('ver').innerHTML = v.ren > max
+    ? `Con suministros, ese piso se lleva el ${conSum} de tus ingresos: queda <b class="neg">${eur(v.ren - max)} por encima</b> de tu máximo.`
+    : `Con suministros, ese piso se lleva el ${conSum} de tus ingresos: <b class="pos">encaja</b> en tu máximo.`;
+  $('pp').textContent = pct(v.ren / v.ing * 100);
+  $('queda').textContent = eur(quedaCon(v.ren));
+  $('ano').textContent = eur((v.ren + v.sum) * 12);
+  const segs = [['Fianza', v.ren * v.fz, 'var(--ac)'], ['Garantía adicional', v.ren * v.ga, 'var(--g2)'], ['Alquiler al firmar', v.ren * v.adel, 'var(--ocre)'], ['Mudanza y otros', v.otr, 'var(--g3)']];
+  const tot = segs.reduce((a, s) => a + s[1], 0);
+  $('ent').textContent = eur(tot);
+  barra('bar', 'leg', segs, tot, 'Total al firmar');
+  $('mini').innerHTML = `<span>Máximo ${eur(Math.max(max, 0))}/mes</span><span>Entrar: ${eur(tot)}</span>`;
+  const filas = [...new Set([20, 25, 30, 35, 40, v.pmax])].sort((a, b) => a - b);
+  $('tab').innerHTML = `<tr><th>Para vivienda</th><th class="n">Alquiler máximo</th><th class="n">Te queda</th></tr>` + filas.map(x => {
+    const r = tope(x), q = quedaCon(r);
+    const tu = x === v.pmax ? ' <b>(el tuyo)</b>' : '';
+    return `<tr><td>${p(x)} de tus ingresos${tu}</td><td class="n">${eur(r)}</td><td class="n ${q >= 0 ? 'pos' : 'neg'}">${eur(q)}</td></tr>`;
+  }).join('');
+}
+iniciar(ids, calc, P);
+}</script>
+</body>
+</html>

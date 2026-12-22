@@ -9,12 +9,15 @@
 - [Hipoteca](https://calculadorapisos.com/calculadora-hipoteca): Cuota mensual, intereses totales y cuadro de amortización.
 - [Cuánto me presta el banco](https://calculadorapisos.com/calculadora-cuanto-me-presta-el-banco): Precio máximo de vivienda según tus ingresos y ahorros.
 - [Euríbor e hipoteca variable](https://calculadorapisos.com/calculadora-euribor-hipoteca): Cuánto sube o baja tu cuota en la próxima revisión.
+- [Ahorro para comprar un piso](https://calculadorapisos.com/calculadora-ahorro-comprar-piso): Entrada, impuestos y gastos en tu comunidad, y cuándo los tendrás.
 - [Amortización anticipada](https://calculadorapisos.com/calculadora-amortizacion-anticipada): Cuánto ahorras adelantando dinero: menos cuota o menos plazo.
 - [Cambiar la hipoteca de banco](https://calculadorapisos.com/calculadora-cambiar-hipoteca-de-banco): Si compensa la subrogación o la novación, con comisión, gastos y vinculaciones.
 - [¿Comprar o alquilar?](https://calculadorapisos.com/calculadora-comprar-o-alquilar): Lo que te cuesta cada opción a lo largo de los años.
 - [Precio máximo para invertir](https://calculadorapisos.com/calculadora-precio-maximo): Lo máximo que puedes pagar para lograr la rentabilidad que buscas.
 - [Gastos de compra](https://calculadorapisos.com/gastos-compra-vivienda): Impuestos por comunidad, notaría, registro y gestoría.
 - [ITP](https://calculadorapisos.com/calculadora-itp): Impuesto de Transmisiones Patrimoniales por comunidad.
+- [Vivienda nueva: IVA y AJD](https://calculadorapisos.com/calculadora-gastos-vivienda-nueva): Impuestos y gastos de comprar una vivienda de obra nueva.
+- [Cuánto me queda al vender](https://calculadorapisos.com/calculadora-cuanto-me-queda-al-vender-piso): Lo que te llega tras agencia, hipoteca, plusvalía e IRPF.
 - [Plusvalía municipal](https://calculadorapisos.com/calculadora-plusvalia-municipal): Lo que cobra el ayuntamiento al vender.
 - [Cuánto alquiler puedo pagar](https://calculadorapisos.com/calculadora-cuanto-alquiler-puedo-pagar): Renta máxima según tu sueldo y dinero para entrar a vivir.
 - [Subida del alquiler](https://calculadorapisos.com/calculadora-subida-alquiler): Nueva renta tras la actualización anual del contrato.
@@ -50,14 +53,20 @@
 
 ## Guías
 
-- [Cómo se actualiza el alquiler: IPC e IRAV](https://calculadorapisos.com/guia-actualizacion-alquiler-ipc-irav): Cuándo puede subir el alquiler, qué índice se aplica (IPC o IRAV), cómo se calcula la nueva renta con un ejemplo y cómo debe comunicarse.
+- [Cómo se actualiza el alquiler: IPC e IRAV](https://calculadorapisos.com/guia-actualizacion-alquiler-ipc-irav): Cuánto puede subir el alquiler hasta 2027: el tope del 2 % sin acuerdo, qué índice se aplica (IPC o IRAV), un ejemplo y cómo debe comunicarse.
 - [Qué revisar antes de comprar un piso para alquilar](https://calculadorapisos.com/guia-comprar-piso-para-alquilar): Lista de comprobación para invertir en un piso de alquiler: números, papeles del registro y la comunidad, estado del edificio, zona y riesgos.
+- [Contrato de arras al comprar un piso](https://calculadorapisos.com/guia-contrato-arras): Qué son las arras penitenciales, confirmatorias y penales, cuánto se suele entregar, qué pierdes si te echas atrás y qué debe poner el contrato.
 - [Duración del contrato de alquiler de vivienda](https://calculadorapisos.com/guia-duracion-contrato-alquiler): Cuánto dura un alquiler de vivienda, cuándo se prorroga solo, con cuánta antelación hay que avisar para irse o no renovar y qué pasa si se vende el piso.
+- [Vender tu vivienda habitual sin pagar IRPF](https://calculadorapisos.com/guia-exencion-reinversion-vivienda): Requisitos y plazos de la exención por reinversión en vivienda habitual, cuánto queda exento si reinviertes solo una parte y qué pasa si tienes más de 65 años.
 - [La fianza del alquiler de vivienda](https://calculadorapisos.com/guia-fianza-alquiler): Cuánto puede pedirse de fianza y de garantías adicionales, dónde se deposita, cuándo se actualiza y en qué plazo hay que devolverla.
 - [Gastos deducibles de un piso alquilado en la renta](https://calculadorapisos.com/guia-gastos-deducibles-alquiler): Qué gastos de un piso alquilado puedes restar en el IRPF, el límite de intereses y reparaciones, la amortización del 3 % y la reducción por alquiler.
 - [Glosario de la hipoteca y la compra de un piso](https://calculadorapisos.com/guia-glosario-hipotecario): Qué significan TIN, TAE, FEIN, FiAE, euríbor, diferencial, arras, nota simple, subrogación, novación o carencia: 26 términos de la hipoteca y la compra, en corto.
 - [Hipoteca fija, variable o mixta: cuál elegir](https://calculadorapisos.com/guia-hipoteca-fija-variable-mixta): Diferencias entre hipoteca fija, variable y mixta, qué es el Euríbor y el diferencial, TIN y TAE, bonificaciones y cómo decidir según tu situación.
+- [Prórroga del alquiler: hasta dos años más](https://calculadorapisos.com/guia-prorroga-alquiler): Qué contratos pueden pedir la prórroga extraordinaria de hasta dos años, requisitos, cuándo puede negarse el casero, tope del 2 % y carta modelo.
+- [Qué paga el casero y qué paga el inquilino](https://calculadorapisos.com/guia-quien-paga-gastos-alquiler): IBI, comunidad, basuras, agencia, seguro, suministros y averías: quién paga cada gasto de un piso de alquiler según la ley vigente desde octubre de 2026.
 - [Cómo calcular la rentabilidad real de un piso de alquiler](https://calculadorapisos.com/guia-rentabilidad-alquiler): Rentabilidad bruta, neta y sobre tu dinero: qué es cada una, cómo se calcula con un ejemplo completo y los errores que más se repiten.
+- [El valor de referencia del Catastro](https://calculadorapisos.com/guia-valor-de-referencia-catastro): Qué es el valor de referencia, cómo consultarlo gratis en el Catastro, por qué puede subirte el ITP al comprar un piso y cómo impugnarlo si es demasiado alto.
+- [Vender un piso: documentos, gastos e impuestos](https://calculadorapisos.com/guia-vender-piso-documentos-gastos): Qué documentos necesitas para vender un piso, qué gastos e impuestos paga el vendedor, en qué orden hacer cada trámite y cuánto te queda al final.
 - [El seguro de impago del alquiler](https://calculadorapisos.com/guia-seguro-impago-alquiler): Qué cubre, cuánto cuesta y cuándo compensa.
 
 ## Otros

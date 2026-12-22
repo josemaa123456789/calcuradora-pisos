@@ -37,6 +37,30 @@ window.CP = (function () {
     $('f').addEventListener('submit', e => e.preventDefault());
     document.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => set(presets[+b.dataset.p])));
     set(presets[0]);
+    // Un enlace compartido trae las cifras tras la almohadilla: se ponen encima del primer ejemplo.
+    if (abrir()) go();
+  };
+  // Compartir: las cifras van en el enlace, tras #, así que no se envían a ningún servidor.
+  const campos = () => [...document.querySelectorAll('#f input[id],#f select[id]')];
+  const enlace = () => {
+    const q = new URLSearchParams();
+    campos().forEach(e => q.set(e.id, e.type === 'checkbox' ? (e.checked ? 1 : 0) : e.tagName === 'SELECT' ? '~' + e.selectedIndex : e.value));
+    return location.origin + location.pathname + '#' + q.toString();
+  };
+  const abrir = () => {
+    if (!location.hash.includes('=')) return false;
+    const q = new URLSearchParams(location.hash.slice(1));
+    let algo = false;
+    // Primero las listas: al cambiar, algunas rellenan otros campos.
+    campos().sort((a, b) => (b.tagName === 'SELECT') - (a.tagName === 'SELECT')).forEach(e => {
+      if (!q.has(e.id)) return;
+      const v = q.get(e.id).slice(0, 20);
+      if (e.type === 'checkbox') e.checked = v === '1';
+      else if (e.tagName === 'SELECT') { const i = +v.slice(1); if (!e.options[i]) return; e.selectedIndex = i; e.dispatchEvent(new Event('change', { bubbles: true })); }
+      else e.value = v;
+      algo = true;
+    });
+    return algo;
   };
   const barra = (barId, legId, segs, total, totLabel) => {
     $(barId).innerHTML = segs.map(s => `<i style="width:${total > 0 ? Math.max(0, s[1]) / total * 100 : 0}%;background:${s[2]}" title="${s[0]}"></i>`).join('');
@@ -45,6 +69,16 @@ window.CP = (function () {
   };
   document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('a.buy').forEach(a => { a.href = COMPRA; });
+    const bt = $('cp-link'), wa = $('cp-wa');
+    if (bt && wa) {
+      const dice = s => { $('cp-ok').textContent = s; setTimeout(() => { $('cp-ok').textContent = ''; }, 4000); };
+      bt.addEventListener('click', async () => {
+        const u = enlace();
+        try { await navigator.clipboard.writeText(u); dice('Enlace copiado'); }
+        catch (e) { history.replaceState(null, '', u); dice('Copia la dirección de la barra del navegador'); }
+      });
+      wa.addEventListener('click', () => { wa.href = 'https://wa.me/?text=' + encodeURIComponent(document.querySelector('h1').textContent + ' ' + enlace()); });
+    }
     const nav = document.querySelector('.nav'), cur = nav && nav.querySelector('[aria-current]');
     if (cur && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;
   });

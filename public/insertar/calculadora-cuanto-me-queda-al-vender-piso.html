@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>¿Cuánto me queda limpio al vender mi piso?</title>
+<base target="_blank">
+<link rel="preload" href="/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/bitter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/estilo.css?v=708397ad">
+<link rel="stylesheet" href="/cabecera.css?v=b1f280a5">
+</head>
+<body class="insertada">
+<main>
+<h1>¿Cuánto me queda limpio al vender mi piso?</h1>
+<div class="top">
+<form id="f" autocomplete="off">
+<div class="presets" aria-label="Ejemplos">
+<button type="button" data-p="0">Con hipoteca y agencia</button>
+<button type="button" data-p="1">Sin agencia, piso pagado</button>
+<button type="button" data-p="2">Vivienda habitual y compro otra</button>
+</div>
+<fieldset><legend>La venta</legend>
+<label>Precio de venta<div class="in"><input id="pv" inputmode="decimal"><span>€</span></div></label>
+<label>Comisión de la inmobiliaria (sin IVA)<div class="in"><input id="com" inputmode="decimal"><span>%</span></div></label>
+<label>Hipoteca pendiente<div class="in"><input id="hip" inputmode="decimal"><span>€</span></div></label>
+<label>Cancelar la hipoteca en el Registro<div class="in"><input id="can" inputmode="decimal"><span>€</span></div></label>
+<label>Certificado energético y otros<div class="in"><input id="otr" inputmode="decimal"><span>€</span></div></label>
+<label>Plusvalía municipal<div class="in"><input id="plu" inputmode="decimal"><span>€</span></div></label>
+</fieldset>
+<fieldset><legend>Lo que te costó</legend>
+<label>Precio de compra<div class="in"><input id="pc" inputmode="decimal"><span>€</span></div></label>
+<label>Impuestos y gastos de la compra<div class="in"><input id="gc" inputmode="decimal"><span>€</span></div></label>
+<label>Reformas y mejoras con factura<div class="in"><input id="mej" inputmode="decimal"><span>€</span></div></label>
+<label>Amortizaciones deducidas (si lo alquilaste)<div class="in"><input id="amo" inputmode="decimal"><span>€</span></div></label>
+</fieldset>
+<fieldset><legend>¿Era tu vivienda habitual?</legend>
+<label>Exención del IRPF<div class="in"><select id="exe"><option value="no">Ninguna</option><option value="65">Sí, y tengo más de 65 años</option><option value="re">Sí, y compro otra para vivir</option></select></div></label>
+<label id="lre" hidden>Dinero que pones en la nueva<div class="in"><input id="rei" inputmode="decimal"><span>€</span></div></label>
+</fieldset>
+<p class="note">Calcula tu plusvalía en la <a href="/calculadora-plusvalia-municipal">calculadora de plusvalía municipal</a>. El coste de cancelar la hipoteca es un ejemplo: pide presupuesto. A la comisión le sumamos el 21 % de IVA.</p>
+<p class="err" id="err" role="alert"></p>
+</form>
+<div class="side" aria-live="polite">
+<div class="res">
+<div class="k">Te queda limpio</div>
+<div class="big" id="neto">–</div>
+<p class="sub" id="sub"></p>
+<div class="kpis">
+<div>El día de la firma<strong id="dia">–</strong></div>
+<div>IRPF, al año siguiente<strong id="irpf">–</strong></div>
+<div>Gastos de vender<strong id="gas">–</strong></div>
+<div>Ganancia<strong id="gan">–</strong></div>
+</div>
+</div>
+<div class="card"><h3>Adónde va el precio de venta</h3><div class="bar" id="bar"></div><div class="leg" id="leg"></div></div>
+</div>
+</div>
+<p class="note">Cálculo orientativo de <a href="https://calculadorapisos.com/calculadora-cuanto-me-queda-al-vender-piso">calculadorapisos.com</a>.</p>
+</main>
+<div id="mini" hidden></div>
+<script src="/comun.js?v=74d3efed"></script>
+<script>{
+const {$, eur, pct, leer, iniciar, barra} = CP;
+const ids = ['pv','com','hip','can','otr','plu','pc','gc','mej','amo','rei'];
+const P = [
+{pv:240000,com:4,hip:70000,can:900,otr:150,plu:2200,pc:150000,gc:15000,mej:8000,amo:0,rei:0,exe:'no'},
+{pv:180000,com:0,hip:0,can:0,otr:200,plu:1500,pc:130000,gc:13000,mej:0,amo:0,rei:0,exe:'no'},
+{pv:250000,com:3,hip:50000,can:900,otr:150,plu:2000,pc:150000,gc:15000,mej:5000,amo:0,rei:150000,exe:'re'}];
+document.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => { $('exe').value = P[+b.dataset.p].exe; }, true));
+const TR = [[6000,19],[50000,21],[200000,23],[300000,27],[Infinity,30]];
+const cuota = b => { let c = 0, prev = 0; for (const [h, t] of TR) { if (b > prev) c += (Math.min(b, h) - prev) * t / 100; prev = h; } return c; };
+function calc(){
+  $('lre').hidden = $('exe').value !== 're';
+  const v = leer(ids, 'err', v => !(v.pv > 0 && v.pc > 0) ? 'Pon el precio de venta y el de compra.' : v.com > 30 ? 'Revisa la comisión: parece demasiado alta.' : '');
+  if (!v) return;
+  const age = v.pv * v.com / 100 * 1.21, gastos = age + v.can + v.otr + v.plu;
+  const vt = v.pv - gastos, gan = vt - (v.pc + v.gc + v.mej - v.amo);
+  const exe = $('exe').value, aReinv = Math.max(vt - v.hip, 0);
+  const parte = exe === '65' ? 1 : exe === 're' ? (aReinv > 0 ? Math.min(v.rei / aReinv, 1) : 0) : 0;
+  const irpf = gan > 0 ? cuota(gan * (1 - parte)) : 0, dia = v.pv - gastos - v.hip, neto = dia - irpf;
+  $('neto').textContent = eur(neto);
+  $('sub').textContent = neto < 0 ? 'El precio no cubre la hipoteca, los gastos y los impuestos: tendrías que poner dinero.' :
+    gan <= 0 ? 'Vendes sin ganancia, así que no pagas IRPF.' :
+    exe === '65' ? 'Por tener más de 65 años y ser tu vivienda habitual, no pagas IRPF.' :
+    exe === 're' ? `Tendrías que reinvertir ${eur(aReinv)} para no pagar IRPF. Con lo que pones queda exento el ${pct(parte * 100, 0)} de la ganancia.` :
+    `Es el ${pct(neto / v.pv * 100, 0)} del precio de venta.`;
+  $('dia').textContent = eur(dia); $('irpf').textContent = eur(irpf); $('gas').textContent = eur(gastos); $('gan').textContent = eur(gan);
+  $('mini').innerHTML = `<span>Te queda ${eur(neto)}</span><span>IRPF ${eur(irpf)}</span>`;
+  barra('bar', 'leg', [['Te queda', Math.max(neto, 0), 'var(--pos)'], ['Hipoteca pendiente', v.hip, 'var(--g3)'], ['Inmobiliaria con IVA', age, 'var(--g2)'], ['Plusvalía municipal', v.plu, 'var(--ocre)'], ['IRPF', irpf, 'var(--neg)'], ['Cancelación, certificado y otros', v.can + v.otr, 'var(--g1)']], v.pv, 'Precio de venta');
+}
+iniciar(ids, calc, P);
+}</script>
+</body>
+</html>

@@ -58,9 +58,14 @@ def adaptar(htm, slug):
     htm = re.sub(r'<footer[^>]*>.*?</footer>', PIE, htm, count=1, flags=re.S)
     for s in SLUGS:
         htm = htm.replace(f'href="{s}.html"', f'href="/{s}"')
-    htm = htm.replace('href="style.css"', 'href="/secciones.css?v=3"><link rel="stylesheet" href="/cabecera.css?v=2"').replace('src="calc.js"', 'src="/calc.js"')
-    htm = htm.replace('<link rel="stylesheet"', '<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com">'
-                      '<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet"', 1)
+    htm = htm.replace('href="style.css"', 'href="/secciones.css?v=' + gen.ver('secciones.css') + '"><link rel="stylesheet" href="/cabecera.css?v=' + gen.ver('cabecera.css') + '"').replace('src="calc.js"', 'src="/calc.js?v=' + gen.ver('calc.js') + '"')
+    htm = htm.replace('<link rel="stylesheet"', '<link rel="icon" href="/favicon.svg" type="image/svg+xml">' + gen.FUENTES + '<link rel="stylesheet"', 1)
+    # Migas de pan (visibles y para buscadores) y páginas relacionadas del mismo tema.
+    vis, ld = gen.migas(slug, gen.nombre_y_desc(slug)[0])
+    htm = re.sub(r'(<div class="intro">|<article class="txt guide">)<h1>', lambda x: x.group(1) + vis + '<h1>', htm, count=1)
+    htm = htm.replace('</head>', '<script type="application/ld+json">' + gen.json.dumps({'@context': 'https://schema.org', **ld}, ensure_ascii=False) + '</script></head>', 1)
+    enlaces = ''.join(f'<li><a href="/{s}">{gen.nombre_y_desc(s)[0]}</a></li>' for s in gen.relacionadas(slug))
+    htm = re.sub(r'<aside class="rel">.*?</aside>', lambda _: f'<aside class="rel"><h2>Sigue por aquí</h2><ul>{enlaces}<li><a href="/calculadoras">Todas las calculadoras</a></li></ul></aside>', htm, count=1, flags=re.S)
     htm = htm.replace('</head>', og(htm) + gen.ADSENSE + '</head>', 1)
     if slug in CON_COMUNIDADES:
         htm = htm.replace('<h2>Preguntas frecuentes</h2>', por_comunidad() + '<h2>Preguntas frecuentes</h2>', 1)
@@ -90,14 +95,17 @@ h1,h2,h3,.big strong,.card b{font-family:Bitter,Georgia,serif;font-weight:700;le
 main input,main select{background:#fff;border-radius:8px;border:1px solid var(--rule)}
 .aff .cta{background:var(--or);color:var(--orInk)}
 input[type=number],select{font-family:var(--sans)}
+.migas{color:var(--mut)}
+main a{color:var(--red)}
 '''
 
 if __name__ == '__main__':
+    # Antes que las páginas: la versión de los enlaces sale del contenido de estos archivos.
+    open(os.path.join(PUB, 'secciones.css'), 'w').write(m.CSS + MARCA)
+    shutil.copy(os.path.join(SRC, 'calc.js'), PUB)
     for p in m.PAGES:
         open(os.path.join(PUB, p['slug'] + '.html'), 'w').write(adaptar(m.page(p), p['slug']))
     for g in m.GUIDES:
         open(os.path.join(PUB, g['slug'] + '.html'), 'w').write(adaptar(m.guide(g), g['slug']))
-    open(os.path.join(PUB, 'secciones.css'), 'w').write(m.CSS + MARCA)
-    shutil.copy(os.path.join(SRC, 'calc.js'), PUB)
     # El sitemap lo escribe scripts/generar.py (ejecutarlo después de este).
     print('OK:', ', '.join(SLUGS))

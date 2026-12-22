@@ -9,7 +9,7 @@ Uso (desde la raíz del repositorio): python3 scripts/generar.py
 Genera index, calculadora-hipoteca y calculadora-subida-alquiler, y el sitemap completo.
 Las demás calculadoras salen de scripts/secciones.py.
 """
-import html, json, pathlib, re
+import hashlib, html, json, pathlib, re
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 SRC, PUB = RAIZ / "src", RAIZ / "public"
@@ -24,12 +24,15 @@ CALCULADORAS = [
     ("calculadora-hipoteca", "Hipoteca", "Cuota mensual, intereses totales y cuadro de amortización."),
     ("calculadora-cuanto-me-presta-el-banco", "Cuánto me presta el banco", "Precio máximo de vivienda según tus ingresos y ahorros."),
     ("calculadora-euribor-hipoteca", "Euríbor e hipoteca variable", "Cuánto sube o baja tu cuota en la próxima revisión."),
+    ("calculadora-ahorro-comprar-piso", "Ahorro para comprar un piso", "Entrada, impuestos y gastos en tu comunidad, y cuándo los tendrás."),
     ("calculadora-amortizacion-anticipada", "Amortización anticipada", "Cuánto ahorras adelantando dinero: menos cuota o menos plazo."),
     ("calculadora-cambiar-hipoteca-de-banco", "Cambiar la hipoteca de banco", "Si compensa la subrogación o la novación, con comisión, gastos y vinculaciones."),
     ("calculadora-comprar-o-alquilar", "¿Comprar o alquilar?", "Lo que te cuesta cada opción a lo largo de los años."),
     ("calculadora-precio-maximo", "Precio máximo para invertir", "Lo máximo que puedes pagar para lograr la rentabilidad que buscas."),
     ("gastos-compra-vivienda", "Gastos de compra", "Impuestos por comunidad, notaría, registro y gestoría."),
     ("calculadora-itp", "ITP", "Impuesto de Transmisiones Patrimoniales por comunidad."),
+    ("calculadora-gastos-vivienda-nueva", "Vivienda nueva: IVA y AJD", "Impuestos y gastos de comprar una vivienda de obra nueva."),
+    ("calculadora-cuanto-me-queda-al-vender-piso", "Cuánto me queda al vender", "Lo que te llega tras agencia, hipoteca, plusvalía e IRPF."),
     ("calculadora-plusvalia-municipal", "Plusvalía municipal", "Lo que cobra el ayuntamiento al vender."),
     ("calculadora-cuanto-alquiler-puedo-pagar", "Cuánto alquiler puedo pagar", "Renta máxima según tu sueldo y dinero para entrar a vivir."),
     ("calculadora-subida-alquiler", "Subida del alquiler", "Nueva renta tras la actualización anual del contrato."),
@@ -44,10 +47,34 @@ PAGINAS = [(s, n) for s, n, _ in CALCULADORAS]
 DESC_CORTA = {s: d for s, _, d in CALCULADORAS}
 # Guías que no salen de src/guias/ (las genera scripts/secciones.py).
 GUIAS_EXTERNAS = [("guia-seguro-impago-alquiler", "El seguro de impago del alquiler", "Qué cubre, cuánto cuesta y cuándo compensa.")]
+# Lo que quiere hacer quien entra: sirve para la portada, el índice de calculadoras y las páginas relacionadas.
+# (id, título, frase, calculadoras, guías). Una página puede estar en varios grupos; manda el primero.
+GRUPOS = [
+    ("comprar", "Comprar una casa", "Cuánto necesitas, cuánto te prestan y qué impuestos pagas.",
+     ["comprar-piso-paso-a-paso", "calculadora-ahorro-comprar-piso", "calculadora-cuanto-me-presta-el-banco", "gastos-compra-vivienda", "calculadora-itp",
+      "calculadora-gastos-vivienda-nueva", "calculadora-comprar-o-alquilar"],
+     ["guia-contrato-arras", "guia-valor-de-referencia-catastro"]),
+    ("hipoteca", "Elegir o mejorar la hipoteca", "La cuota, la próxima revisión y si compensa adelantar dinero o cambiar de banco.",
+     ["calculadora-hipoteca", "calculadora-euribor-hipoteca", "calculadora-amortizacion-anticipada", "calculadora-cambiar-hipoteca-de-banco"],
+     ["guia-hipoteca-fija-variable-mixta", "guia-glosario-hipotecario"]),
+    ("invertir", "Invertir en un piso para alquilar", "La rentabilidad real antes de comprar.",
+     ["", "calculadora-precio-maximo", "calculadora-alquiler-por-habitaciones", "calculadora-alquiler-turistico-o-larga-duracion", "calculadora-reforma-alquiler",
+      "calculadora-rentabilidad-garaje-trastero"],
+     ["guia-rentabilidad-alquiler", "guia-comprar-piso-para-alquilar"]),
+    ("casero", "Llevar un piso alquilado", "Subir la renta, declarar el alquiler y saber qué gastos te tocan.",
+     ["calculadora-subida-alquiler", "calculadora-irpf-alquiler"],
+     ["guia-quien-paga-gastos-alquiler", "guia-gastos-deducibles-alquiler", "guia-actualizacion-alquiler-ipc-irav", "guia-seguro-impago-alquiler"]),
+    ("inquilino", "Vivir de alquiler", "Qué renta puedes pagar, cuánto dura el contrato y qué te pueden cobrar.",
+     ["calculadora-cuanto-alquiler-puedo-pagar", "calculadora-subida-alquiler"],
+     ["guia-prorroga-alquiler", "guia-duracion-contrato-alquiler", "guia-quien-paga-gastos-alquiler", "guia-fianza-alquiler"]),
+    ("vender", "Vender un piso", "Lo que te queda después de impuestos y gastos.",
+     ["calculadora-cuanto-me-queda-al-vender-piso", "calculadora-plusvalia-municipal", "calculadora-venta-piso-hacienda"],
+     ["guia-vender-piso-documentos-gastos", "guia-exencion-reinversion-vivienda"]),
+]
 # Menú de la cabecera
 NAV = [("", "Rentabilidad"), ("calculadora-hipoteca", "Hipoteca"), ("gastos-compra-vivienda", "Gastos de compra"),
        ("calculadora-comprar-o-alquilar", "Comprar o alquilar"), ("calculadoras", "Más calculadoras"), ("guias", "Guías"), ("tienda", "Tienda")]
-EXTRA_SITEMAP = ["tienda", "guia-seguro-impago-alquiler", "aviso-legal", "privacidad", "cookies", "condiciones-de-venta"]
+EXTRA_SITEMAP = ["tienda", "insertar-calculadora", "guia-seguro-impago-alquiler", "aviso-legal", "privacidad", "cookies", "condiciones-de-venta"]
 
 # Google AdSense (el identificador de editor no es secreto). Va en el <head> de todas las páginas.
 ADSENSE = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2923855278815770" crossorigin="anonymous"></script>'
@@ -141,12 +168,94 @@ PLANTILLA = """
 </div></section>"""
 
 
+def ver(nombre):
+    """Versión de un CSS o JS de public/ según su contenido: al cambiar el archivo, el navegador pide el nuevo."""
+    return hashlib.md5((PUB / nombre).read_bytes()).hexdigest()[:8]
+
+
+FUENTES = "".join(f'<link rel="preload" href="/fonts/{f}.woff2" as="font" type="font/woff2" crossorigin>' for f in ("figtree", "bitter"))
+
+
+def estilos():
+    return (f'{FUENTES}\n<link rel="stylesheet" href="/estilo.css?v={ver("estilo.css")}">\n'
+            f'<link rel="stylesheet" href="/cabecera.css?v={ver("cabecera.css")}">')
+
+
+_nombres = {}
+
+
+def nombre_y_desc(slug):
+    """(nombre, descripción) de cualquier calculadora o guía."""
+    if not _nombres:
+        _nombres.update({s: (n, d) for s, n, d in CALCULADORAS + GUIAS_EXTERNAS})
+        _nombres.update({s: (n, m.get("corta") or d) for s, n, d, m, _ in leer_guias()})
+    return _nombres[slug]
+
+
+def grupo_de(slug):
+    if slug.startswith("gastos-compr"):
+        return GRUPOS[0]
+    return next((g for g in GRUPOS if slug in g[3] + g[4]), None)
+
+
+def relacionadas(slug, n=6):
+    """Páginas del mismo tema: calculadoras y guías de su grupo, alternadas, y de los siguientes si faltan."""
+    g = grupo_de(slug)
+    orden = ([g] if g else []) + [x for x in GRUPOS if x is not g and slug in x[3] + x[4]]
+    out = []
+    for x in orden:
+        c, gu = [s for s in x[3] if s != slug], [s for s in x[4] if s != slug]
+        gu_max = gu[:max(2, n - len(c))]
+        out += [s for s in c[:n - len(gu_max)] + gu_max if s not in out]
+    for x in GRUPOS:
+        if len(out) >= n:
+            break
+        out += [s for s in x[3][:1] if s != slug and s not in out]
+    return out[:n]
+
+
 def otras(slug):
-    items = "".join(
-        f'<a href="/{s}"><b>{n}</b><span>{DESC_CORTA[s]}</span></a>'
-        for s, n in PAGINAS if s != slug)
-    return (f'<section class="band alt"><div class="wrap"><h2 class="s">Otras calculadoras</h2><div class="more">{items}</div>'
-            '<p class="note" style="margin-top:14px"><a href="/gastos-compra-por-comunidad">Gastos de compra en cada comunidad</a> · <a href="/guias">Guías para propietarios</a></p></div></section>')
+    items = [(s, *nombre_y_desc(s)) for s in relacionadas(slug)]
+    return (f'<section class="band alt"><div class="wrap"><h2 class="s">Sigue por aquí</h2>{tarjetas(items)}'
+            '<p class="note" style="margin-top:14px"><a href="/calculadoras">Todas las calculadoras</a> · <a href="/gastos-compra-por-comunidad">Gastos de compra en cada comunidad</a> · <a href="/guias">Todas las guías</a></p></div></section>')
+
+
+def que_quieres_hacer():
+    """Portada: seis tarjetas por lo que quiere hacer el visitante."""
+    out = ""
+    for id_, titulo, frase, calc, gui in GRUPOS:
+        filas = "".join(f'<li><a href="/{s}">{nombre_y_desc(s)[0]}</a></li>' for s in (calc[:4] + gui[:max(1, 5 - len(calc[:4]))]) if s)
+        out += f'<div class="tema"><h3><a href="/calculadoras#{id_}">{titulo}</a></h3><p>{frase}</p><ul>{filas}</ul></div>'
+    return ('<section class="band alt"><div class="wrap"><h2 class="s">¿Qué quieres hacer?</h2>'
+            f'<div class="temas">{out}</div></div></section>')
+
+
+def migas(slug, nombre):
+    """Ruta de navegación visible y su BreadcrumbList. La portada no lleva."""
+    if not slug:
+        return "", None
+    if slug.startswith("gastos-comprar-piso-"):
+        medio = [("gastos-compra-por-comunidad", "Gastos por comunidad")]
+    elif slug in DESC_CORTA or slug == "gastos-compra-por-comunidad" or slug == "insertar-calculadora":
+        medio = [("calculadoras", "Calculadoras")]
+    elif slug.startswith("guia-"):
+        medio = [("guias", "Guías")]
+    else:
+        medio = []
+    ruta = [("", "Inicio")] + medio
+    vis = ('<nav class="migas" aria-label="Ruta">' + "".join(f'<a href="/{s}">{n}</a><i aria-hidden="true">›</i>' for s, n in ruta)
+           + f'<span aria-current="page">{nombre}</span></nav>')
+    ld = {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "name": n, "item": url(s)} for i, (s, n) in enumerate(ruta + [(slug, nombre)])]}
+    return vis, ld
+
+
+def compartir(slug):
+    """Botones bajo la calculadora. El enlace lleva las cifras tras la almohadilla: no llegan a ningún servidor."""
+    ins = f' <a href="/insertar-calculadora#{slug or "rentabilidad"}">Ponla en tu web</a>'
+    return ('<div class="compartir"><b>Comparte este cálculo</b><button type="button" id="cp-link">Copiar enlace</button>'
+            '<a id="cp-wa" href="https://wa.me/" target="_blank" rel="noopener nofollow">WhatsApp</a>'
+            f'{ins}<span id="cp-ok" role="status"></span></div>')
 
 
 def faq_html(faq):
@@ -154,10 +263,20 @@ def faq_html(faq):
     return f'<section class="band"><div class="wrap"><h2 class="s">Preguntas frecuentes</h2>{qs}</div></section>'
 
 
+def nombre_miga(m):
+    return m.get("miga") or (nombre_y_desc(m["slug"])[0] if m["slug"] in DESC_CORTA else m["h1"])
+
+
 def jsonld(m):
     grafo = [{"@type": "WebApplication", "name": m["h1"], "url": url(m["slug"]),
               "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "inLanguage": "es",
               "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}]
+    if not m["slug"]:
+        grafo += [{"@type": "WebSite", "name": "calculadorapisos.com", "alternateName": "Calculadora de Pisos", "url": url(""), "inLanguage": "es"},
+                  {"@type": "Organization", "name": "calculadorapisos.com", "url": url(""), "logo": url("img/portada.png")}]
+    miga = migas(m["slug"], nombre_miga(m))[1]
+    if miga:
+        grafo.append(miga)
     if m.get("faq"):
         grafo.append({"@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": re.sub("<[^>]+>", "", a)}}
@@ -173,11 +292,19 @@ CON_PRECIO_REAL = {"", "calculadora-alquiler-turistico-o-larga-duracion", "calcu
                    # guías en las que hace falta saber la renta de la zona
                    "guia-rentabilidad-alquiler", "guia-comprar-piso-para-alquilar", "guia-actualizacion-alquiler-ipc-irav"}
 # Última fecha en que cambió cada página, si no es FECHA (para que IndexNow avise solo de lo cambiado).
-CAMBIOS = {"guia-rentabilidad-alquiler": "2026-12-18", "guia-comprar-piso-para-alquilar": "2026-12-18", "guia-actualizacion-alquiler-ipc-irav": "2026-12-18",
+CAMBIOS = {**dict.fromkeys(["", "calculadoras", "guias", "insertar-calculadora", "calculadora-ahorro-comprar-piso", "calculadora-gastos-vivienda-nueva",
+                            "calculadora-cuanto-me-queda-al-vender-piso", "calculadora-irpf-alquiler", "calculadora-subida-alquiler",
+                            "calculadora-alquiler-por-habitaciones", "calculadora-plusvalia-municipal", "calculadora-itp", "gastos-compra-vivienda",
+                            "guia-seguro-impago-alquiler", "privacidad"], "2026-12-22"),
+           "guia-rentabilidad-alquiler": "2026-12-18", "guia-comprar-piso-para-alquilar": "2026-12-18", "guia-actualizacion-alquiler-ipc-irav": "2026-12-18",
            "guia-duracion-contrato-alquiler": "2026-12-18", "guia-fianza-alquiler": "2026-12-18", "guia-gastos-deducibles-alquiler": "2026-12-18",
            "calculadora-alquiler-turistico-o-larga-duracion": "2026-12-19",
-           "calculadora-cambiar-hipoteca-de-banco": "2026-12-22", "calculadoras": "2026-12-20",
-           "guia-hipoteca-fija-variable-mixta": "2026-12-21", "guia-glosario-hipotecario": "2026-12-21", "guias": "2026-12-21"}
+           "calculadora-cambiar-hipoteca-de-banco": "2026-12-22",
+           "guia-hipoteca-fija-variable-mixta": "2026-12-21", "guia-glosario-hipotecario": "2026-12-21"}
+
+
+# Tiene su propio sistema para compartir y no se puede insertar suelto.
+SIN_COMPARTIR = {"comprar-piso-paso-a-paso"}
 
 
 def precio_real(slug):
@@ -207,10 +334,7 @@ def pagina(m, cuerpo, script):
 <meta property="og:image" content="{DOMINIO}/img/portada.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{ICONO}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/estilo.css?v=7">
-<link rel="stylesheet" href="/cabecera.css?v=2">
+{estilos()}
 <script type="application/ld+json">{jsonld(m)}</script>
 {ADSENSE}
 </head>
@@ -218,20 +342,22 @@ def pagina(m, cuerpo, script):
 {cabecera(m['slug'])}
 <div class="mini" id="mini" aria-hidden="true"></div>
 <section class="fachada band" style="padding-block:0"><div class="wrap">
-<div class="txt"><h1>{m['h1']}</h1>
+<div class="txt">{migas(m['slug'], nombre_miga(m))[0]}<h1>{m['h1']}</h1>
 <p class="lead">{m['lead']}</p></div>
 {fachada()}
 </div></section>
 <section class="band calc"><div class="wrap">
 {cuerpo}
+{compartir(m['slug']) if m['slug'] not in SIN_COMPARTIR else ''}
 </div></section>
+{que_quieres_hacer() if not m['slug'] else ''}
 {m.get('extra', '')}
 {precio_real(m['slug'])}
 {PLANTILLA}
 {faq_html(m['faq']) if m.get('faq') else ''}
 {otras(m['slug'])}
 <footer class="band"><div class="wrap note"><span>Herramientas orientativas: no son asesoramiento financiero, fiscal ni legal. Los cálculos se hacen en tu navegador y no se guarda nada.</span><span>{PIE_LEGAL}</span></div></footer>
-<script src="/comun.js?v=5"></script>
+<script src="/comun.js?v={ver('comun.js')}"></script>
 <script>{{
 {script}
 }}</script>
@@ -253,16 +379,13 @@ def pagina_legal(m, cuerpo):
 <link rel="canonical" href="{u}">
 <meta name="theme-color" content="#1F5F4A">
 <link rel="icon" href="{ICONO}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/estilo.css?v=7">
-<link rel="stylesheet" href="/cabecera.css?v=2">
+{estilos()}
 {ADSENSE}
 </head>
 <body>
 {cabecera(m['slug'])}
 <section class="fachada band" style="padding-block:0"><div class="wrap"><div class="txt" style="padding-block:clamp(24px,3.5vw,40px)"><h1>{m['h1']}</h1>
-<p class="lead">Última actualización: 1 de diciembre de 2026.</p></div></div></section>
+<p class="lead">Última actualización: {fecha_larga(m.get("revisada", FECHA))}.</p></div></div></section>
 <section class="band legal"><div class="wrap">
 {cuerpo}
 </div></section>
@@ -296,12 +419,26 @@ def leer_guias():
     return out
 
 
+MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
+
+
+def fecha_larga(iso):
+    a, m, d = iso.split("-")
+    return f"{int(d)} de {MESES[int(m) - 1]} de {a}"
+
+
 def pagina_texto(m, cuerpo, *, con_extras=True, fecha=True, esquema=None):
     """Página de texto (guía o índice) con la fachada, cuerpo, plantilla y más calculadoras."""
     e = html.escape
     u = url(m["slug"])
+    miga, miga_ld = migas(m["slug"], nombre_miga(m))
+    if miga_ld:
+        partes = esquema.get("@graph") or [{k: v for k, v in esquema.items() if k != "@context"}] if esquema else []
+        esquema = {"@context": "https://schema.org", "@graph": partes + [miga_ld]}
     ld = f'<script type="application/ld+json">{json.dumps(esquema, ensure_ascii=False)}</script>' if esquema else ""
     sub = f'<p class="lead">{m["lead"]}</p>' if m.get("lead") else ""
+    revisado = (f'<p class="note" style="margin-top:28px">Revisado el {fecha_larga(m.get("revisada", FECHA))}. Información general: no sustituye al consejo de un profesional.</p>'
+                if fecha else "")
     return f"""<!doctype html>
 <html lang="es">
 <head>
@@ -317,30 +454,27 @@ def pagina_texto(m, cuerpo, *, con_extras=True, fecha=True, esquema=None):
 <meta property="og:description" content="{e(m['desc'])}">
 <meta property="og:image" content="{DOMINIO}/img/portada.png">
 <link rel="icon" href="{ICONO}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/estilo.css?v=7">
-<link rel="stylesheet" href="/cabecera.css?v=2">
+{estilos()}
 {ld}
 {ADSENSE}
 </head>
 <body>
 {cabecera(m['slug'])}
 <section class="fachada band" style="padding-block:0"><div class="wrap">
-<div class="txt"><h1>{m['h1']}</h1>
+<div class="txt">{miga}<h1>{m['h1']}</h1>
 {sub}</div>
 {fachada()}
 </div></section>
 <section class="band legal"><div class="wrap">
 {cuerpo}
-{'<p class="note" style="margin-top:28px">Revisado el 1 de diciembre de 2026. Información general: no sustituye al consejo de un profesional.</p>' if fecha else ''}
+{revisado}
 </div></section>
 {precio_real(m['slug'])}
 {PLANTILLA if con_extras else ''}
 {faq_html(m['faq']) if m.get('faq') else ''}
 {otras(m['slug']) if con_extras else ''}
 <footer class="band"><div class="wrap note"><span>Herramientas orientativas: no son asesoramiento financiero, fiscal ni legal.</span><span>{PIE_LEGAL}</span></div></footer>
-<script src="/comun.js?v=5"></script>
+<script src="/comun.js?v={ver('comun.js')}"></script>
 </body>
 </html>
 """
@@ -362,12 +496,23 @@ def indices(guias):
          "desc": "Calculadoras gratuitas para comprar, financiar y alquilar vivienda: rentabilidad, hipoteca, impuestos, gastos y subida del alquiler.",
          "lead": "Gratis, sin registro y con el cálculo hecho en tu navegador."}
     todas = CALCULADORAS + [("gastos-compra-por-comunidad", "Gastos de compra por comunidad", "Una calculadora con el ITP de cada comunidad ya puesto.")]
-    (PUB / "calculadoras.html").write_text(pagina_texto(m, tarjetas(todas), con_extras=False, fecha=False, esquema=lista_ld(m, todas)), encoding="utf-8")
+    vistas, cuerpo = set(), '<p class="saltos">' + "".join(f'<a href="#{g[0]}">{g[1]}</a>' for g in GRUPOS) + "</p>"
+    for id_, titulo, frase, calc, _ in GRUPOS:
+        cuerpo += f'<h2 id="{id_}">{titulo}</h2><p>{frase}</p>' + tarjetas([(s, *nombre_y_desc(s)) for s in calc if s not in vistas] + (todas[-1:] if id_ == "comprar" else []))
+        vistas |= set(calc)
+    assert vistas == set(DESC_CORTA), f"calculadoras sin grupo: {set(DESC_CORTA) - vistas}"
+    cuerpo += '<p style="margin-top:28px">¿Tienes una web o un blog? Puedes <a href="/insertar-calculadora">insertar cualquiera de estas calculadoras</a> gratis.</p>'
+    (PUB / "calculadoras.html").write_text(pagina_texto(m, cuerpo, con_extras=False, fecha=False, esquema=lista_ld(m, todas)), encoding="utf-8")
     lista = [(s, t, d) for s, t, d, _, _ in guias] + GUIAS_EXTERNAS
-    m = {"slug": "guias", "title": "Guías para propietarios e inquilinos", "h1": "Guías",
-         "desc": "Guías claras sobre rentabilidad, impuestos, fianza y compra de pisos para alquilar.",
-         "lead": "Lo que conviene saber antes de comprar, alquilar o hacer la declaración."}
-    (PUB / "guias.html").write_text(pagina_texto(m, tarjetas(lista), con_extras=False, fecha=False, esquema=lista_ld(m, lista)), encoding="utf-8")
+    m = {"slug": "guias", "title": "Guías de vivienda: comprar, alquilar, hipoteca y vender", "h1": "Guías",
+         "desc": "Guías claras para comprar, hipotecarte, alquilar y vender un piso: impuestos, contratos, plazos y gastos, con la normativa de diciembre de 2026.",
+         "lead": "Lo que conviene saber antes de comprar, alquilar o vender."}
+    vistas, cuerpo = set(), ""
+    for _, titulo, _, _, gui in GRUPOS:
+        cuerpo += f"<h2>{titulo}</h2>" + tarjetas([(s, *nombre_y_desc(s)) for s in gui if s not in vistas])
+        vistas |= set(gui)
+    assert vistas == {s for s, *_ in lista}, f"guías sin grupo: {vistas ^ {s for s, *_ in lista}}"
+    (PUB / "guias.html").write_text(pagina_texto(m, cuerpo, con_extras=False, fecha=False, esquema=lista_ld(m, lista)), encoding="utf-8")
     print("generadas public/calculadoras.html y public/guias.html")
 
 
@@ -558,6 +703,80 @@ iniciar(ids, calc, P);"""
     return ["gastos-compra-por-comunidad"] + [s for s, *_ in hechas]
 
 
+def insertar(paginas):
+    """Versión de cada calculadora para insertar en otras webs (sin anuncios ni menú, noindex) y la página que da el código."""
+    d = PUB / "insertar"
+    d.mkdir(exist_ok=True)
+    for viejo in d.glob("*.html"):
+        viejo.unlink()
+    opciones = ""
+    for m, cuerpo, script in paginas:
+        s = m["slug"] or "rentabilidad"
+        nombre = nombre_y_desc(m["slug"])[0]
+        opciones += f'<option value="{s}">{nombre}</option>'
+        (d / f"{s}.html").write_text(f"""<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{html.escape(m['h1'])}</title>
+<base target="_blank">
+{estilos()}
+</head>
+<body class="insertada">
+<main>
+<h1>{m['h1']}</h1>
+{cuerpo}
+<p class="note">Cálculo orientativo de <a href="{url(m['slug'])}">calculadorapisos.com</a>.</p>
+</main>
+<div id="mini" hidden></div>
+<script src="/comun.js?v={ver('comun.js')}"></script>
+<script>{{
+{script}
+}}</script>
+</body>
+</html>
+""", encoding="utf-8")
+    m = {"slug": "insertar-calculadora", "title": "Inserta gratis una calculadora de vivienda en tu web", "h1": "Pon una calculadora en tu web",
+         "miga": "Insertar en tu web",
+         "desc": "Elige una calculadora de hipoteca, gastos de compra o alquiler, copia el código y pégalo en tu web o blog. Gratis, sin registro y sin anuncios.",
+         "lead": "Elige una, copia el código y pégalo en tu página. Es gratis, no lleva anuncios y se actualiza sola cuando cambian los impuestos."}
+    cuerpo = f"""<form id="ins" autocomplete="off"><label>Calculadora<div class="in"><select id="cual">{opciones}</select></div></label>
+<label>Código para pegar<div class="in"><textarea id="codigo" rows="4" readonly spellcheck="false"></textarea></div></label></form>
+<p><button type="button" class="buy" id="copiar" style="border:0;font:inherit;font-weight:700;cursor:pointer">Copiar el código</button> <span id="cp-ok" role="status"></span></p>
+<h2>Así se verá</h2>
+<iframe id="vista" title="Vista previa de la calculadora" loading="lazy" style="width:100%;height:900px;border:1px solid var(--line);border-radius:10px"></iframe>
+<h2>Condiciones</h2>
+<ul><li>Puedes usarla en webs personales y de empresa.</li><li>Deja visible la línea que indica de dónde sale el cálculo.</li><li>Los resultados son orientativos y los cálculos se hacen en el navegador del visitante.</li><li>En WordPress, pega el código en un bloque «HTML personalizado».</li></ul>
+<script>{{
+const $ = id => document.getElementById(id), base = '{DOMINIO}/insertar/';
+const pinta = () => {{
+  const s = $('cual').value, n = $('cual').selectedOptions[0].text;
+  $('codigo').value = `<iframe src="${{base}}${{s}}" title="${{n}}" loading="lazy" style="width:100%;height:900px;border:0"></iframe>`;
+  $('vista').src = '/insertar/' + s; $('cp-ok').textContent = '';
+}};
+const h = location.hash.slice(1); if ([...$('cual').options].some(o => o.value === h)) $('cual').value = h;
+$('cual').addEventListener('change', pinta); pinta();
+$('copiar').addEventListener('click', async () => {{
+  try {{ await navigator.clipboard.writeText($('codigo').value); $('cp-ok').textContent = 'Copiado'; }}
+  catch (e) {{ $('codigo').select(); $('cp-ok').textContent = 'Selecciona el código y cópialo'; }}
+}});
+}}</script>"""
+    (PUB / "insertar-calculadora.html").write_text(pagina_texto(m, cuerpo, con_extras=False, fecha=False), encoding="utf-8")
+    print("generadas", len(paginas), "calculadoras para insertar")
+
+
+def pagina_404():
+    m = {"slug": "404", "title": "Página no encontrada", "h1": "Esta página no existe", "miga": "No encontrada",
+         "desc": "La página que buscas no existe o ha cambiado de dirección.", "lead": "Puede que haya cambiado de dirección. Prueba con una de estas."}
+    items = [(s, *nombre_y_desc(s)) for s in ("", "calculadora-hipoteca", "gastos-compra-vivienda", "calculadora-subida-alquiler")]
+    items += [("calculadoras", "Todas las calculadoras", "Ordenadas por lo que quieres hacer."), ("guias", "Todas las guías", "Comprar, alquilar, hipotecas y vender.")]
+    h = pagina_texto(m, tarjetas(items), con_extras=False, fecha=False)
+    h = re.sub(r'<link rel="canonical"[^>]*>', '<meta name="robots" content="noindex">', h).replace(ADSENSE, "")
+    (PUB / "404.html").write_text(h, encoding="utf-8")
+
+
 def llms_txt(guias, ccaa):
     """public/llms.txt: descripción del sitio y lista de calculadoras y guías para asistentes de IA (llmstxt.org)."""
     itp, _ = datos_fiscales()
@@ -586,9 +805,9 @@ def main():
     guias = leer_guias()
     for slug, titulo, desc, m, cuerpo in guias:
         esquema = {"@context": "https://schema.org", "@type": "Article", "headline": titulo, "description": desc,
-                   "inLanguage": "es", "datePublished": FECHA, "dateModified": FECHA, "url": url(slug),
+                   "inLanguage": "es", "datePublished": m.get("publicada", FECHA), "dateModified": m.get("revisada", FECHA), "url": url(slug),
                    "author": {"@type": "Person", "name": TITULAR["nombre"]}}
-        if CAMBIOS.get(slug): esquema["dateModified"] = CAMBIOS[slug]
+        esquema["dateModified"] = max(esquema["dateModified"], CAMBIOS.get(slug, FECHA))
         if m.get("faq"):  # la FAQ ya se ve en la página: se declara también como FAQPage
             esquema = {"@context": "https://schema.org", "@graph": [{k: v for k, v in esquema.items() if k != "@context"}, {"@type": "FAQPage", "mainEntity": [
                 {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": re.sub("<[^>]+>", "", a)}} for q, a in m["faq"]]}]}
@@ -596,7 +815,7 @@ def main():
         print("generada", f"public/{slug}.html")
     indices(guias)
     llms_txt(guias, ccaa)
-    urls = []
+    para_insertar = []
     for f in sorted(SRC.glob("*.html")):
         txt = f.read_text(encoding="utf-8")
         mm = re.match(r"\s*<!--meta\s*(\{.*?\})\s*-->", txt, re.S)
@@ -612,13 +831,19 @@ def main():
         destino = PUB / ((m["slug"] or "index") + ".html")
         destino.parent.mkdir(parents=True, exist_ok=True)
         destino.write_text(pagina(m, cuerpo.strip(), script.strip()), encoding="utf-8")
-        urls.append(url(m["slug"]))
+        if m["slug"] not in SIN_COMPARTIR:
+            para_insertar.append((m, cuerpo.strip(), script.strip()))
         print("generada", destino.relative_to(RAIZ))
+    insertar(sorted(para_insertar, key=lambda x: list(DESC_CORTA).index(x[0]["slug"])))
+    pagina_404()
     urls = ([url(s) for s, _ in PAGINAS] + [url("calculadoras"), url("guias")]
             + [url(s) for s, *_ in guias] + [url(s) for s in ccaa] + [url(s) for s in EXTRA_SITEMAP])
+    lastmod = {u.replace(DOMINIO + "/", ""): CAMBIOS.get(u.replace(DOMINIO + "/", ""), FECHA) for u in urls}
+    for s, _, _, m, _ in guias:
+        lastmod[s] = max(lastmod[s], m.get("revisada", FECHA))
     (PUB / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        + "".join(f"  <url><loc>{u}</loc><lastmod>{CAMBIOS.get(u.replace(DOMINIO + '/', '').rstrip('/'), FECHA)}</lastmod></url>\n" for u in urls)
+        + "".join(f"  <url><loc>{u}</loc><lastmod>{lastmod[u.replace(DOMINIO + '/', '')]}</lastmod></url>\n" for u in urls)
         + "</urlset>\n", encoding="utf-8")
     # IndexNow (Bing, Yandex…): fichero de clave público; scripts/indexnow.py avisa de las páginas nuevas.
     (PUB / f"{INDEXNOW_KEY}.txt").write_text(INDEXNOW_KEY, encoding="utf-8")
