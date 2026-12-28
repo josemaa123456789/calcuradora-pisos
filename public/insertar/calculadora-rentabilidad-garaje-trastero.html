@@ -32,6 +32,9 @@
 <label>Seguro<div class="in"><input id="seg" inputmode="decimal"><span>€/año</span></div></label>
 <label>Mantenimiento y otros<div class="in"><input id="otr" inputmode="decimal"><span>€/año</span></div></label>
 </fieldset>
+<fieldset><legend>Tu objetivo</legend>
+<label>Rentabilidad neta que buscas<div class="in"><input id="obj" inputmode="decimal"><span>%</span></div></label>
+</fieldset>
 <p class="note">La renta, sin IVA: es lo que te quedas. Si alquilas el garaje o el trastero por separado de una vivienda, al inquilino le cobras además el 21 % de IVA, que ingresas en Hacienda (<a href="https://sede.agenciatributaria.gob.es/Sede/iva/iva-operaciones-inmobiliarias/preguntas-frecuentes-sobre-iva-arrendamiento-inmuebles/exenciones.html" rel="noopener">Agencia Tributaria</a>).</p>
 <p class="err" id="err" role="alert"></p>
 </form>
@@ -46,6 +49,7 @@
 <div>Recuperas la inversión en<strong id="pay">–</strong></div>
 <div>El inquilino paga con IVA<strong id="iva">–</strong></div>
 </div>
+<p class="sub" id="max"></p>
 </div>
 <div class="card">
 <h3>Adónde va la renta del año</h3>
@@ -61,13 +65,13 @@
 <script src="/comun.js?v=74d3efed"></script>
 <script>{
 const {$, eur, pct, leer, iniciar, barra} = CP;
-const ids = ['precio','gc','renta','vac','com','ibi','seg','otr'];
+const ids = ['precio','gc','renta','vac','com','ibi','seg','otr','obj'];
 const P = [
-{precio:18000,gc:2200,renta:90,vac:0.5,com:12,ibi:60,seg:40,otr:30},
-{precio:9000,gc:1400,renta:55,vac:1,com:8,ibi:35,seg:30,otr:20},
-{precio:35000,gc:3500,renta:160,vac:0.5,com:18,ibi:110,seg:50,otr:40}];
+{precio:18000,gc:2200,renta:90,vac:0.5,com:12,ibi:60,seg:40,otr:30,obj:5},
+{precio:9000,gc:1400,renta:55,vac:1,com:8,ibi:35,seg:30,otr:20,obj:5},
+{precio:35000,gc:3500,renta:160,vac:0.5,com:18,ibi:110,seg:50,otr:40,obj:5}];
 function calc(){
-  const v = leer(ids, 'err', v => !(v.precio > 0) ? 'Pon el precio de compra.' : !(v.renta > 0) ? 'Pon la renta mensual.' : '');
+  const v = leer(ids, 'err', v => !(v.precio > 0) ? 'Pon el precio de compra.' : !(v.renta > 0) ? 'Pon la renta mensual.' : !(v.obj > 0) ? 'Pon la rentabilidad neta que buscas.' : '');
   if (!v) return;
   const inv = v.precio + v.gc, bruto = v.renta * 12, cobrado = v.renta * (12 - Math.min(v.vac, 12)), vacio = bruto - cobrado;
   const gastos = v.com * 12 + v.ibi + v.seg + v.otr, ben = cobrado - gastos;
@@ -78,6 +82,9 @@ function calc(){
   $('mes').textContent = eur(ben / 12);
   $('pay').textContent = isFinite(anos) ? anos.toLocaleString('es-ES', {maximumFractionDigits: 0}) + ' años' : 'Nunca';
   $('iva').textContent = eur(v.renta * 1.21, 2) + '/mes';
+  // Precio que da justo la neta buscada, con los gastos de compra en la misma proporción.
+  const tope = Math.max(ben, 0) / (v.obj / 100) / (1 + v.gc / v.precio);
+  $('max').textContent = ben > 0 ? `Para ganar un ${pct(v.obj)} neto con esta renta, paga como mucho ${eur(tope)}` + (tope >= v.precio ? ': el precio que has puesto cumple.' : `: son ${eur(v.precio - tope)} menos que el precio que has puesto.`) : '';
   $('mini').innerHTML = `<span>Neta ${pct(neta)}</span><span>${eur(ben / 12)}/mes</span>`;
   $('tp').textContent = `De ${eur(bruto)} de renta al año (12 meses), sin IVA y antes del IRPF.`;
   barra('bar', 'leg', [['Meses vacío', vacio, 'var(--g1)'], ['Comunidad', v.com * 12, 'var(--g2)'], ['IBI, seguro y otros', v.ibi + v.seg + v.otr, 'var(--g3)'], ['Te queda', Math.max(ben, 0), 'var(--pos)']], bruto);

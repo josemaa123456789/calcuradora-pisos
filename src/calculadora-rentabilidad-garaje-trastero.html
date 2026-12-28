@@ -2,12 +2,12 @@
 "slug": "calculadora-rentabilidad-garaje-trastero",
 "title": "Rentabilidad de una plaza de garaje o un trastero: calculadora",
 "h1": "¿Cuánto renta una plaza de garaje o un trastero?",
-"desc": "Calcula la rentabilidad bruta y neta de comprar una plaza de garaje o un trastero para alquilar, el beneficio al mes y cuándo recuperas lo invertido.",
+"desc": "Calcula la rentabilidad neta de una plaza de garaje o un trastero para alquilar y el precio máximo que te conviene pagar. Con tabla de rentas, IVA e IRPF.",
 "lead": "Un garaje o un trastero cuesta menos que un piso, da menos trabajo y tiene menos riesgo de impago, pero su renta también es menor. Pon tus números y mira lo que te queda.",
 "faq": [
 ["¿El alquiler de un garaje lleva IVA?", "Sí, si se alquila solo, sin la vivienda. Según la Agencia Tributaria, el alquiler de garajes y trasteros que no son anexos a una vivienda ni se alquilan junto con ella tributa al 21 % de IVA: tienes que cobrárselo al inquilino e ingresarlo en Hacienda con las declaraciones de IVA. Si el garaje se alquila junto con la vivienda, está exento."],
 ["¿Qué impuestos pago al comprarlo?", "Si es de segunda mano, el ITP de tu comunidad, como en una vivienda (en algunas comunidades con tipos distintos); si es nuevo, IVA y AJD. Súmalos a notaría y registro en «gastos de compra». Puedes calcular el ITP en la calculadora de ITP."],
-["¿Qué rentabilidad es razonable?", "Como orientación, los garajes y trasteros suelen buscarse por rentabilidades brutas algo más altas que los pisos de la misma zona, porque su renta es pequeña y los gastos fijos (comunidad, IBI) pesan mucho. Compara siempre la neta, que es la que cuenta."],
+["¿Merece la pena comprar una plaza de garaje para alquilar?", "Depende del precio y de los gastos fijos. Como la renta es pequeña, la comunidad, el IBI y un solo mes vacío pesan mucho más que en un piso. Pon en la calculadora la rentabilidad neta que buscas y te dirá el precio máximo que puedes pagar: si piden más, con esos números no sale."],
 ["¿Y la renta en el IRPF?", "Se declara como rendimiento del capital inmobiliario, con sus gastos deducibles. La reducción por alquiler de vivienda no se aplica a un garaje alquilado por separado."]
 ]
 } -->
@@ -30,6 +30,9 @@
 <label>Seguro<div class="in"><input id="seg" inputmode="decimal"><span>€/año</span></div></label>
 <label>Mantenimiento y otros<div class="in"><input id="otr" inputmode="decimal"><span>€/año</span></div></label>
 </fieldset>
+<fieldset><legend>Tu objetivo</legend>
+<label>Rentabilidad neta que buscas<div class="in"><input id="obj" inputmode="decimal"><span>%</span></div></label>
+</fieldset>
 <p class="note">La renta, sin IVA: es lo que te quedas. Si alquilas el garaje o el trastero por separado de una vivienda, al inquilino le cobras además el 21 % de IVA, que ingresas en Hacienda (<a href="https://sede.agenciatributaria.gob.es/Sede/iva/iva-operaciones-inmobiliarias/preguntas-frecuentes-sobre-iva-arrendamiento-inmuebles/exenciones.html" rel="noopener">Agencia Tributaria</a>).</p>
 <p class="err" id="err" role="alert"></p>
 </form>
@@ -44,6 +47,7 @@
 <div>Recuperas la inversión en<strong id="pay">–</strong></div>
 <div>El inquilino paga con IVA<strong id="iva">–</strong></div>
 </div>
+<p class="sub" id="max"></p>
 </div>
 <div class="card">
 <h3>Adónde va la renta del año</h3>
@@ -53,15 +57,43 @@
 </div>
 </div>
 </div>
+<!--extra-->
+<section class="band alt" id="renta-necesaria"><div class="wrap">
+<h2 class="s">Qué renta necesitas según el precio de la plaza</h2>
+<p class="lead">Renta mensual, sin IVA, que hay que cobrar para llegar a cada rentabilidad neta antes del IRPF.</p>
+<div class="scroll"><table class="t">
+<tr><th>Precio de compra</th><th class="n">4 % neto</th><th class="n">5 % neto</th><th class="n">6 % neto</th><th class="n">7 % neto</th></tr>
+<tr><td>8.000 €</td><td class="n">55 €</td><td class="n">63 €</td><td class="n">71 €</td><td class="n">78 €</td></tr>
+<tr><td>12.000 €</td><td class="n">71 €</td><td class="n">82 €</td><td class="n">94 €</td><td class="n">106 €</td></tr>
+<tr><td>15.000 €</td><td class="n">82 €</td><td class="n">97 €</td><td class="n">111 €</td><td class="n">126 €</td></tr>
+<tr><td>18.000 €</td><td class="n">94 €</td><td class="n">111 €</td><td class="n">129 €</td><td class="n">147 €</td></tr>
+<tr><td>20.000 €</td><td class="n">102 €</td><td class="n">121 €</td><td class="n">141 €</td><td class="n">160 €</td></tr>
+<tr><td>25.000 €</td><td class="n">121 €</td><td class="n">146 €</td><td class="n">170 €</td><td class="n">194 €</td></tr>
+<tr><td>30.000 €</td><td class="n">141 €</td><td class="n">170 €</td><td class="n">199 €</td><td class="n">228 €</td></tr>
+<tr><td>40.000 €</td><td class="n">180 €</td><td class="n">219 €</td><td class="n">258 €</td><td class="n">297 €</td></tr>
+</table></div>
+<p class="note">Cálculo propio con estos supuestos: gastos de compra del 12 % del precio, medio mes vacío al año y 274 € anuales de comunidad, IBI, seguro y mantenimiento. No son precios de mercado: cambia los datos en la calculadora para ver tu caso.</p>
+</div></section>
+<section class="band" id="impuestos"><div class="wrap">
+<h2 class="s">IVA e IRPF al alquilar un garaje o un trastero por separado</h2>
+<ul>
+<li><b>Alta en Hacienda.</b> Al cobrar IVA tienes que darte de alta en el censo con el modelo 036, igual que quien alquila un local.</li>
+<li><b>IVA cada trimestre.</b> Lo que cobras de IVA se declara en el modelo 303, también si un trimestre no has alquilado. El resumen anual, el modelo 390, no hace falta si marcas la casilla correspondiente en el último 303 del año (<a href="https://sede.agenciatributaria.gob.es/Sede/iva/iva-operaciones-inmobiliarias/preguntas-frecuentes-sobre-iva-arrendamiento-inmuebles/declaraciones.html" rel="noopener">Agencia Tributaria</a>).</li>
+<li><b>IRPF sin reducción.</b> Las reducciones del alquiler son solo para la vivienda habitual del inquilino. Sí puedes restar los gastos y el 3 % anual de la construcción, sin contar el suelo (<a href="https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c04-rendimientos-capital-inmobiliario/gastos-deducibles/cantidades-destinadas-amortizacion.html" rel="noopener">manual de la Renta</a>).</li>
+</ul>
+<p><b>Ejemplo.</b> Con la plaza de 18.000 € del primer ejemplo cobras 1.035 € al año y te quedan 761 € después de gastos. Si la construcción es el 70 % de los 20.200 € invertidos, restas otros 424 € de amortización y tributas por 337 €. Con un tipo marginal del 30 % pagas unos 101 € de IRPF, y la rentabilidad neta baja del 3,8 % al 3,3 %.</p>
+<p class="note">Si el garaje se alquila junto con la vivienda, va exento de IVA como ella. En Canarias, Ceuta y Melilla no se aplica el IVA, sino el IGIC o el IPSI. Comprueba tu caso en la Agencia Tributaria o con un asesor.</p>
+</div></section>
+<!--/extra-->
 <!--script-->
 const {$, eur, pct, leer, iniciar, barra} = CP;
-const ids = ['precio','gc','renta','vac','com','ibi','seg','otr'];
+const ids = ['precio','gc','renta','vac','com','ibi','seg','otr','obj'];
 const P = [
-{precio:18000,gc:2200,renta:90,vac:0.5,com:12,ibi:60,seg:40,otr:30},
-{precio:9000,gc:1400,renta:55,vac:1,com:8,ibi:35,seg:30,otr:20},
-{precio:35000,gc:3500,renta:160,vac:0.5,com:18,ibi:110,seg:50,otr:40}];
+{precio:18000,gc:2200,renta:90,vac:0.5,com:12,ibi:60,seg:40,otr:30,obj:5},
+{precio:9000,gc:1400,renta:55,vac:1,com:8,ibi:35,seg:30,otr:20,obj:5},
+{precio:35000,gc:3500,renta:160,vac:0.5,com:18,ibi:110,seg:50,otr:40,obj:5}];
 function calc(){
-  const v = leer(ids, 'err', v => !(v.precio > 0) ? 'Pon el precio de compra.' : !(v.renta > 0) ? 'Pon la renta mensual.' : '');
+  const v = leer(ids, 'err', v => !(v.precio > 0) ? 'Pon el precio de compra.' : !(v.renta > 0) ? 'Pon la renta mensual.' : !(v.obj > 0) ? 'Pon la rentabilidad neta que buscas.' : '');
   if (!v) return;
   const inv = v.precio + v.gc, bruto = v.renta * 12, cobrado = v.renta * (12 - Math.min(v.vac, 12)), vacio = bruto - cobrado;
   const gastos = v.com * 12 + v.ibi + v.seg + v.otr, ben = cobrado - gastos;
@@ -72,6 +104,9 @@ function calc(){
   $('mes').textContent = eur(ben / 12);
   $('pay').textContent = isFinite(anos) ? anos.toLocaleString('es-ES', {maximumFractionDigits: 0}) + ' años' : 'Nunca';
   $('iva').textContent = eur(v.renta * 1.21, 2) + '/mes';
+  // Precio que da justo la neta buscada, con los gastos de compra en la misma proporción.
+  const tope = Math.max(ben, 0) / (v.obj / 100) / (1 + v.gc / v.precio);
+  $('max').textContent = ben > 0 ? `Para ganar un ${pct(v.obj)} neto con esta renta, paga como mucho ${eur(tope)}` + (tope >= v.precio ? ': el precio que has puesto cumple.' : `: son ${eur(v.precio - tope)} menos que el precio que has puesto.`) : '';
   $('mini').innerHTML = `<span>Neta ${pct(neta)}</span><span>${eur(ben / 12)}/mes</span>`;
   $('tp').textContent = `De ${eur(bruto)} de renta al año (12 meses), sin IVA y antes del IRPF.`;
   barra('bar', 'leg', [['Meses vacío', vacio, 'var(--g1)'], ['Comunidad', v.com * 12, 'var(--g2)'], ['IBI, seguro y otros', v.ibi + v.seg + v.otr, 'var(--g3)'], ['Te queda', Math.max(ben, 0), 'var(--pos)']], bruto);
