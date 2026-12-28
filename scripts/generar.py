@@ -299,6 +299,7 @@ CAMBIOS = {**dict.fromkeys(["", "calculadoras", "guias", "insertar-calculadora",
            "guia-rentabilidad-alquiler": "2026-12-18", "guia-comprar-piso-para-alquilar": "2026-12-18", "guia-actualizacion-alquiler-ipc-irav": "2026-12-18",
            "guia-duracion-contrato-alquiler": "2026-12-18", "guia-fianza-alquiler": "2026-12-18", "guia-gastos-deducibles-alquiler": "2026-12-18",
            "calculadora-alquiler-turistico-o-larga-duracion": "2026-12-19",
+           "calculadora-rentabilidad-garaje-trastero": "2026-12-28",
            "calculadora-cambiar-hipoteca-de-banco": "2026-12-22",
            "guia-hipoteca-fija-variable-mixta": "2026-12-21", "guia-glosario-hipotecario": "2026-12-21"}
 
