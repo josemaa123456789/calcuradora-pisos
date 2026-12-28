@@ -20,6 +20,7 @@
 - [Cuánto me queda al vender](https://calculadorapisos.com/calculadora-cuanto-me-queda-al-vender-piso): Lo que te llega tras agencia, hipoteca, plusvalía e IRPF.
 - [Plusvalía municipal](https://calculadorapisos.com/calculadora-plusvalia-municipal): Lo que cobra el ayuntamiento al vender.
 - [Cuánto alquiler puedo pagar](https://calculadorapisos.com/calculadora-cuanto-alquiler-puedo-pagar): Renta máxima según tu sueldo y dinero para entrar a vivir.
+- [Devolución de la fianza](https://calculadorapisos.com/calculadora-devolucion-fianza-alquiler): Cuánto te deben devolver al dejar el piso y los intereses si se retrasan.
 - [Subida del alquiler](https://calculadorapisos.com/calculadora-subida-alquiler): Nueva renta tras la actualización anual del contrato.
 - [IRPF del alquiler](https://calculadorapisos.com/calculadora-irpf-alquiler): Lo que pagarás a Hacienda por la renta de tu piso.
 - [Vender un piso: Hacienda](https://calculadorapisos.com/calculadora-venta-piso-hacienda): Ganancia patrimonial e IRPF al vender una vivienda.

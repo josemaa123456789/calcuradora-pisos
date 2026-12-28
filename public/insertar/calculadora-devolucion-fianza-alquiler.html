@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>¿Cuánto te tienen que devolver de fianza?</title>
+<base target="_blank">
+<link rel="preload" href="/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/bitter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/estilo.css?v=708397ad">
+<link rel="stylesheet" href="/cabecera.css?v=b1f280a5">
+</head>
+<body class="insertada">
+<main>
+<h1>¿Cuánto te tienen que devolver de fianza?</h1>
+<div class="top">
+<form id="f" autocomplete="off">
+<div class="presets" aria-label="Ejemplos">
+<button type="button" data-p="0">Sin descuentos</button>
+<button type="button" data-p="1">Con una factura pendiente</button>
+<button type="button" data-p="2">El casero se retrasa</button>
+</div>
+<fieldset><legend>Lo que entregaste</legend>
+<label>Fianza<div class="in"><input id="fz" inputmode="decimal"><span>€</span></div></label>
+<label>Garantía adicional (depósito)<div class="in"><input id="ga" inputmode="decimal"><span>€</span></div></label>
+</fieldset>
+<fieldset><legend>Lo que te pueden descontar</legend>
+<label>Rentas sin pagar<div class="in"><input id="rp" inputmode="decimal"><span>€</span></div></label>
+<label>Suministros sin pagar<div class="in"><input id="sp" inputmode="decimal"><span>€</span></div></label>
+<label>Daños justificados (más allá del uso normal)<div class="in"><input id="dn" inputmode="decimal"><span>€</span></div></label>
+</fieldset>
+<fieldset><legend>Fechas e interés</legend>
+<label>Entregaste las llaves el<div class="in"><input id="fl" type="date"></div></label>
+<label>Te la devuelven (o hoy, si aún no)<div class="in"><input id="fd" type="date"></div></label>
+<label>Interés legal del dinero del año<div class="in"><input id="il" inputmode="decimal"><span>%</span></div></label>
+</fieldset>
+<p class="err" id="err" role="alert"></p>
+</form>
+<div class="side" aria-live="polite">
+<div class="res">
+<div class="k">Te tienen que devolver</div>
+<div class="big" id="dev">–</div>
+<p class="sub" id="sub"></p>
+<div class="kpis">
+<div>Plazo para devolverla<strong id="lim">–</strong></div>
+<div>Días de retraso<strong id="ret">–</strong></div>
+<div>Intereses por el retraso<strong id="int">–</strong></div>
+<div>Total a reclamar<strong id="tot">–</strong></div>
+</div>
+</div>
+<div class="card">
+<h3>Cómo se calcula</h3>
+<div class="scroll"><table class="t" id="tab"></table></div>
+<p class="note" style="margin-top:10px">Los intereses se cuentan desde el día siguiente al plazo de un mes y solo sobre lo que te deben, con el interés legal que pongas. Es una estimación: si hay discusión sobre los descuentos, decide el juez.</p>
+</div>
+</div>
+</div>
+<div class="card" style="margin-top:22px">
+<h3>Antes de dejar el piso</h3>
+<p>Haz fotos con fecha al entregar las llaves y firma con el propietario el documento de finalización con el estado de la vivienda. Las reglas completas están en la <a href="/guia-fianza-alquiler">guía de la fianza</a>; lo que le toca pagar a cada uno, en <a href="/guia-quien-paga-gastos-alquiler">qué paga el casero y qué paga el inquilino</a>, y los preavisos para irte, en la <a href="/guia-duracion-contrato-alquiler">guía de la duración del contrato</a>. Si buscas otro piso, mira qué renta encaja en tu sueldo con la <a href="/calculadora-cuanto-alquiler-puedo-pagar">calculadora de cuánto alquiler puedes pagar</a>.</p>
+</div>
+<p class="note">Cálculo orientativo de <a href="https://calculadorapisos.com/calculadora-devolucion-fianza-alquiler">calculadorapisos.com</a>.</p>
+</main>
+<div id="mini" hidden></div>
+<script src="/comun.js?v=74d3efed"></script>
+<script>{
+const {$, eur, pct, leer, iniciar} = CP;
+const ids = ['fz','ga','rp','sp','dn','il'];
+const DIA = 864e5;
+const hoy = () => { const d = new Date(); return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); };
+const iso = d => d.toISOString().slice(0, 10);
+const fecha = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(Date.UTC(+m[1], m[2] - 1, +m[3])) : null; };
+const larga = d => d.toLocaleDateString('es-ES', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'});
+// Plazo de un mes desde la entrega de llaves: mismo día del mes siguiente (o el último día si ese mes es más corto).
+const masUnMes = d => { const y = d.getUTCFullYear(), m = d.getUTCMonth() + 1, ult = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); return new Date(Date.UTC(y, m, Math.min(d.getUTCDate(), ult))); };
+// Días entre la entrega de llaves y la devolución de cada ejemplo.
+const P = [
+{fz:800,ga:0,rp:0,sp:0,dn:0,il:0,_l:20,_d:3},
+{fz:900,ga:900,rp:0,sp:85,dn:0,il:0,_l:25,_d:0},
+{fz:750,ga:0,rp:0,sp:0,dn:120,il:0,_l:140,_d:0}];
+document.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => {
+  const p = P[+b.dataset.p], h = hoy();
+  $('fl').value = iso(new Date(h - p._l * DIA)); $('fd').value = iso(new Date(h - p._d * DIA)); calc();
+}));
+$('fl').value = iso(new Date(hoy() - P[0]._l * DIA)); $('fd').value = iso(new Date(hoy() - P[0]._d * DIA));
+function calc(){
+  const fl = fecha($('fl').value), fd = fecha($('fd').value);
+  $('fl').parentNode.classList.toggle('bad', !fl); $('fd').parentNode.classList.toggle('bad', !fd);
+  const v = leer(ids, 'err', v => !fl || !fd ? 'Pon las dos fechas.' : fd < fl ? 'La devolución no puede ser antes de entregar las llaves.' : !(v.fz + v.ga > 0) ? 'Pon la fianza que entregaste.' : v.il > 20 ? 'Revisa el interés legal: parece demasiado alto.' : '');
+  if (!v) return;
+  const entregado = v.fz + v.ga, desc = v.rp + v.sp + v.dn;
+  const dev = Math.max(entregado - desc, 0), debesTu = Math.max(desc - entregado, 0);
+  const lim = masUnMes(fl), ret = Math.max(Math.round((fd - lim) / DIA), 0);
+  const intereses = dev * v.il / 100 * ret / 365;
+  $('dev').textContent = eur(dev);
+  $('sub').textContent = debesTu > 0
+    ? `Los descuentos superan lo que entregaste: el propietario podría reclamarte ${eur(debesTu)} más si los justifica.`
+    : ret > 0 ? `El plazo acabó el ${larga(lim)}. Lleva ${ret} días de retraso y lo pendiente genera intereses${v.il > 0 ? '' : ': pon el interés legal del año para calcularlos'}.`
+    : `Tiene hasta el ${larga(lim)} para devolvértela${desc > 0 ? ', y debe justificar los descuentos' : ''}.`;
+  $('lim').textContent = lim.toLocaleDateString('es-ES', {day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC'});
+  $('ret').textContent = ret > 0 ? ret + (ret === 1 ? ' día' : ' días') : 'En plazo';
+  $('int').textContent = eur(intereses, 2);
+  $('tot').textContent = eur(dev + intereses, 2);
+  $('mini').innerHTML = `<span>Te deben ${eur(dev)}</span><span>${ret > 0 ? ret + ' días de retraso' : 'En plazo'}</span>`;
+  const fila = (t, x, cls) => `<tr><td>${t}</td><td class="n${cls ? ' ' + cls : ''}">${x}</td></tr>`;
+  $('tab').innerHTML = fila('Fianza y garantías entregadas', eur(entregado))
+    + (v.rp ? fila('Rentas sin pagar', eur(-v.rp), 'neg') : '')
+    + (v.sp ? fila('Suministros sin pagar', eur(-v.sp), 'neg') : '')
+    + (v.dn ? fila('Daños justificados', eur(-v.dn), 'neg') : '')
+    + fila('<b>Te tienen que devolver</b>', `<b>${eur(dev)}</b>`)
+    + fila(`Intereses (${pct(v.il, 2)} durante ${ret} días)`, eur(intereses, 2), intereses > 0 ? 'pos' : '')
+    + fila('<b>Total a reclamar</b>', `<b>${eur(dev + intereses, 2)}</b>`);
+}
+iniciar(ids, calc, P);
+}</script>
+</body>
+</html>
